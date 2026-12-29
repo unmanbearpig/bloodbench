@@ -42,7 +42,9 @@ dependencies = [
  "memchr",
  "pcre2",
  "regex",
+ "regex-automata",
  "regex-syntax",
+ "serde_json",
 ]
 
 [[package]]
@@ -51,6 +53,7 @@ version = "0.1.0"
 dependencies = [
  "ignore",
  "regex",
+ "serde_json",
 ]
 
 [[package]]
