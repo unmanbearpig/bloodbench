@@ -178,7 +178,53 @@ impl Search {
         let mut match_count = 0;
         let mut groups: Vec<Vec<Hit>> = (0..lines.len()).map(|_| vec![]).collect();
         let mut selected = vec![false; lines.len()];
-        for hit in self.matcher.hits(data, o.replacement.as_deref())? {
+        let mut hits = self.matcher.hits(data, o.replacement.as_deref())?;
+        if !o.invert {
+            hits.truncate(o.limit.unwrap_or(usize::MAX));
+        }
+        if o.mode == Mode::Lines
+            && !o.only
+            && !o.invert
+            && o.replacement.is_some()
+            && !o.passthru
+            && o.before == 0
+            && o.after == 0
+        {
+            // Adjacent matching records form a single replacement region. A replacement
+            // can remove, add, or move line terminators within that region.
+            let mut at = 0;
+            while at < hits.len() {
+                let first = lines.partition_point(|l| l.end <= hits[at].span.start);
+                if first == lines.len() {
+                    break;
+                }
+                let mut end = lines[first].end;
+                let mut pos = lines[first].start;
+                let mut buf = vec![];
+                while at < hits.len()
+                    && (hits[at].span.start < end
+                        || (end < data.len() && !data[end..hits[at].span.start].contains(&term)))
+                {
+                    let hit = &hits[at];
+                    buf.extend_from_slice(&data[pos..hit.span.start]);
+                    buf.extend_from_slice(hit.replacement.as_ref().unwrap());
+                    pos = hit.span.end;
+                    let idx = lines
+                        .partition_point(|l| l.end < pos || l.end <= hit.span.start)
+                        .min(lines.len() - 1);
+                    end = end.max(lines[idx].end);
+                    at += 1;
+                }
+                buf.extend_from_slice(&data[pos..end]);
+                let mut off = lines[first].start;
+                for (i, line) in buf.split_inclusive(|b| *b == term).enumerate() {
+                    printer.line(out, line, off, first + i + 1, true, &[]);
+                    off += line.len()
+                }
+            }
+            return Ok(());
+        }
+        for hit in hits {
             let start = lines.partition_point(|l| l.end <= hit.span.start);
             if start == lines.len() {
                 continue;
@@ -217,7 +263,11 @@ impl Search {
             return Ok(());
         }
         let mut show = vec![o.passthru; lines.len()];
-        let mut limit = o.limit.unwrap_or(usize::MAX);
+        let mut limit = if o.invert {
+            o.limit.unwrap_or(usize::MAX)
+        } else {
+            usize::MAX
+        };
         for (i, sel) in selected.iter_mut().enumerate() {
             *sel = (*sel ^ o.invert) && limit > 0;
             if *sel {
@@ -240,7 +290,7 @@ impl Search {
                 l.start,
                 i + 1,
                 selected[i],
-                &groups[i],
+                if o.invert { &[] } else { &groups[i] },
             );
             last = Some(i);
         }

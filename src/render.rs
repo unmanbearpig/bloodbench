@@ -54,7 +54,7 @@ impl<'a> Printer<'a> {
             return;
         }
         let sep = self.o.separator.as_deref().unwrap_or("--");
-        if !sep.is_empty() {
+        if !self.o.no_separator {
             out.bytes.extend_from_slice(sep.as_bytes());
             out.bytes.extend_from_slice(self.eol)
         }
@@ -133,8 +133,17 @@ impl<'a> Printer<'a> {
                     write!(dest, "{byte}").unwrap();
                     dest.extend_from_slice(sep)
                 }
-                if o.width != 0 && actual_len > o.width {
-                    if !matched {
+                let trimmed = if o.trim { s.trim_ascii_start() } else { s };
+                let skipped = s.len() - trimmed.len();
+                if o.width != 0 && actual_len - skipped > o.width {
+                    if o.preview {
+                        dest.extend_from_slice(&trimmed[..o.width.min(trimmed.len())]);
+                        let more = hits
+                            .iter()
+                            .filter(|h| h.span.start >= skipped + o.width)
+                            .count();
+                        write!(dest, " [... {more} more matches]").unwrap()
+                    } else if !matched {
                         dest.extend_from_slice(b"[Omitted long context line]")
                     } else if !o.only && (o.replacement.is_some() || o.column) {
                         write!(dest, "[Omitted long line with {} matches]", hits.len()).unwrap()
@@ -142,8 +151,7 @@ impl<'a> Printer<'a> {
                         dest.extend_from_slice(b"[Omitted long matching line]")
                     }
                 } else {
-                    let s = if o.trim { s.trim_ascii_start() } else { s };
-                    dest.extend_from_slice(s)
+                    dest.extend_from_slice(trimmed)
                 }
                 dest.extend_from_slice(self.eol);
             };
@@ -179,8 +187,13 @@ impl<'a> Printer<'a> {
         };
         let len = rendered.len() + record.len() - body.len();
         if o.vimgrep && !hits.is_empty() {
+            let mut delta = 0isize;
             for h in hits {
-                emit(dest, rendered, Some(h.span.start), offset, len)
+                let column = h.span.start.saturating_add_signed(delta);
+                emit(dest, rendered, Some(column), offset + column, len);
+                if let Some(v) = &h.replacement {
+                    delta += v.len() as isize - h.span.len() as isize
+                }
             }
         } else {
             emit(

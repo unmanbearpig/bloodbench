@@ -43,6 +43,8 @@ pub struct Options {
     pub passthru: bool,
     pub replacement: Option<String>,
     pub separator: Option<String>,
+    pub no_separator: bool,
+    pub preview: bool,
     pub field: Option<String>,
     pub path_sep: Option<u8>,
     pub stats: bool,
@@ -126,6 +128,31 @@ impl Options {
                 end = true;
                 continue;
             }
+            // File arguments are OS strings even when attached directly to a flag.
+            #[cfg(unix)]
+            if arg.to_str().is_none() {
+                use std::os::unix::ffi::{OsStrExt, OsStringExt};
+                let raw = arg.as_bytes();
+                if let Some(p) = raw.strip_prefix(b"--ignore-file=") {
+                    o.walk
+                        .ignore_files
+                        .push(OsString::from_vec(p.to_owned()).into());
+                    continue;
+                }
+                if let Some(p) = raw
+                    .strip_prefix(b"-f")
+                    .or_else(|| raw.strip_prefix(b"--file="))
+                {
+                    explicit = true;
+                    o.patterns.extend(
+                        std::fs::read_to_string(OsString::from_vec(p.to_owned()))
+                            .map_err(|e| e.to_string())?
+                            .lines()
+                            .map(str::to_owned),
+                    );
+                    continue;
+                }
+            }
             let s = arg.to_str().ok_or("flag must be UTF-8")?;
             let (flag, mut attached) = if let Some(long) = s.strip_prefix("--") {
                 long.split_once('=')
@@ -168,7 +195,11 @@ impl Options {
                 }
                 "f" | "file" => {
                     explicit = true;
-                    let p = value()?;
+                    let p = attached
+                        .take()
+                        .map(OsString::from)
+                        .or_else(|| it.next())
+                        .ok_or("missing pattern file")?;
                     let text = if p == "-" {
                         std::io::read_to_string(std::io::stdin())
                     } else {
@@ -275,8 +306,12 @@ impl Options {
                     o.after = o.before
                 }
                 "field-match-separator" => o.field = Some(separator(&value()?)?),
-                "context-separator" => o.separator = Some(separator(&value()?)?),
-                "no-context-separator" => o.separator = Some(String::new()),
+                "context-separator" => {
+                    o.no_separator = false;
+                    o.separator = Some(separator(&value()?)?)
+                }
+                "no-context-separator" => o.no_separator = true,
+                "max-columns-preview" => o.preview = true,
                 "path-separator" => {
                     let sep = separator(&value()?)?;
                     if sep.len() > 1 {
@@ -293,7 +328,9 @@ impl Options {
                     }
                 }
                 "colors" => {
-                    value()?;
+                    if value()?.is_empty() {
+                        return Err("missing color specification".into());
+                    }
                 }
                 "line-buffered" => o.line_buffered = true,
                 "block-buffered" => o.line_buffered = false,
@@ -323,7 +360,14 @@ impl Options {
                 "no-ignore-exclude" => o.walk.no_exclude = true,
                 "no-ignore-global" => o.walk.no_global = true,
                 "no-ignore-files" => o.walk.no_files = true,
-                "ignore-file" => o.walk.ignore_files.push(value()?.into()),
+                "ignore-file" => o.walk.ignore_files.push(
+                    attached
+                        .take()
+                        .map(OsString::from)
+                        .or_else(|| it.next())
+                        .ok_or("missing ignore file")?
+                        .into(),
+                ),
                 "g" | "G" | "glob" | "glob-not" | "iglob" => {
                     let mut g = value()?;
                     if matches!(flag, "G" | "glob-not") {

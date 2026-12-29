@@ -82,6 +82,10 @@ fn pattern(s: &[u8], flat: bool, depth: usize) -> Result<(String, usize), String
             }
             b',' | b'}' if depth != 0 => return Ok((out, i - 1)),
             b'{' => {
+                if !s[i..].contains(&b'}') {
+                    byte(&mut out, c);
+                    continue;
+                }
                 let mut opts = Vec::new();
                 let mut pos = i;
                 loop {

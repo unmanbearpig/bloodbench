@@ -2,7 +2,7 @@
 #![forbid(unsafe_code)]
 mod glob;
 pub use glob::Glob;
-use ignore::{WalkBuilder, overrides::OverrideBuilder, types::TypesBuilder};
+use ignore::{WalkBuilder, overrides::OverrideBuilder};
 use std::{
     collections::BTreeMap,
     path::{Path, PathBuf},
@@ -44,7 +44,11 @@ impl Filter {
             let mut hit = false;
             for (allow, glob) in &t.globs {
                 if glob.matches(name) {
-                    hit = *allow
+                    if !allow {
+                        hit = false;
+                        break;
+                    }
+                    hit = true;
                 }
             }
             if hit {
@@ -57,10 +61,13 @@ impl Filter {
 impl Options {
     pub fn definitions(&self) -> Result<BTreeMap<String, Vec<String>>, String> {
         let mut map = BTreeMap::new();
-        for def in TypesBuilder::new().add_defaults().definitions() {
-            map.insert(def.name().to_owned(), def.globs().to_vec());
+        for line in include_str!("types.txt").lines() {
+            let (name, globs) = line.split_once(": ").expect("built-in type definition");
+            map.insert(
+                name.to_owned(),
+                globs.split(", ").map(str::to_owned).collect::<Vec<_>>(),
+            );
         }
-        map.insert("blood".into(), vec!["*.blood".into()]);
         for (s, clear) in &self.definitions {
             if *clear {
                 map.remove(s);
