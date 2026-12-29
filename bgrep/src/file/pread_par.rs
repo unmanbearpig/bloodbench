@@ -157,11 +157,11 @@ pub fn engine_wants_par(mut opts: &Options, mut e: &Engine) -> bool {
     if ((*opts).invert || (*opts).json) {
         return true;
     };
-    match (*e).clone() {
+    match *e {
         Engine::Literal {
-            needle: needle,
+            needle: ref needle,
             fold: fold,
-            fold_needle: fold_needle,
+            fold_needle: ref fold_needle,
             ..
         } => {
             ((fold && !(std_bytes_is_ascii(&((needle).as_slice()))))
@@ -171,7 +171,7 @@ pub fn engine_wants_par(mut opts: &Options, mut e: &Engine) -> bool {
                 })
         }
         Engine::Literals {
-            plan: plan,
+            plan: ref plan,
             has_empty: has_empty,
             ..
         } => {
@@ -182,9 +182,9 @@ pub fn engine_wants_par(mut opts: &Options, mut e: &Engine) -> bool {
                     && (matches!(plan.pair_set, None))))
         }
         Engine::Regex {
-            matcher: matcher,
-            ascii_matcher: ascii_matcher,
-            hints: hints,
+            matcher: ref matcher,
+            ascii_matcher: ref ascii_matcher,
+            hints: ref hints,
             ..
         } => {
             if ((hints).len() != 1) {

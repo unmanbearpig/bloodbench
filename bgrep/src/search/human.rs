@@ -330,9 +330,9 @@ pub fn single_byte_invert_pair(mut e: &Engine, mut word: bool) -> Option<(u8, u8
     if word {
         return None;
     };
-    match (*e).clone() {
+    match *e {
         Engine::Literal {
-            needle: needle,
+            needle: ref needle,
             fold: fold,
             ..
         } => {

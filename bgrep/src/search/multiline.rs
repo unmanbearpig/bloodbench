@@ -282,9 +282,10 @@ pub fn scan_multiline_plain_human(
             has_open: false,
             budget_hit: false,
         };
-        match (*e).clone() {
+        match *e {
             Engine::Pcre {
-                matcher: matcher, ..
+                matcher: ref matcher,
+                ..
             } => {
                 let mut sc: rx_PcreScratch = rx_PcreMatcher_scratch(&(matcher));
                 let mut pos: usize = 0;
@@ -488,9 +489,10 @@ pub fn scan_multiline_core(
             return Ok(());
         };
         let mut trail_nl: bool = (!((*opts).null_data) && ((data)[(data.len() - 1)] == NL));
-        match (*e).clone() {
+        match *e {
             Engine::Pcre {
-                matcher: matcher, ..
+                matcher: ref matcher,
+                ..
             } => {
                 if cfg.bool_only {
                     let mut hit_m: bool = match (|| -> Result<_, rx_MatchLimitExceeded> {
@@ -624,7 +626,7 @@ pub fn scan_multiline_core(
                 };
             }
             Engine::Regex {
-                matcher: matcher,
+                matcher: ref matcher,
                 has_lazy: has_lazy,
                 ..
             } => {
@@ -692,9 +694,9 @@ pub fn scan_multiline_core(
                 }
             }
             Engine::Literal {
-                needle: needle,
+                needle: ref needle,
                 fold: fold,
-                fold_needle: fold_needle,
+                fold_needle: ref fold_needle,
                 ..
             } => {
                 let mut nv: &[u8] = (needle).as_slice();

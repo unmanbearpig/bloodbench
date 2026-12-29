@@ -83,10 +83,7 @@ pub fn std_os_from_raw(n: i32) -> std_os_Fd {
         return std_os_Fd(Arc::new(rustix::io::dup(std::io::stdin()).unwrap().into()));
     }
     let f = FDS.lock().unwrap().remove(&n);
-    f.unwrap_or_else(|| {
-        assert_eq!(n, 1);
-        std_os_Fd(Arc::new(rustix::io::dup(std::io::stdout()).unwrap().into()))
-    })
+    f.expect("raw descriptor was transferred to the registry")
 }
 pub fn std_sys_close_raw(n: i32) {
     FDS.lock().unwrap().remove(&n);
@@ -230,6 +227,10 @@ pub fn std_ReadMap_len(m: &std_ReadMap) -> usize {
     std_ReadMap_view_of(m).len()
 }
 pub fn std_os_mmap_ro_fd(f: std_os_Fd, n: usize) -> Result<std_ReadMap, Errno> {
+    let stat = f.0.metadata()?;
+    if !stat.is_file() || n as u64 > stat.len() {
+        return Err(Errno { code: sys::EINVAL });
+    }
     if n == 0 {
         return Ok(Default::default());
     }

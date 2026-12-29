@@ -1,4 +1,5 @@
 // Ported from apps/bgrep/search/literal.blood (Blood 0.0.19, MIT, Anomaly).
+// apps/bgrep/search/literal.blood:9
 pub trait MatchSink {
     fn on_span(
         arg0: &mut Self,

@@ -1591,6 +1591,8 @@ pub fn finish_stream_binary(
                 elapsed_ns: elapsed_ns,
             });
         };
+        // binary_tests.blood:1002 and :1159 require a notice for a later match
+        // in an explicit context search. Keep scanning without printing those lines.
         if (nul_abs < READ_BLOCK || !matches!(origin, PathOrigin::Explicit) || (*opts).passthru)
             && !((*opts).quiet)
             && (matches!((*opts).mode, Mode::Lines))
@@ -1869,13 +1871,15 @@ pub fn stream_human_mapped(
 
 // apps/bgrep/file/stream.blood:870
 pub fn engine_literal_no_nul(mut e: &Engine) -> bool {
-    match (*e).clone() {
-        Engine::Literal { needle: needle, .. } => {
+    match *e {
+        Engine::Literal {
+            needle: ref needle, ..
+        } => {
             (((needle).len() > 0)
                 && (find_nul_range(&((needle).as_slice()), 0, (needle).len()) == (needle).len()))
         }
         Engine::Literals {
-            plan: plan,
+            plan: ref plan,
             has_empty: has_empty,
             ..
         } => {

@@ -37,7 +37,7 @@ pub fn regex_line_is_match(
     if rx_Matcher_has_flat_dfa(&(*m)) {
         return rx_is_match_bytes(&(*m), slice);
     };
-    match (*ascii_m).clone() {
+    match ascii_m.as_ref() {
         Some(am) => {
             if std_bytes_is_ascii(slice) {
                 rx_is_match_bytes(&(am), slice)
@@ -59,7 +59,7 @@ pub fn regex_line_spans(
     if rx_Matcher_has_flat_dfa(&(*m)) {
         return regex_spans_line(&(*m), slice);
     };
-    match (*ascii_m).clone() {
+    match ascii_m.as_ref() {
         Some(am) => {
             if std_bytes_is_ascii(slice) {
                 regex_spans_line(&(am), slice)
@@ -189,7 +189,7 @@ pub fn regex_line_is_match_anchored(
     mut first_hit: usize,
 ) -> bool {
     if (slice.len() >= ANCHOR_MIN_LINE) {
-        if let Some(aw) = ((*anchor).clone()) {
+        if let Some(aw) = (anchor.as_ref()) {
             if anchor_usable(slice, &(aw)) {
                 return anchor_line_is_match_from(slice, &(aw), first_hit, &(*m), &(*ascii_m));
             };
@@ -218,7 +218,7 @@ pub fn record_regex_line(
     let mut slice: &[u8] = (&(data)[start..te]);
     let mut has_nl: bool = (line_end < data.len());
     if (slice.len() >= ANCHOR_MIN_LINE) {
-        if let Some(aw) = ((*anchor).clone()) {
+        if let Some(aw) = (anchor.as_ref()) {
             if anchor_usable(slice, &(aw)) {
                 if flags.spans {
                     let mut subs: Vec<Submatch> = anchor_line_spans_from(
@@ -265,7 +265,7 @@ pub fn record_regex_line(
     };
     let mut use_ascii: bool = if rx_Matcher_has_flat_dfa(&(*m)) {
         false
-    } else if let Some(_) = ((*ascii_m).clone()) {
+    } else if let Some(_) = (ascii_m.as_ref()) {
         std_bytes_is_ascii(slice)
     } else {
         false
@@ -273,7 +273,7 @@ pub fn record_regex_line(
     let mut subs: Vec<Submatch> = Vec::<Submatch>::new();
     if flags.spans && !(flags.pike_spans) {
         subs = if use_ascii {
-            match (*ascii_m).clone() {
+            match ascii_m.as_ref() {
                 Some(am) => regex_spans_line(&(am), slice),
                 None => Vec::<Submatch>::new(),
             }
@@ -285,7 +285,7 @@ pub fn record_regex_line(
         };
     } else {
         let mut matched: bool = if use_ascii {
-            match (*ascii_m).clone() {
+            match ascii_m.as_ref() {
                 Some(am) => rx_is_match_bytes(&(am), slice),
                 None => false,
             }
@@ -762,6 +762,7 @@ pub fn drive_regex_prefilter<S: MatchSink>(
     };
 }
 
+// apps/bgrep/search/regex.blood:381
 pub trait PairScanner {
     fn is_whole(arg0: &Self) -> bool;
     fn next_hit(arg0: &Self, arg1: &[u8], arg2: usize) -> usize;
@@ -956,7 +957,7 @@ pub fn next_hint_pos(
     mut mode: &mut u8,
     mut fp_streak: &mut usize,
 ) -> usize {
-    if let Some(hp) = ((*hint_plan).clone())
+    if let Some(hp) = (hint_plan.as_ref())
         && !(hp.each)
     {
         return match alt_next_dispatch(data, cursor, &(hp), false, &mut (*mode), &mut (*fp_streak))
@@ -1024,7 +1025,7 @@ pub fn drive_regex_lines_from<S: MatchSink>(
     if budget_spent(limit) {
         return ();
     };
-    let mut use_plan: bool = (if let Some(hp) = ((*hint_plan).clone())
+    let mut use_plan: bool = (if let Some(hp) = (hint_plan.as_ref())
         && !(hp.each)
     {
         true
@@ -1109,7 +1110,7 @@ pub fn drive_regex_lines_adaptive<S: MatchSink>(
     if budget_spent(limit) {
         return ();
     };
-    let mut alt_ok: bool = (if let Some(ap) = ((*alt_req_plan).clone())
+    let mut alt_ok: bool = (if let Some(ap) = (alt_req_plan.as_ref())
         && !(ap.each)
     {
         true
@@ -1131,7 +1132,7 @@ pub fn drive_regex_lines_adaptive<S: MatchSink>(
         );
         return ();
     };
-    let mut use_plan: bool = (if let Some(hp) = ((*hint_plan).clone())
+    let mut use_plan: bool = (if let Some(hp) = (hint_plan.as_ref())
         && !(hp.each)
     {
         true
@@ -1456,7 +1457,7 @@ pub fn drive_regex_dispatch<S: MatchSink>(
             );
             return ();
         };
-        if let Some(_) = ((*alt_req_plan).clone()) {
+        if let Some(_) = (alt_req_plan.as_ref()) {
             drive_regex_lines_adaptive(
                 data,
                 &(*m),
@@ -1486,7 +1487,7 @@ pub fn drive_regex_dispatch<S: MatchSink>(
         };
         return ();
     };
-    if let Some(aw) = ((*anchor).clone()) {
+    if let Some(aw) = (anchor.as_ref()) {
         if ((aw.lit).len() >= 2)
             && ((!(aw.lit_has_sk) || !(aw.fold)) || !(data_has_ascii_fold_twin(data)))
         {

@@ -241,9 +241,9 @@ pub fn plan_choices(mut arms: &Vec<Vec<u8>>, mut mode: FragFold) -> Option<Fragm
 
 // apps/bgrep/fragments.blood:193
 pub fn fragment_plan_opts(mut e: &Engine, mut no_unicode: bool) -> Option<FragmentPlan> {
-    match (*e).clone() {
+    match *e {
         Engine::Literal {
-            needle: needle,
+            needle: ref needle,
             fold: fold,
             ..
         } => {
@@ -257,7 +257,7 @@ pub fn fragment_plan_opts(mut e: &Engine, mut no_unicode: bool) -> Option<Fragme
             plan_single_literal(&((needle).as_slice()), mode)
         }
         Engine::Literals {
-            plan: plan,
+            plan: ref plan,
             has_empty: has_empty,
             ..
         } => {
@@ -275,7 +275,7 @@ pub fn fragment_plan_opts(mut e: &Engine, mut no_unicode: bool) -> Option<Fragme
             }
         }
         Engine::Regex {
-            req_lits: req_lits,
+            req_lits: ref req_lits,
             req_fold: req_fold,
             ..
         } => plan_choices(

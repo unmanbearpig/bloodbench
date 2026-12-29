@@ -256,10 +256,6 @@ pub fn load_pattern_files(mut opts: &mut Options) -> Result<bool, Fault> {
             if (pf_os).is_dash() {
                 used_stdin = true;
                 let mut fd0: std_os_Fd = std_os_from_raw(0);
-                defer!({
-                    let mut _raw: i32 = std_os_into_raw(fd0.clone());
-                    ();
-                });
                 let mut ok: bool = match (|| -> Result<_, Errno> {
                     Ok({
                         {

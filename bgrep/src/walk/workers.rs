@@ -320,9 +320,9 @@ pub fn single_file_is_heavy(mut opts: &Options, mut e: &Engine) -> bool {
     if (((*opts).json || (*opts).only_matching) || (matches!((*opts).replace, Some(_)))) {
         return true;
     };
-    match (*e).clone() {
+    match *e {
         Engine::Regex {
-            lit_anchor: lit_anchor,
+            lit_anchor: ref lit_anchor,
             ..
         } => {
             matches!(lit_anchor, None)

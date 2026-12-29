@@ -575,14 +575,14 @@ pub fn drive_engine<S: MatchSink>(
     mut sink: &mut S,
 ) -> Result<bool, Errno> {
     Ok({
-        match (*e).clone() {
+        match *e {
             Engine::Regex {
-                matcher: matcher,
-                ascii_matcher: ascii_matcher,
-                anchor: anchor,
-                lit_anchor: lit_anchor,
-                hints: hints,
-                hint_plan: hint_plan,
+                matcher: ref matcher,
+                ascii_matcher: ref ascii_matcher,
+                anchor: ref anchor,
+                lit_anchor: ref lit_anchor,
+                hints: ref hints,
+                hint_plan: ref hint_plan,
                 req_lits: _,
                 req_fold: _,
                 hint_fold: hint_fold,
@@ -593,10 +593,10 @@ pub fn drive_engine<S: MatchSink>(
                 non_ascii_req: non_ascii_req,
                 dot_pair: dot_pair,
                 class_pair: class_pair,
-                anchored_matcher: anchored_matcher,
+                anchored_matcher: ref anchored_matcher,
                 anchored_skip: anchored_skip,
                 suffix_check: suffix_check,
-                alt_req_plan: alt_req_plan,
+                alt_req_plan: ref alt_req_plan,
                 min_one: _,
             } => {
                 if non_ascii_req && std_bytes_is_ascii(data) {
@@ -699,7 +699,7 @@ pub fn drive_engine<S: MatchSink>(
                 false
             }
             Engine::Pcre {
-                matcher: matcher,
+                matcher: ref matcher,
                 fold: fold,
             } => {
                 (drive_pcre_block(
@@ -715,9 +715,9 @@ pub fn drive_engine<S: MatchSink>(
                 false
             }
             Engine::Literal {
-                needle: needle,
+                needle: ref needle,
                 fold: fold,
-                fold_needle: fold_needle,
+                fold_needle: ref fold_needle,
                 probe: probe,
                 has_nl: has_nl,
             } => {
@@ -748,12 +748,12 @@ pub fn drive_engine<S: MatchSink>(
                 false
             }
             Engine::Literals {
-                plan: plan,
-                fold_needles: fold_needles,
+                plan: ref plan,
+                fold_needles: ref fold_needles,
                 has_empty: has_empty,
                 probe: probe,
                 has_nl: has_nl,
-                sk_teddy: sk_teddy,
+                sk_teddy: ref sk_teddy,
             } => {
                 let mut lflags: MatchFlags = MatchFlags {
                     fold: plan.fold,
@@ -963,7 +963,7 @@ pub fn count_block(
 
 // apps/bgrep/search.blood:511
 pub fn opts_needs_pike_spans(mut opts: &Options, mut e: &Engine) -> bool {
-    match (*e).clone() {
+    match *e {
         Engine::Regex {
             has_lazy: has_lazy, ..
         } => {
@@ -1207,17 +1207,21 @@ pub fn merge_empty_lines(
 // apps/bgrep/search.blood:631
 pub fn empty_record_matches(mut opts: &Options, mut e: &Engine) -> Result<bool, Errno> {
     Ok({
-        match (*e).clone() {
-            Engine::Literal { needle: needle, .. } => (((needle).len() == 0) && !((*opts).word)),
+        match *e {
+            Engine::Literal {
+                needle: ref needle, ..
+            } => (((needle).len() == 0) && !((*opts).word)),
             Engine::Literals {
                 has_empty: has_empty,
                 ..
             } => (has_empty && !((*opts).word)),
             Engine::Regex {
-                matcher: matcher, ..
+                matcher: ref matcher,
+                ..
             } => rx_is_match_bytes(&(matcher), &([])),
             Engine::Pcre {
-                matcher: matcher, ..
+                matcher: ref matcher,
+                ..
             } => {
                 let mut sc: rx_PcreScratch = rx_PcreMatcher_scratch(&(matcher));
                 matches!(

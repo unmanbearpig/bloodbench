@@ -901,11 +901,13 @@ pub fn is_direct_only_match(
     {
         return false;
     };
-    match (*e).clone() {
-        Engine::Literal { needle: needle, .. } => ((needle).len() > 0usize),
+    match *e {
+        Engine::Literal {
+            needle: ref needle, ..
+        } => ((needle).len() > 0usize),
         Engine::Literals {
             has_empty: has_empty,
-            plan: plan,
+            plan: ref plan,
             ..
         } => (!(has_empty) && (plan.min_len > 0usize)),
         Engine::Regex {
@@ -2258,10 +2260,6 @@ pub fn search_stdin(
         };
         (*scratch).clear();
         let mut fd0: std_os_Fd = std_os_from_raw(0);
-        defer!({
-            let mut _raw: i32 = std_os_into_raw(fd0.clone());
-            ();
-        });
         if (*opts).null_data && !((*opts).search_zip) {
             let mut o: Options = copy_options(&(*opts));
             o.crlf = false;

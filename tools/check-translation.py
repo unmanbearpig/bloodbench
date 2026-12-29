@@ -16,6 +16,9 @@ for name, item in inventory.items():
     _, package, relative = name.split("/", 2)
     rust = project / package / "src" / Path(relative).with_suffix(".rs")
     code = rust.read_text()
+    declarations = re.findall(r"^// " + re.escape(name) + r":\d+$", code, re.MULTILINE)
+    if len(declarations) != item["declarations"] + len(item["tests"]):
+        raise ValueError(f"Declaration count differs for {name}")
     want = [n for n, _ in item["tests"]]
     actual = [int(n) for n in re.findall(r'#\[test\]\s+fn test_\w+_(\d+)\(', code)]
     if actual != want:
