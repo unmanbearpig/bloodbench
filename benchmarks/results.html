@@ -1,0 +1,26 @@
+<!doctype html><html><meta charset="utf-8"><style>
+body{font:14px var(--font-sans,system-ui);margin:0;color:var(--foreground,#202535)}
+header,.row,footer{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;margin:0 0 14px}
+select{font:inherit;color:inherit;background:var(--card,#eee);border:1px solid var(--border,#ccc);border-radius:6px;padding:5px 6px;max-width:65%}
+.row{height:35px;font-variant-numeric:tabular-nums}
+label{width:106px}.track{flex:1;background:var(--secondary,#eee);height:13px;position:relative;border-radius:3px}
+.bar{height:100%;border-radius:3px}b{width:82px;text-align:right}
+i{position:absolute;top:5px;height:3px;background:var(--foreground,#222);min-width:1px}
+footer{font-size:12px;opacity:.8;margin-top:12px}
+@media(max-width:480px){header,.row{gap:6px;font-size:12px}label{width:88px}b{width:63px}}
+</style><header><strong>Median time</strong><select aria-label="Workload" onchange="draw(this.value)">
+<option value="regex">50 MB regex · print</option><option value="count">50 MB regex · count</option>
+<option value="error">ERROR regex · print</option><option value="literal">ERROR literal · print</option>
+<option value="source">Source search</option><option value="tree1">10k files · 1 thread</option><option value="tree4">10k files · 4 threads</option></select></header>
+<div id="plot"></div><footer>20 runs · Tick marks the middle 50% · Lower is faster. Source and four-thread timings were noisy.</footer>
+<script>
+const rows={"regex": {"safe": [104.98428, 103.36604, 110.23618], "unsafe": [100.48217, 98.24314, 104.25847], "blood": [40.61715, 39.81751, 41.29153], "rg14": [80.88727, 78.85972, 82.5445], "rg16": [79.82153, 78.08228, 81.2158]}, "count": {"safe": [100.07026, 97.87171, 102.08729], "unsafe": [92.54035, 90.40995, 94.28816], "blood": [31.2271, 30.85519, 31.62731], "rg14": [77.18019, 75.54209, 77.52198], "rg16": [77.0593, 73.62626, 77.43529]}, "error": {"safe": [74.25838, 71.41182, 80.99111], "unsafe": [77.2918, 74.21664, 81.6695], "blood": [25.94109, 25.47914, 27.43791], "rg14": [26.39623, 25.55366, 28.51229], "rg16": [26.24908, 25.72275, 27.36682]}, "literal": {"safe": [68.40484, 66.80072, 70.36147], "unsafe": [69.84579, 67.34264, 71.41504], "blood": [23.35101, 22.30523, 24.93721], "rg14": [22.62255, 22.03313, 23.60539], "rg16": [22.37555, 21.90153, 23.52307]}, "source": {"safe": [120.13432, 109.32911, 144.41165], "unsafe": [92.96413, 78.32575, 119.00154], "blood": [100.98655, 70.84716, 128.51545], "rg14": [132.96509, 100.5354, 222.68683], "rg16": [112.10704, 86.82672, 133.70036]}, "tree1": {"safe": [164.17448, 150.28347, 170.23264], "unsafe": [162.82987, 148.91847, 182.93131], "blood": [137.1193, 125.61584, 153.19963], "rg14": [276.0253, 244.02992, 298.76345], "rg16": [257.23057, 241.69287, 269.37908]}, "tree4": {"safe": [61.3299, 46.47264, 76.75729], "unsafe": [60.72239, 46.13307, 74.44494], "blood": [36.35728, 31.52592, 36.9674], "rg14": [60.71851, 49.98132, 63.21244], "rg16": [53.70051, 48.5366, 64.66927]}},labels={safe:'Rust safe',unsafe:'Rust AVX2',blood:'Blood 0.0.19',rg14:'ripgrep 14',rg16:'ripgrep 16'};
+function draw(k){
+const vals=rows[k],max=Math.max(...Object.values(vals).map(row=>row[2]));
+document.getElementById('plot').innerHTML=Object.keys(labels).sort((a,b)=>vals[a][0]-vals[b][0]).map(arm=>{
+const [v,l,h]=vals[arm],color=arm=='safe'?'var(--chart-1,#406ad4)':arm=='unsafe'?'var(--chart-2,#08897d)':arm=='blood'?'var(--chart-3,#c88033)':'var(--muted-foreground,#858585)';
+return `<div class="row"><label>${labels[arm]}</label><div class="track" title="${l.toFixed(2)}–${h.toFixed(2)} ms"><div class="bar" style="width:${100*v/max}%;background:${color}"></div><i style="left:${100*l/max}%;width:${100*(h-l)/max}%"></i></div><b>${v.toFixed(2)} ms</b></div>`;
+}).join('')}
+draw('regex')
+</script></html>
