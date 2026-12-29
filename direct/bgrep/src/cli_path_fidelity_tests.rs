@@ -16,7 +16,7 @@ let mut bare_hyphen_err: String = match (|| -> Result<_,Fault> { Ok({
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{msg: msg})=>{msg.to_owned()},
-Err(e)=>{return Err(e.clone())}
+Err(e)=>{return Err(e.clone().into())}
 };
 assert!((bare_hyphen_err == cli_testing_bad_utf8_prefixed("bgrep".to_owned(),1usize,1usize,0xffu8)));
 let mut dd_hyphen_err: String = match (|| -> Result<_,Fault> { Ok({
@@ -25,7 +25,7 @@ let mut dd_hyphen_err: String = match (|| -> Result<_,Fault> { Ok({
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{msg: msg})=>{msg.to_owned()},
-Err(e)=>{return Err(e.clone())}
+Err(e)=>{return Err(e.clone().into())}
 };
 assert!((dd_hyphen_err == "bgrep: pattern given is not valid UTF-8"));
 let mut hyphen_err: String = match (|| -> Result<_,Fault> { Ok({
@@ -34,7 +34,7 @@ let mut hyphen_err: String = match (|| -> Result<_,Fault> { Ok({
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{msg: msg})=>{msg.to_owned()},
-Err(e)=>{return Err(e.clone())}
+Err(e)=>{return Err(e.clone().into())}
 };
 assert!((hyphen_err == cli_testing_bad_utf8_prefixed("bgrep".to_owned(),3usize,1usize,0xffu8)));
 let mut help_hyphen_err: String = match (|| -> Result<_,Fault> { Ok({
@@ -43,7 +43,7 @@ let mut help_hyphen_err: String = match (|| -> Result<_,Fault> { Ok({
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{msg: msg})=>{msg.to_owned()},
-Err(e)=>{return Err(e.clone())}
+Err(e)=>{return Err(e.clone().into())}
 };
 assert!((help_hyphen_err == cli_testing_bad_utf8_prefixed("bgrep".to_owned(),2usize,1usize,0xffu8)));
 let mut bad_m: Bytes = cli_testing_raw_arg("-m".to_owned(),[0xffu8]);
@@ -53,7 +53,7 @@ let mut bad_err: String = match (|| -> Result<_,Fault> { Ok({
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{msg: msg})=>{msg.to_owned()},
-Err(e)=>{return Err(e.clone())}
+Err(e)=>{return Err(e.clone().into())}
 };
 cli_testing_assert_bad_utf8_named(bad_err.to_owned(),1usize);
 let mut bad_g_err: String = match (|| -> Result<_,Fault> { Ok({
@@ -62,7 +62,7 @@ let mut bad_g_err: String = match (|| -> Result<_,Fault> { Ok({
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{msg: msg})=>{msg.to_owned()},
-Err(e)=>{return Err(e.clone())}
+Err(e)=>{return Err(e.clone().into())}
 };
 assert!((bad_g_err == cli_testing_bad_utf8_prefixed("bgrep".to_owned(),2usize,4usize,0xffu8)));
 let mut win_f_err: String = match (|| -> Result<_,Fault> { Ok({
@@ -71,7 +71,7 @@ let mut win_f_err: String = match (|| -> Result<_,Fault> { Ok({
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{msg: msg})=>{msg.to_owned()},
-Err(e)=>{return Err(e.clone())}
+Err(e)=>{return Err(e.clone().into())}
 };
 assert!((win_f_err == cli_testing_bad_utf8_prefixed("bgrep".to_owned(),2usize,4usize,0xffu8)));
 let mut gp_raw: Bytes = make_glob_parent_bytes(b"",b"sub-\xff");
@@ -95,10 +95,10 @@ return Ok(());
 };
 {let _layers = layer("walk.DarwinBulkSys,std.sys.SystemProcess,std.sys.SystemFs,std.sys.SystemEnv,std.os.Libc,std.tasks.Tasks=std.tasks.Tasks.Deterministic,std.sys.Stdio.Capture,std.sys.Clock.Live");{
 let mut td = (std_test_TempDir_with_prefix("bgrep-raw-pf".to_owned()))?;
-defer!(std_test_TempDir_close_quiet(td));
-let mut dir: String = std_test_TempDir_path(td);
+defer!(std_test_TempDir_close_quiet(td.clone()));
+let mut dir: String = std_test_TempDir_path(td.clone());
 let mut raw_pf: Bytes = cli_testing_raw_arg(format!("{}/pat-",dir),[0xffu8]);
-let mut fffd_pf: String = format!("{}/pat-\u{{FFFD}}",dir);
+let mut fffd_pf: String = format!("{}/pat-\u{FFFD}",dir);
 let mut target_raw: String = format!("{}/only_raw.txt",dir);
 let mut target_fffd: String = format!("{}/only_fffd.txt",dir);
 (std_sys_Fs_write_atomic_os(std_path_OsPath_from_bytes((raw_pf).as_slice()),b"NEEDLE_RAW\n"))?;
@@ -116,7 +116,7 @@ let mut res2: RunResult = (run_with_raw_args(&(vec![(no_cfg).clone(),q_flag.clon
 assert!((!(res2.matched) && !(res2.had_error)));
 let mut walk_dir: String = format!("{}/walk",dir);
 let mut sub_raw: Bytes = cli_testing_raw_arg(format!("{}/sub-",walk_dir),[0xffu8]);
-let mut sub_fffd: String = format!("{}/sub-\u{{FFFD}}",walk_dir);
+let mut sub_fffd: String = format!("{}/sub-\u{FFFD}",walk_dir);
 (std_sys_Fs_make_dir_all(&(walk_dir)))?;
 (std_sys_Fs_create_dir_mode_os(std_path_OsPath_from_bytes((sub_raw).as_slice()),493u32))?;
 (std_sys_Fs_make_dir_all(&(sub_fffd)))?;
@@ -155,8 +155,8 @@ fn test_cli_path_fidelity_tests_153() -> Result<(),TestError> {
 let mut spec: cli_Spec = cli_spec();
 let mut long_vals: usize = 0usize;
 let mut long_flags: usize = 0usize;
-for i in 0..(spec.args).len() {
-let mut f: String = ((spec.args)[i]).field;
+for i in 0..FLAGS.len() {
+let mut f: String = FLAGS[i].0.to_owned();
 if (f == "positionals") {
 continue;
 };
@@ -185,7 +185,7 @@ assert!(argv_has_no_config_bytes(&((kept).as_slice())));
 };
 };
 assert!(((long_vals == 31usize) && (long_flags == 84usize)));
-let mut rendered: String = cli_help(spec.clone(),cli::ROOT_CMD,cli_HelpLevel::Long);
+let mut rendered: String = cli_help(spec.clone());
 let mut rb: &[u8] = (rendered).as_bytes();
 let mut k: usize = 0usize;
 let mut help_longs: usize = 0usize;

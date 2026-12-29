@@ -328,7 +328,7 @@ let mut log = FragmentLog{rows: Vec::<u8>::new(),dir_rows: Vec::<u8>::new(),dirt
 let mut shown_past: Bytes = path_bytes((p_past).as_bytes());
 let mut h_at: FileHit = match search_walked_direct_reuse(&(root_fd),&(pf_cstr),0,11,&mut (shown_past),&(o_p),&(e_p),pf_cfg,b"",&mut (scratch),&mut (sink_par),&mut (ctx_par),&mut (log)) {
 Ok(h)=>{h},
-Err(code)=>{return Err(Errno{code: code})}
+Err(code)=>{return Err(Errno{code: code}.into())}
 };
 assert!((h_at.matched && ((utf8(&((sink_par))))? == out_p)));
 }};;
@@ -990,7 +990,7 @@ false
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{..})=>{true},
-Err(_)=>{?}
+Err(e)=>return Err(e.into())
 };
 assert!(miss_err);
 let mut r_ef: RunResult = (run_with_args(&(["--files-without-match".to_owned(),"-f".to_owned(),std_path_join(&(root),"empty.pat"),std_path_join(&(root),"a.txt")]),&(vec![])))?;
@@ -1638,7 +1638,7 @@ false
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{..})=>{true},
-Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false}
+Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false},Err(e)=>unreachable!("{e:?}")
 };
 assert!(bad_enc);
 assert!(matches!((((argv_opts(&(["-E".to_owned(),"auto".to_owned(),"a".to_owned()])))?)).encoding,Encoding::Auto));
@@ -2399,7 +2399,7 @@ let mut root: String = (t_fresh("b2_bgrep_v016_nd_stream"))?;
 defer!(t_cleanup(&(root)));
 let mut p: String = (stream_null_fixture(&(root),"stream.dat"))?;
 let mut st = (std_sys_Fs_stat(&(p)))?;
-assert!((st.len() == 135594usize));
+assert!((st.len == 135594usize));
 let (h_n,o_n) = (t_search(&(p),&(["--null-data".to_owned(),"-I".to_owned(),"-n".to_owned(),"hit".to_owned()]),PathOrigin::Explicit))?;
 assert!((h_n.matched && (h_n.matched_lines == 3)));
 assert!((o_n == join_records(&(["4:hit one".to_owned(),"6:hit two".to_owned(),"8:hit three".to_owned()]),0u8)));
@@ -3083,7 +3083,7 @@ fn test_binary_tests_3014() -> Result<(),TestError> {
 let mut payload: &[u8] = b"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdefXYZ";
 let mut tf: std_fs_ops_TempFile = (std_fs_ops_TempFile_create("b2_bgrep_read_append_zero".to_owned()))?;
 let mut path: String = (tf).path();
-let mut w_err: Option<IoError> = match (|| -> Result<_,_> { Ok({
+let mut w_err: Option<IoError> = match (|| -> Result<_,IoError> { Ok({
 ((tf).write_all(payload))?;
 None
 }) })() {
@@ -3092,7 +3092,7 @@ Err(e)=>{Some(e.clone())}
 };
 if let Some(e) = (w_err.clone()) {
 std_fs_ops_TempFile_remove(tf.clone());
-return Err(e.clone());
+return Err(e.clone().into());
 };
 defer!(std_os_unlink_quiet(path.to_owned()));
 (std_fs_ops_TempFile_close(tf.clone()))?;

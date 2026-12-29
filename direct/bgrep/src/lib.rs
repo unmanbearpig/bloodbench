@@ -2020,3 +2020,4 @@ include!("walk/types.rs");
 include!("walk/unsorted.rs");
 include!("walk/workers.rs");
 use support::{std_sys_command,std_sys_arg,std_sys_Process_run_status};
+#[cfg(test)]include!("verify.rs");

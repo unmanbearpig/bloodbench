@@ -34,7 +34,7 @@ std_sys_arg(&mut (cmd),"/deny");
 std_sys_arg(&mut (cmd),"*S-1-1-0:(R)");
 let mut outs: Vec<std_sys_Output> = (std_sys_run_batch([cmd.clone()],1))?;
 if (((outs).len() != 1) || !((matches!(((outs)[0]).status,std_sys_Exit::Code{code: 0u8})))) {
-return Err(IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
+return Err(IoError{kind: std_sys_IoKind::Other,path: (path).to_owned()});
 };})
 }
 
@@ -1445,7 +1445,7 @@ i = (close + 1);
 
 // apps/bgrep/matching_tests.blood:1275
 pub fn valid_json_stream(mut out: &str) -> bool {
-let mut lines: Vec<String> = (out).split("\n".to_owned());
+let mut lines: Vec<String> = (out).split("\n").map(str::to_owned).collect::<Vec<_>>();
 let mut non_empty: Vec<String> = Vec::<String>::new();
 for i in 0..(lines).len() {
 if (((lines)[i]).len() > 0) {
@@ -1467,7 +1467,7 @@ let _: std_json_Value = (std_json_decode((non_empty)[i].clone()))?;
 true
 }) })() {
 Ok(value)=>value,
-Err(std_json::Bad)=>{false}
+Err(_)=>{false}
 };
 if !(ok) {
 return false;
@@ -2554,7 +2554,7 @@ Err(Many::IoError(IoError{..}))=>{"<io-error>".to_owned()},
 Err(Many::Errno(Errno{..}))=>{"<errno>".to_owned()},
 Err(Many::Malformed(Malformed{..}))=>{"<malformed>".to_owned()},
 Err(Many::rx_Refused(rx_Refused{..}))=>{"<regex-refused>".to_owned()},
-Err(Many::NotFound(NotFound{..}))=>{"<not-found>".to_owned()}
+Err(Many::NotFound(NotFound{..}))=>{"<not-found>".to_owned()},Err(e)=>unreachable!("{e:?}")
 }
 }
 

@@ -1,6 +1,6 @@
 // Ported from apps/bgrep/parallel_tests.blood (Blood 0.0.19, MIT, Anomaly).
 // apps/bgrep/parallel_tests.blood:17
-#[derive(Clone,Debug,PartialEq,Copy)]
+#[derive(Clone,Debug,PartialEq,Copy,Eq,Hash,Ord,PartialOrd)]
 pub enum WorkerPhase {
 Idle,
 ParkedReorder,
@@ -12,7 +12,7 @@ Exited,
 }
 
 // apps/bgrep/parallel_tests.blood:40
-#[derive(Clone,Debug,PartialEq,Copy)]
+#[derive(Clone,Debug,PartialEq,Copy,Eq,Hash)]
 pub struct ParState {
 pub w0: WorkerPhase,
 pub w1: WorkerPhase,
@@ -684,7 +684,7 @@ pub fn BgrepParSpec_properties(mut _m: BgrepParSpec,mut props: &mut Vec<verify_P
 }
 
 // apps/bgrep/parallel_tests.blood:643
-#[derive(Clone,Debug,PartialEq,Copy)]
+#[derive(Clone,Debug,PartialEq,Copy,Eq,Hash)]
 pub enum SinkWorkerObs {
 Idle,
 Parked,
@@ -694,7 +694,7 @@ Exited,
 }
 
 // apps/bgrep/parallel_tests.blood:656
-#[derive(Clone,Debug,PartialEq,Copy)]
+#[derive(Clone,Debug,PartialEq,Copy,Eq,Hash)]
 pub struct ReorderSpecState {
 pub w0: SinkWorkerObs,
 pub w1: SinkWorkerObs,
@@ -1259,14 +1259,14 @@ pub fn step_real_reorder_sut(mut sut: &mut ReorderSinkSut,mut a: ReorderAct) -> 
 Ok({match a {
 ReorderAct::IdleDone=>{{
 if !(((((matches!((*sut).w0,RealWorkerSlot::Exited)) && (matches!((*sut).w1,RealWorkerSlot::Exited))) && !((*sut).ws.flushing)))) {
-return Err(verify::Refused);
+return Err(verify_Refused);
 };
 }},
 ReorderAct::Pop{w: w}=>{{
 let mut cur: RealWorkerSlot = take_real_worker(&mut ((*sut)),w);
 if !((matches!(cur,RealWorkerSlot::Idle))) {
 put_real_worker(&mut ((*sut)),w,cur.clone());
-return Err(verify::Refused);
+return Err(verify_Refused);
 };
 match pop_work_item(&mut ((*sut).ws),(*sut).cfg,PopCfg{cancelled: false,quiet: false}) {
 PopOutcome::Done=>{put_real_worker(&mut ((*sut)),w,RealWorkerSlot::Exited)},
@@ -1281,7 +1281,7 @@ ReorderAct::RecvWake{w: w}=>{{
 let mut cur: RealWorkerSlot = take_real_worker(&mut ((*sut)),w);
 if !((matches!(cur,RealWorkerSlot::Parked))) {
 put_real_worker(&mut ((*sut)),w,cur.clone());
-return Err(verify::Refused);
+return Err(verify_Refused);
 };
 if (*sut).wake_closed {
 put_real_worker(&mut ((*sut)),w,RealWorkerSlot::Exited);
@@ -1290,7 +1290,7 @@ put_real_worker(&mut ((*sut)),w,RealWorkerSlot::Exited);
 put_real_worker(&mut ((*sut)),w,RealWorkerSlot::Idle);
 } else {
 put_real_worker(&mut ((*sut)),w,RealWorkerSlot::Parked);
-return Err(verify::Refused);
+return Err(verify_Refused);
 };
 }},
 ReorderAct::Complete{w: w}=>{{
@@ -1317,7 +1317,7 @@ apply_real_lease(&mut ((*sut)),w,lease.clone());
 }},
 other=>{{
 put_real_worker(&mut ((*sut)),w,other.clone());
-return Err(verify::Refused);
+return Err(verify_Refused);
 }}
 };
 }},
@@ -1336,7 +1336,7 @@ apply_real_lease(&mut ((*sut)),w,lease.clone());
 }},
 other=>{{
 put_real_worker(&mut ((*sut)),w,other.clone());
-return Err(verify::Refused);
+return Err(verify_Refused);
 }}
 };
 }}
@@ -1499,7 +1499,7 @@ Ok({(step_real_reorder_sut(&mut ((*sut)),a))?;})
 
 // apps/bgrep/parallel_tests.blood:1547
 pub fn deadlock_all_opts(mut name: &str) -> verify_ExploreOptions {
-verify::ExploreOptions{name: (name).to_owned(),deadlock: true}
+verify_ExploreOptions{name: (name).to_owned(),deadlock: true}
 }
 
 // apps/bgrep/parallel_tests.blood:1551
@@ -1512,7 +1512,7 @@ assert!(match found.verdict {
 verify_Proof::Proved{stats: verify_ProofStats::Graph{states: states,edges: edges,depth: depth,..}}=>{(((states >= 200) && (edges >= 400)) && (depth >= 10u32))},
 _=>{false}
 });
-(par).liveness(found.space,{name: "bgrep_par".to_owned()});
+(par).liveness(found.space,"bgrep_par");
 let mut folded = ((par).fold()).try_explore(deadlock_all_opts("bgrep_par_folded"));
 assert!(match folded.verdict {
 verify_Proof::Proved{stats: verify_ProofStats::Graph{folded: n_fold,..}}=>{(n_fold > 0)},
@@ -1520,7 +1520,7 @@ _=>{false}
 });
 let mut sorted_spec: BgrepParSpec = BgrepParSpec{sort_mode: Some(true),fault: ParFault::None,allow_epipe: false};
 let mut sorted_found = (verify_spec(sorted_spec)).try_explore(deadlock_all_opts("bgrep_par_sorted"));
-assert!(matches!(sorted_found.verdict,verify_Proof::Proved));
+assert!(matches!(sorted_found.verdict,verify_Proof::Proved{..}));
 let mut sink_spec: ReorderSinkSpec = ReorderSinkSpec{};
 let mut sink_found = (verify_spec(sink_spec)).try_explore(deadlock_all_opts("bgrep_reorder_sink"));
 assert!(match sink_found.verdict {
@@ -1528,7 +1528,7 @@ verify_Proof::Proved{stats: verify_ProofStats::Graph{states: states,edges: edges
 _=>{false}
 });
 let mut sut: ReorderSinkSut = ReorderSinkSut_fresh();
-(verify_spec(sink_spec)).refine(sink_found.space,sut.clone(),{name: "bgrep_reorder_sink_sut".to_owned()},|st|{
+(verify_spec(sink_spec)).refine(sink_found.space,sut.clone(),"bgrep_reorder_sink_sut",|st|{
 st
 });
 let mut chart: String = verify_Spec_render_statechart(sorted_spec,"bgrep_par_sorted".to_owned(),sorted_found);
@@ -1554,7 +1554,7 @@ Ok(())
 fn test_parallel_tests_1609() -> Result<(),TestError> {
 for seed in 0..8usize { let mut spec: BgrepParSpec = BgrepParSpec{sort_mode: None,fault: ParFault::None,allow_epipe: false};
 let mut trials: usize = 16usize;
-(verify_spec(spec)).campaign({name: "bgrep_par_sim".to_owned(),seed: (seed_wrapping_mul(trials)).wrapping_add(1usize),trials: trials,max_steps: 24,shrink_replays: 16});; };
+(verify_spec(spec)).campaign(Campaign{name: "bgrep_par_sim".to_owned(),seed: (seed.wrapping_mul(trials)).wrapping_add(1usize),trials: trials,max_steps: 24,shrink_replays: 16});; };
 Ok(())
 }
 
@@ -1569,7 +1569,7 @@ assert!(match found.verdict {
 verify_Proof::Proved{stats: verify_ProofStats::Graph{states: states,edges: edges,..}}=>{((states >= 200) && (edges >= 400))},
 _=>{false}
 });
-(epipe).liveness(found.space,{name: "bgrep_par_epipe_sorted".to_owned()});
+(epipe).liveness(found.space,"bgrep_par_epipe_sorted");
 let mut mutant: verify_BreakVerdict = verify_breaks("epipe_forget_wake_close".to_owned(),((verify_spec(BgrepParSpec{sort_mode: Some(true),fault: ParFault::EpipeForgetWakeClose,allow_epipe: true})).try_explore(opts.clone())).verdict,Some("state".to_owned()),Some(verify_FailureKind::Deadlock));
 assert!((verify_all_break([mutant.clone()]) == Ok(1)));;
 Ok(())
@@ -2009,14 +2009,14 @@ let mut sc_ev: Bytes = Vec::<u8>::new();
 let mut sk_ev: Bytes = Vec::<u8>::new();
 let mut cx_ev: Ctx = Ctx_new(0,0);
 let mut got_code: i32 = 0;
-match (|| -> Result<_,Errno> { Ok({
+match (|| -> Result<_,Many> { Ok({
 let _ = (search_file((evil_p).as_bytes(),&(o_ev),&((Engine_new(&(o_ev)))?),false,PathOrigin::Explicit,&mut (sc_ev),&mut (sk_ev),&mut (cx_ev),SinkMode::Buffer))?;
 }) })() {
 Ok(value)=>value,
-Err(Errno{code: code})=>{{
+Err(Many::Errno(Errno{code: code}))=>{{
 got_code = code;
 }},
-Err(_)=>{?}
+Err(e)=>return Err(e.into())
 };
 assert!((got_code == ERR_PCRE_MATCH_LIMIT));
 }};;
@@ -2209,9 +2209,9 @@ let mut opts_max_1g: Options = (argv_opts(&(["-c".to_owned(),"--max-filesize".to
 assert!(!(flat_dir_wants_par(&(fd_tiny),&(names),&(huge3),&(opts_max_1g))));
 let mut ordered: Vec<walk_RawDirItem> = sort_spans_desc_by_size(&(fd_big),&(names),&((spans).as_slice()),&(opts_def));
 assert!(((ordered).len() == 3usize));
-let mut n0: &[u8] = (&((names).as_slice())[(((ordered)[0]).off as usize)..(((((ordered)[0]).off + ((ordered)[0]).len())) as usize)]);
-let mut n1: &[u8] = (&((names).as_slice())[(((ordered)[1]).off as usize)..(((((ordered)[1]).off + ((ordered)[1]).len())) as usize)]);
-let mut n2: &[u8] = (&((names).as_slice())[(((ordered)[2]).off as usize)..(((((ordered)[2]).off + ((ordered)[2]).len())) as usize)]);
+let mut n0: &[u8] = (&((names).as_slice())[(((ordered)[0]).off as usize)..(((((ordered)[0]).off + ((ordered)[0]).len)) as usize)]);
+let mut n1: &[u8] = (&((names).as_slice())[(((ordered)[1]).off as usize)..(((((ordered)[1]).off + ((ordered)[1]).len)) as usize)]);
+let mut n2: &[u8] = (&((names).as_slice())[(((ordered)[2]).off as usize)..(((((ordered)[2]).off + ((ordered)[2]).len)) as usize)]);
 assert!(((std_bytes_eq(n0,b"c_big.txt") && std_bytes_eq(n1,b"b_mid.txt")) && std_bytes_eq(n2,b"a_small.txt")));
 assert!((par_parity_ok(&(d_big),&(vec!["-c".to_owned(),"NEEDLE".to_owned()])))?);
 assert!((par_parity_ok(&(d_big),&(vec!["--no-ignore".to_owned(),"-c".to_owned(),"NEEDLE".to_owned()])))?);
@@ -2315,8 +2315,8 @@ assert!((!(flat_stripe_reserve(&(used_a),&(peak_a),umax,umax)) || (((flat_stripe
 let mut sr_res: usize = 0usize;
 let mut sr_out: Bytes = Vec::<u8>::new();
 assert!(matches!(scan_flat_stripe_human(b"",&(o_h),&(e_h),0usize,0usize,umax,&(used_a),&(peak_a),&mut (pbuf),&mut (sr_out),&mut (sr_res)),Ok(0usize)));
-assert!(matches!(scan_flat_stripe_human(b"x\n",&(o_h),&(e_h),0usize,8192usize,0usize,&(used_a),&(peak_a),&mut (pbuf),&mut (sr_out),&mut (sr_res)),Err(COUNT_RANGE_FALLBACK{})));
-assert!(matches!(scan_flat_stripe_human(b"x\n",&(o_h),&(e_h),8192usize,8192usize,umax,&(used_a),&(peak_a),&mut (pbuf),&mut (sr_out),&mut (sr_res)),Err(COUNT_RANGE_FALLBACK{})));
+assert!(matches!(scan_flat_stripe_human(b"x\n",&(o_h),&(e_h),0usize,8192usize,0usize,&(used_a),&(peak_a),&mut (pbuf),&mut (sr_out),&mut (sr_res)),Err(COUNT_RANGE_FALLBACK)));
+assert!(matches!(scan_flat_stripe_human(b"x\n",&(o_h),&(e_h),8192usize,8192usize,umax,&(used_a),&(peak_a),&mut (pbuf),&mut (sr_out),&mut (sr_res)),Err(COUNT_RANGE_FALLBACK)));
 let _ = std_sync_Atomic_into_inner(next_a.clone());
 assert!((std_sync_Atomic_into_inner(used_a.clone()) == 0usize));
 let _ = std_sync_Atomic_into_inner(peak_a.clone());
@@ -2826,7 +2826,7 @@ defer!({
 let _ = std_ReadMap_close(probe_w.clone());
 ();
 });
-assert!(((std_ReadMap_view_of(probe_w.clone())).len() == sw_over_len));
+assert!(((std_ReadMap_view_of(&probe_w)).len() == sw_over_len));
 };
 assert!((((sw_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize));
 {
@@ -2835,7 +2835,7 @@ defer!({
 let _ = std_ReadMap_close(probe_m.clone());
 ();
 });
-assert!(((std_ReadMap_view_of(probe_m.clone())).len() == sm_over_len));
+assert!(((std_ReadMap_view_of(&probe_m)).len() == sm_over_len));
 };
 assert!((((sm_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize));
 let mut swm_v: Vec<u8> = (sw_max_path).as_bytes().to_vec();
@@ -3617,7 +3617,7 @@ Err(sys::EINVAL)
 
 // apps/bgrep/parallel_tests.blood:3584
 pub fn assert_par_step_matches_seq(mut dir: &std_os_DirFd,mut name: &str,mut shown_str: &str,mut args: &Vec<String>,mut trust_short: bool) -> Result<(FileHit,String),Malformed> {
-Ok({let mut opts: Options = match (|| -> Result<_,_> { Ok({
+Ok({let mut opts: Options = match (|| -> Result<_,Fault> { Ok({
 (argv_opts(&((*args))))?
 }) })() {
 Ok(value)=>value,
@@ -3626,7 +3626,7 @@ assert!(false);
 return Ok((no_hit(),"".to_owned()))
 }}
 };
-let mut engine: Engine = match (|| -> Result<_,_> { Ok({
+let mut engine: Engine = match (|| -> Result<_,rx_Refused> { Ok({
 (Engine_new(&(opts)))?
 }) })() {
 Ok(value)=>value,
@@ -4150,8 +4150,8 @@ assert!((((new_batches)[0]).order_pos == 1u32));
 assert!(((((new_batches)[0]).spans).len() == 0usize));
 assert!((((new_batches)[1]).order_pos == 2u32));
 assert!(((((new_batches)[1]).spans).len() == 2usize));
-assert!(((((((new_batches)[1]).spans)[0]).off == 3u32) && (((((new_batches)[1]).spans)[0]).len() == 2u32)));
-assert!(((((((new_batches)[1]).spans)[1]).off == 6u32) && (((((new_batches)[1]).spans)[1]).len() == 2u32)));
+assert!(((((((new_batches)[1]).spans)[0]).off == 3u32) && (((((new_batches)[1]).spans)[0]).len == 2u32)));
+assert!(((((((new_batches)[1]).spans)[1]).off == 6u32) && (((((new_batches)[1]).spans)[1]).len == 2u32)));
 assert!(std_bytes_eq(&((((new_batches)[1]).names).as_slice()),b"aa\x00bb\x00cc\x00"));
 assert!((((new_batches)[2]).order_pos == 4u32));
 assert!((((split_subs)[0]).order_pos == 0u32));

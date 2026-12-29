@@ -1552,13 +1552,13 @@ let mut sink: Bytes = Vec::<u8>::new();
 (sink).extend_from_slice(b"pre\n");
 let mut ctx: Ctx = Ctx_new(0usize,0usize);
 let mut pv: Vec<u8> = (p).as_bytes().to_vec();
-let mut code: i32 = match (|| -> Result<_,Errno> { Ok({
+let mut code: i32 = match (|| -> Result<_,Many> { Ok({
 let _ = (try_search_huge_mapped_lines(&((pv).as_slice()),&(o_ln),&(e_ln),&(fd),(buf).len(),PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(make_paint(&((pv).as_slice()),&(o_ln),false,file_shape(&(o_ln)))),file_shape(&(o_ln)),SinkMode::Buffer))?;
 0i32
 }) })() {
 Ok(value)=>value,
-Err(Errno{code: c})=>{c},
-Err(_)=>{?}
+Err(Many::Errno(Errno{code: c}))=>{c},
+Err(e)=>return Err(e.into())
 };
 assert!((code == ERR_PCRE_MATCH_LIMIT));
 let mut want: &[u8] = if (kind == 0usize) {
@@ -1571,13 +1571,13 @@ if (kind == 1usize) {
 (carry).clear();
 (sink).clear();
 (sink).extend_from_slice(b"pre\n");
-let mut tcode: i32 = match (|| -> Result<_,Errno> { Ok({
+let mut tcode: i32 = match (|| -> Result<_,Many> { Ok({
 let _ = (try_search_huge_mapped_lines(&((pv).as_slice()),&(o_tx),&(e_tx),&(fd),(buf).len(),PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(make_paint(&((pv).as_slice()),&(o_tx),false,file_shape(&(o_tx)))),file_shape(&(o_tx)),SinkMode::Buffer))?;
 0i32
 }) })() {
 Ok(value)=>value,
-Err(Errno{code: c})=>{c},
-Err(_)=>{?}
+Err(Many::Errno(Errno{code: c}))=>{c},
+Err(e)=>return Err(e.into())
 };
 assert!((tcode == ERR_PCRE_MATCH_LIMIT));
 assert!(std_bytes_eq(&((sink).as_slice()),b"pre\n131073:aabaa\x00\n"));

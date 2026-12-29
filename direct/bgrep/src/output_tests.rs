@@ -38,7 +38,7 @@ assert!((json).contains("\"line_number\":2"));
 assert!((json).contains("\"absolute_offset\":2"));
 assert!((json).contains("\"submatches\":[{\"match\":{\"text\":\"foo\"},\"start\":0,\"end\":3}"));
 assert!((json).contains("\"type\":\"end\""));
-for line in ((json).split("\n".to_owned())).iter().cloned() {
+for line in ((json).split("\n").map(str::to_owned).collect::<Vec<_>>()).iter().cloned() {
 if (line.len() > 0) {
 let _: std_json_Value = (std_json_decode(line))?;
 };
@@ -508,7 +508,7 @@ false
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{..})=>{true},
-Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false}
+Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false},Err(e)=>unreachable!("{e:?}")
 };
 let mut bad_missing: bool = match (|| -> Result<_,Fault> { Ok({
 let _ = (parse_argv(&((bm_argv).as_slice())))?;
@@ -516,7 +516,7 @@ false
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{..})=>{true},
-Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false}
+Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false},Err(e)=>unreachable!("{e:?}")
 };
 assert!((bad_prefix && bad_missing));;
 Ok(())
@@ -1696,10 +1696,10 @@ let (_,o_j3) = (cli_run_slice(&(["-U".to_owned(),"--json".to_owned(),"-C".to_own
 let mut ctx_prefix: String = "{\"type\":\"context\",\"data\":{\"path\":{\"text\":\"dir/f.txt\"}".to_owned();
 assert!(((o_j3).contains(&(ctx_prefix)) && !((o_j3).contains("dir|f.txt"))));
 let mut ctx_seen: usize = 0usize;
-for line in ((o_j3).split("\n".to_owned())).iter().cloned() {
-if (line).contains("\"type\":\"context\"".to_owned()) {
-assert!((line).starts_with(ctx_prefix.to_owned()));
-assert!((line).contains("\"path\":{\"text\":\"dir/f.txt\"}".to_owned()));
+for line in ((o_j3).split("\n").map(str::to_owned).collect::<Vec<_>>()).iter().cloned() {
+if (line).contains("\"type\":\"context\"") {
+assert!((line).starts_with(&ctx_prefix));
+assert!((line).contains("\"path\":{\"text\":\"dir/f.txt\"}"));
 ctx_seen += 1usize;
 };
 };
@@ -1747,7 +1747,7 @@ false
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{..})=>{true},
-Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false}
+Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false},Err(e)=>unreachable!("{e:?}")
 };
 assert!(bad_eng);;
 Ok(())
@@ -2109,15 +2109,15 @@ fn test_output_tests_1916() -> Result<(),TestError> {
 let mut names: Vec<String> = vec!["csharp".to_owned(),"zsh".to_owned(),"fish".to_owned(),"elm".to_owned(),"julia".to_owned(),"gleam".to_owned(),"typst".to_owned(),"svg".to_owned(),"jsonl".to_owned(),"verilog".to_owned(),"vhdl".to_owned(),"d".to_owned(),"fortran".to_owned(),"blood".to_owned()];
 let mut tl: String = format_type_list();
 let mut listed: Vec<String> = Vec::<String>::new();
-for line in ((tl).split("\n".to_owned())).iter().cloned() {
+for line in ((tl).split("\n").map(str::to_owned).collect::<Vec<_>>()).iter().cloned() {
 let mut colon: usize = std_bytes_find_byte(&(line),0,line.len(),58);
 if (colon > 0) {
-(listed).push(((&(line)[0..colon])).clone());
+(listed).push(line[..colon].to_owned());
 };
 };
 assert!(((listed).len() == 249));
 for name in (names).iter().cloned() {
-assert!((listed).contains(&(name.to_owned())));
+assert!((listed).contains(&(name)));
 let _ = (argv_opts(&(["-t".to_owned(),(name).to_owned(),"needle".to_owned()])))?;
 };
 assert!((tl).contains("jsonl: *.jsonl"));
@@ -2248,7 +2248,7 @@ std_sys_arg(&mut (cmd),"-Command");
 std_sys_arg(&mut (cmd),&(format!("(Get-Item -LiteralPath '{}').LastWriteTimeUtc = [datetime]::ParseExact('{}', 'yyyyMMddHHmm', $null)",path,stamp)));
 let mut outs: Vec<std_sys_Output> = (std_sys_run_batch([cmd.clone()],1))?;
 if (((outs).len() != 1) || !((matches!(((outs)[0]).status,std_sys_Exit::Code{code: 0u8})))) {
-return Err(IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
+return Err(IoError{kind: std_sys_IoKind::Other,path: (path).to_owned()});
 };
 return Ok(());
 };
@@ -2258,7 +2258,7 @@ std_sys_arg(&mut (cmd),stamp);
 std_sys_arg(&mut (cmd),path);
 let mut outs: Vec<std_sys_Output> = (std_sys_run_batch([cmd.clone()],1))?;
 if (((outs).len() != 1) || !((matches!(((outs)[0]).status,std_sys_Exit::Code{code: 0u8})))) {
-return Err(IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
+return Err(IoError{kind: std_sys_IoKind::Other,path: (path).to_owned()});
 };})
 }
 
@@ -2272,7 +2272,7 @@ std_sys_arg(&mut (cmd),"-Command");
 std_sys_arg(&mut (cmd),&(format!("$it = Get-Item -LiteralPath '{}'; $it.CreationTimeUtc = [datetime]::ParseExact('{}', 'yyyyMMddHHmm', $null); $it.LastWriteTimeUtc = [datetime]::ParseExact('{}', 'yyyyMMddHHmm', $null); $it.LastAccessTimeUtc = [datetime]::ParseExact('{}', 'yyyyMMddHHmm', $null)",path,created,modified,accessed)));
 let mut outs: Vec<std_sys_Output> = (std_sys_run_batch([cmd.clone()],1))?;
 if (((outs).len() != 1) || !((matches!(((outs)[0]).status,std_sys_Exit::Code{code: 0u8})))) {
-return Err(IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
+return Err(IoError{kind: std_sys_IoKind::Other,path: (path).to_owned()});
 };
 return Ok(());
 };
@@ -2282,7 +2282,7 @@ std_sys_arg(&mut (c1),created);
 std_sys_arg(&mut (c1),path);
 let mut outs1: Vec<std_sys_Output> = (std_sys_run_batch([c1.clone()],1))?;
 if (((outs1).len() != 1) || !((matches!(((outs1)[0]).status,std_sys_Exit::Code{code: 0u8})))) {
-return Err(IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
+return Err(IoError{kind: std_sys_IoKind::Other,path: (path).to_owned()});
 };
 let mut c2: std_sys_Command = std_sys_command("touch");
 std_sys_arg(&mut (c2),"-m");
@@ -2291,7 +2291,7 @@ std_sys_arg(&mut (c2),modified);
 std_sys_arg(&mut (c2),path);
 let mut outs2: Vec<std_sys_Output> = (std_sys_run_batch([c2.clone()],1))?;
 if (((outs2).len() != 1) || !((matches!(((outs2)[0]).status,std_sys_Exit::Code{code: 0u8})))) {
-return Err(IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
+return Err(IoError{kind: std_sys_IoKind::Other,path: (path).to_owned()});
 };
 let mut c3: std_sys_Command = std_sys_command("touch");
 std_sys_arg(&mut (c3),"-a");
@@ -2300,7 +2300,7 @@ std_sys_arg(&mut (c3),accessed);
 std_sys_arg(&mut (c3),path);
 let mut outs3: Vec<std_sys_Output> = (std_sys_run_batch([c3.clone()],1))?;
 if (((outs3).len() != 1) || !((matches!(((outs3)[0]).status,std_sys_Exit::Code{code: 0u8})))) {
-return Err(IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
+return Err(IoError{kind: std_sys_IoKind::Other,path: (path).to_owned()});
 };})
 }
 
@@ -2569,7 +2569,7 @@ false
 Ok(value)=>value,
 Err(Many::rx_Refused(rx_Refused{..}))=>{true},
 Err(Many::Fault(Fault::Usage{..}))=>{false},
-Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false}
+Err(Many::Fault(Fault::Help|Fault::Version|Fault::TypeList))=>{false},Err(e)=>unreachable!("{e:?}")
 }})
 }
 

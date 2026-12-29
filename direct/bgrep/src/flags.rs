@@ -1,4 +1,4 @@
-const FLAGS:&[(&str,&str,&str,bool)]=&[
+pub const FLAGS:&[(&str,&str,&str,bool)]=&[
 ("type_list","type-list","",false),
 ("no_encoding","no-encoding","",false),
 ("json","json","",false),

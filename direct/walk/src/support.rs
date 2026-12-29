@@ -1,7 +1,7 @@
 use super::*;
 use std::{io::{self,Read,Write},fs::{self,File},os::unix::{fs::{MetadataExt,OpenOptionsExt},ffi::OsStrExt},path::{Path,PathBuf},sync::{Arc,Mutex},cell::RefCell,ffi::OsStr};
 pub use std::sync::atomic::Ordering as std_sync_Ordering;
-pub mod sys{pub const EPIPE:i32=32;pub const O_CLOEXEC:i32=524288;pub const O_WRONLY:i32=1;pub const ESPIPE:i32=29;pub const EMFILE:i32=24;pub const SEEK_SET:i32=0;pub const SEEK_CUR:i32=1;pub const EACCES:i32=13;pub const EINVAL:i32=22;pub const ENOMEM:i32=12;pub const ENOSYS:i32=38;pub const EISDIR:i32=21;pub const ENOENT:i32=2;pub const ENOTDIR:i32=20;pub const EINTR:i32=4;pub const AT_FDCWD:i32=-100;pub const AT_SYMLINK_NOFOLLOW:i32=256;pub const O_NONBLOCK:i32=2048;pub const O_RDONLY:i32=0;}
+pub mod sys{pub const O_CREAT:i32=64;pub const O_TRUNC:i32=512;pub const O_RDWR:i32=2;pub const ENOSPC:i32=28;pub const SEEK_END:i32=2;pub const NULL_DEVICE:&str="/dev/null";pub const EPIPE:i32=32;pub const O_CLOEXEC:i32=524288;pub const O_WRONLY:i32=1;pub const ESPIPE:i32=29;pub const EMFILE:i32=24;pub const SEEK_SET:i32=0;pub const SEEK_CUR:i32=1;pub const EACCES:i32=13;pub const EINVAL:i32=22;pub const ENOMEM:i32=12;pub const ENOSYS:i32=38;pub const EISDIR:i32=21;pub const ENOENT:i32=2;pub const ENOTDIR:i32=20;pub const EINTR:i32=4;pub const AT_FDCWD:i32=-100;pub const AT_SYMLINK_NOFOLLOW:i32=256;pub const O_NONBLOCK:i32=2048;pub const O_RDONLY:i32=0;}
 #[derive(Debug,Clone,Copy,PartialEq,Eq)]
 pub enum std_path_PathFlavor{Posix,Windows}
 pub fn std_path_host_flavor()->std_path_PathFlavor{if cfg!(windows){std_path_PathFlavor::Windows}else{std_path_PathFlavor::Posix}}
@@ -83,17 +83,17 @@ impl std_os_DirFd{
  }
  pub fn fstatat_in(&self,p:&[u8],i:usize,n:usize,s:&mut std_sys_CStat,flags:i32)->Result<(),Errno>{*s=self.fstatat_bytes(&p[i..i+n],flags)?;Ok(())}
 }
-pub enum std_sys_OpenHow{ReadNonBlock,Truncate}
+pub enum std_sys_OpenHow{Read,ReadNonBlock,Truncate}
 pub fn std_sys_Fs_open(p:&str,how:std_sys_OpenHow)->Result<std_os_Fd,IoError>{
  let mut o=File::options();
- match how{std_sys_OpenHow::ReadNonBlock=>o.read(true).custom_flags(sys::O_NONBLOCK),std_sys_OpenHow::Truncate=>o.write(true).create(true).truncate(true)};
+ match how{std_sys_OpenHow::Read=>o.read(true),std_sys_OpenHow::ReadNonBlock=>o.read(true).custom_flags(sys::O_NONBLOCK),std_sys_OpenHow::Truncate=>o.write(true).create(true).truncate(true)};
  o.open(path(p)).map(|f|std_os_Fd(Arc::new(f))).map_err(ioe(p))
 }
 pub fn std_sys_Fs_close(_fd:std_os_Fd)->Result<(),IoError>{Ok(())}
 pub fn std_sys_Fs_read_some(fd:std_os_Fd,b:&mut Bytes)->Result<usize,IoError>{b.read_from_fd(fd,8192).map_err(|e|std_sys_io_of(e.code,""))}
 pub fn std_sys_Fs_stat_fd(fd:std_os_Fd)->Result<std_sys_Stat,IoError>{fd.fstat().map_err(|e|std_sys_io_of(e.code,""))}
 pub fn std_sys_Fs_truncate(fd:std_os_Fd,n:usize)->Result<(),IoError>{fd.0.set_len(n as u64).map_err(ioe(""))}
-pub fn std_sys_Fs_read_text(p:&str)->Result<String,ReadError>{
+pub fn std_sys_Fs_read_text(p:&str)->Result<String,ReadError>{note_spy(3);
  let b=fs::read(path(p)).map_err(ioe(p))?;Ok(utf8(&b)?)
 }
 pub fn std_sys_Fs_read_into(p:&str,b:&mut Bytes)->Result<(),IoError>{*b=fs::read(path(p)).map_err(ioe(p))?;Ok(())}
@@ -103,10 +103,10 @@ pub fn std_sys_Fs_remove_tree(p:&str)->Result<(),IoError>{let q=path(p);if !q.ex
 pub fn std_sys_Fs_remove(p:&str)->Result<(),IoError>{fs::remove_file(path(p)).map_err(ioe(p))}
 pub fn std_sys_Fs_write(p:&str,b:&[u8])->Result<(),IoError>{note_creation(p);fs::write(path(p),b).map_err(ioe(p))}
 pub fn std_sys_write_text(p:&str,b:&str)->Result<(),IoError>{std_sys_Fs_write(p,b.as_bytes())}
-pub fn std_sys_Fs_exists(p:&str)->Result<bool,IoError>{path(p).try_exists().map_err(ioe(p))}
-pub fn std_sys_Fs_stat(p:&str)->Result<std_sys_Stat,IoError>{path(p).symlink_metadata().map(metadata).map_err(ioe(p))}
+pub fn std_sys_Fs_exists(p:&str)->Result<bool,IoError>{note_spy(2);path(p).try_exists().map_err(ioe(p))}
+pub fn std_sys_Fs_stat(p:&str)->Result<std_sys_Stat,IoError>{note_spy(1);path(p).symlink_metadata().map(metadata).map_err(ioe(p))}
 pub fn std_sys_Fs_resolve(p:&str)->Result<String,IoError>{let q=path(p).canonicalize().map_err(ioe(p))?;Ok(virtual_name(&q))}
-pub fn std_sys_Fs_list(p:&str)->Result<Vec<std_sys_DirEntry>,IoError>{
+pub fn std_sys_Fs_list(p:&str)->Result<Vec<std_sys_DirEntry>,IoError>{note_spy(0);
  let mut result=vec![];
  for e in fs::read_dir(path(p)).map_err(ioe(p))?{
   let e=e.map_err(ioe(p))?;
@@ -312,3 +312,16 @@ impl std_os_DirFd{
 }
 impl Errno{pub fn message(&self)->String{std::io::Error::from_raw_os_error(self.code).to_string()}}
 impl std::fmt::Display for std_sys_IoKind{fn fmt(&self,f:&mut std::fmt::Formatter)->std::fmt::Result{write!(f,"{:?}",self)}}
+thread_local!{static SPY:std::cell::Cell<Option<[usize;4]>>=const{std::cell::Cell::new(None)};}
+fn note_spy(i:usize){if let Some(mut v)=SPY.get(){v[i]+=1;SPY.set(Some(v))}}
+pub fn spy_counts()->Option<[usize;4]>{SPY.get()}
+pub fn test_environment(env:Option<std_sys_EnvMap>,root:Option<std_test_TempDir>)->impl Drop{
+ let prev=(ENV.with_borrow(Clone::clone),ROOT.with_borrow(Clone::clone),SPY.get());
+ if env.is_some(){ENV.replace(env);}
+ if root.is_some(){ROOT.replace(root);SPY.set(Some([0;4]));}
+ scopeguard::guard(prev,|(e,r,s)|{ENV.replace(e);ROOT.replace(r);SPY.set(s);})
+}
+pub fn std_sys_Env_Test_set(k:String,v:String){ENV.with_borrow_mut(|e|e.get_or_insert_with(Default::default).insert(k,v));}
+impl std_os_DirFd{pub fn mkdir_at_bytes(&self,p:&[u8],mode:u32)->Result<(),Errno>{use std::os::fd::AsFd;Ok(rustix::fs::mkdirat(self.0.as_ref().map_or(rustix::fs::CWD,|f|f.0.as_fd()),p,rustix::fs::Mode::from_bits_retain(mode))?)}}
+impl std_os_Fd{pub fn pwrite(&self,b:&[u8],off:usize)->Result<usize,Errno>{use std::os::unix::fs::FileExt;Ok(self.0.write_at(b,off as u64)?)}}
+impl std_os_DirFd{pub fn open_dir_at_nofollow_bytes(&self,p:impl AsRef<[u8]>)->Result<Self,Errno>{self.child(p.as_ref(),false)}}

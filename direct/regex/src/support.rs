@@ -136,7 +136,7 @@ vecop!(BitOr,bitor,|);vecop!(BitAnd,bitand,&);vecop!(BitXor,bitxor,^);vecop!(Sub
 pub struct std_rand_Rng(usize);
 pub fn std_rand_seeded(seed:usize)->std_rand_Rng{std_rand_Rng(seed)}
 impl std_rand_Rng{
-    fn next(&mut self)->usize{
+    pub fn next(&mut self)->usize{
         self.0=self.0.wrapping_add(0x9e3779b97f4a7c15);
         let mut z=self.0;
         z=(z^(z>>30)).wrapping_mul(0xbf58476d1ce4e5b9);
@@ -154,11 +154,12 @@ pub fn std_perf_now_ns()->usize{
     static START:std::sync::OnceLock<std::time::Instant>=std::sync::OnceLock::new();
     START.get_or_init(std::time::Instant::now).elapsed().as_nanos()as usize
 }
-pub struct std_Tape(std_rand_Rng,Vec<(String,usize)>);
+pub struct std_Tape(std_rand_Rng,Vec<(String,String)>);
 impl std_Tape{
+    pub fn bool(&mut self)->bool{self.pick(2)==1}
     pub fn uint_span(&mut self,lo:usize,hi:usize)->usize{lo+self.0.below(hi-lo+1)}
     pub fn pick(&mut self,n:usize)->usize{self.0.below(n)}
-    pub fn show(&mut self,k:String,x:usize){self.1.push((k,x))}
+    pub fn show(&mut self,k:String,x:impl ToString){self.1.push((k,x.to_string()))}
 }
 pub fn verify_property(name:String,seed:usize,trials:usize,_shrink:usize,mut f:impl FnMut(std_Tape)->bool){
     for n in 0..trials{assert!(f(std_Tape(std_rand_seeded(seed+n),vec![])),"{name} trial {n}")}

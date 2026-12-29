@@ -15,7 +15,7 @@ pub fn std_compress_zstd_Decoder_with_options(o:std_compress_zstd_DecodeOptions)
 pub fn std_compress_zstd_Decoder_new()->std_compress_zstd_Decoder{std_compress_zstd_Decoder_with_options(zstd_options(0))}
 macro_rules! decoder{($ty:ident,$err:ident)=>{
 impl $ty{
- pub fn is_finished(&self)->bool{self.done}
+ pub fn staged_input(&self)->usize{self.reader.get_ref().data.len()} pub fn is_finished(&self)->bool{self.done}
  pub fn push_bounded(&mut self,d:&[u8],budget:usize,out:&mut Bytes)->Result<(usize,usize),$err>{
  self.reader.get_mut().data.extend(d);let start=out.len();let mut block=[0;16384];
  while out.len()-start<budget&&!self.done{let n=block.len().min(budget-(out.len()-start)).min((self.limit-self.total).saturating_add(1));

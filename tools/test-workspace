@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Run one isolated test process per package. Tests use fixed Unix paths,
+# subprocesses, permission changes and global allocation counters.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p "${HOME}/codex-tmp"
+scratch=$(mktemp -d "${HOME}/codex-tmp/bloodbench-tests.XXXXXXXX")
+trap 'rm -rf -- "$scratch"' EXIT
+export TMPDIR="$scratch"
+export RUST_MIN_STACK=16777216
+mkdir -p "$scratch/root/home" "$scratch/root/work"
+cargo test --workspace --lib --locked --no-run --message-format=json-render-diagnostics "$@" > "$scratch/build.json"
+"${PY:-python3}" - "$scratch/build.json" <<'PY' > "$scratch/executables"
+import json,sys
+bins={}
+for line in open(sys.argv[1]):
+    x=json.loads(line)
+    if x.get('executable') and x['profile']['test']:
+        bins[x['target']['name']]=x['executable']
+assert len(bins)==3,bins
+for name in sorted(bins,reverse=True):
+    print(bins[name])
+PY
+while read -r bin; do
+    bwrap --ro-bind / / --dev /dev --proc /proc --bind "$scratch/root" /tmp \
+        --chdir /tmp/work --setenv TMPDIR /tmp --setenv HOME /tmp/home \
+        --setenv XDG_CONFIG_HOME /tmp/home/.config -- "$bin" --test-threads=1
+done < "$scratch/executables"

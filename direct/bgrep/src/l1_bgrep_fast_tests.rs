@@ -633,8 +633,8 @@ let mut bom: Vec<u8> = vec![b'b';(HUGE + 64usize)];
 (bom)[5] = b'_';
 (bom)[6] = b'\n';
 (std_sys_Fs_write(&(std_path_join(&(mdir),"bom.txt")),&(bom)))?;
-let mut modes: &[&[String]] = &([["--no-ignore".to_owned(),"--sort".to_owned(),"path".to_owned(),"-H".to_owned(),"-c".to_owned(),"-F".to_owned(),"WM_".to_owned()],["--no-ignore".to_owned(),"--sort".to_owned(),"path".to_owned(),"-H".to_owned(),"-n".to_owned(),"-F".to_owned(),"WM_".to_owned()],["--no-ignore".to_owned(),"--sort".to_owned(),"path".to_owned(),"-l".to_owned(),"-F".to_owned(),"WM_".to_owned()],["--no-ignore".to_owned(),"--sort".to_owned(),"path".to_owned(),"--files-without-match".to_owned(),"-F".to_owned(),"WM_".to_owned()],["--no-ignore".to_owned(),"--sort".to_owned(),"path".to_owned(),"-H".to_owned(),"-c".to_owned(),"-m".to_owned(),"2".to_owned(),"-F".to_owned(),"WM_".to_owned()]]);
-for argv in (modes).iter().cloned() {
+let mut modes: &[&[String]] = &([&["--no-ignore".to_owned(),"--sort".to_owned(),"path".to_owned(),"-H".to_owned(),"-c".to_owned(),"-F".to_owned(),"WM_".to_owned()],&["--no-ignore".to_owned(),"--sort".to_owned(),"path".to_owned(),"-H".to_owned(),"-n".to_owned(),"-F".to_owned(),"WM_".to_owned()],&["--no-ignore".to_owned(),"--sort".to_owned(),"path".to_owned(),"-l".to_owned(),"-F".to_owned(),"WM_".to_owned()],&["--no-ignore".to_owned(),"--sort".to_owned(),"path".to_owned(),"--files-without-match".to_owned(),"-F".to_owned(),"WM_".to_owned()],&["--no-ignore".to_owned(),"--sort".to_owned(),"path".to_owned(),"-H".to_owned(),"-c".to_owned(),"-m".to_owned(),"2".to_owned(),"-F".to_owned(),"WM_".to_owned()]]);
+for argv in (modes).iter().copied() {
 let mut o_on: Options = (argv_opts(&(argv)))?;
 o_on.walk_mmap = true;
 let mut o_off: Options = (argv_opts(&(argv)))?;

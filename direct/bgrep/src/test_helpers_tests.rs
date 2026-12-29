@@ -76,7 +76,7 @@ false
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{..})=>{true},
-Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false}
+Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false},Err(e)=>unreachable!("{e:?}")
 }
 }
 
@@ -192,12 +192,12 @@ pub fn t_mkfifo(mut path: &str) -> bool {
 let mut cmd: std_sys_Command = std_sys_command("mkfifo");
 std_sys_arg(&mut (cmd),path);
 match (|| -> Result<_,IoError> { Ok({
-let mut _o: std_sys_Output = (std_sys_Process_run(cmd.clone()))?;
+let mut _o: std_sys_Output = (std_sys_Process_run_status(cmd.clone()))?;
 true
 }) })() {
 Ok(value)=>value,
 Err(IoError{..})=>{false},
-Err(std_sys::Nonzero)=>{false}
+Err(_)=>{false}
 }
 }
 

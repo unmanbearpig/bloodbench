@@ -20,10 +20,10 @@ pub fn std_os_into_raw(f:std_os_Fd)->i32{let n=f.raw_fd();FDS.lock().unwrap().in
 pub fn std_os_from_raw(n:i32)->std_os_Fd{if n==0{return std_os_Fd(Arc::new(rustix::io::dup(std::io::stdin()).unwrap().into()))}FDS.lock().unwrap().remove(&n).unwrap()}
 pub fn std_sys_close_raw(n:i32){FDS.lock().unwrap().remove(&n);}
 fn raw_file(n:i32)->Result<std_os_Fd,Errno>{if let Some(f)=FDS.lock().unwrap().get(&n){return Ok(f.clone())}std_os_open(format!("/proc/self/fd/{n}"),0,0)}
-pub fn std_os_write_raw_all(n:i32,d:&[u8])->Result<(),Errno>{match n{1=>{let mut h=std::io::stdout().lock();h.write_all(d)?;h.flush()?},2=>std::io::stderr().write_all(d)?,_=>(&*raw_file(n)?.0).write_all(d)?}Ok(())}
+pub fn std_os_write_raw_all(n:i32,d:&[u8])->Result<(),Errno>{#[cfg(test)] if n==1{if let Some(r)=test_write(){return r}}match n{1=>{let mut h=std::io::stdout().lock();h.write_all(d)?;h.flush()?},2=>std::io::stderr().write_all(d)?,_=>(&*raw_file(n)?.0).write_all(d)?}Ok(())}
 pub fn std_os_Libc_read(n:i32,d:&mut[u8])->Result<i64,Errno>{Ok((&*raw_file(n)?.0).read(d)? as i64)}
-pub trait FdOps{fn read(&self,b:&mut[u8])->Result<usize,Errno>;fn lseek(&self,n:i64,mode:i32)->Result<i64,Errno>;}
-impl FdOps for std_os_Fd{fn read(&self,b:&mut[u8])->Result<usize,Errno>{Ok((&*self.0).read(b)?)}fn lseek(&self,n:i64,mode:i32)->Result<i64,Errno>{Ok((&*self.0).seek(match mode{0=>SeekFrom::Start(n as u64),1=>SeekFrom::Current(n),_=>SeekFrom::End(n)})? as i64)}}
+pub trait FdOps{fn read(&self,b:&mut[u8])->Result<usize,Errno>;fn lseek(&self,n:i64,mode:i32)->Result<usize,Errno>;}
+impl FdOps for std_os_Fd{fn read(&self,b:&mut[u8])->Result<usize,Errno>{Ok((&*self.0).read(b)?)}fn lseek(&self,n:i64,mode:i32)->Result<usize,Errno>{Ok((&*self.0).seek(match mode{0=>SeekFrom::Start(n as u64),1=>SeekFrom::Current(n),_=>SeekFrom::End(n)})? as usize)}}
 pub trait Append<T>{fn append_move(&mut self,b:Vec<T>);}
 impl<T> Append<T> for Vec<T>{fn append_move(&mut self,b:Vec<T>){self.extend(b)}}
 pub trait GrepByteOps{
@@ -83,3 +83,4 @@ pub fn std_path_parse_win_prefix(p:String)->std_path_WinPrefix{
  std_path_WinPrefix{kind,drive,prefix_end,root_end:prefix_end+usize::from(sep(at(prefix_end)))}
 }
 pub fn std_sys_win_stat(p:String,s:&mut std_sys_Stat)->Result<(),Errno>{*s=metadata(std::fs::metadata(p)?);Ok(())}
+impl std_ReadMap{pub fn len(&self)->usize{std_ReadMap_len(self)}}

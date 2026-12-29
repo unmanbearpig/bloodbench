@@ -175,7 +175,7 @@ false
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{..})=>{true},
-Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false}
+Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false},Err(e)=>unreachable!("{e:?}")
 };
 assert!(failed);
 assert!((!(tf.has_inc) && !(tf.has_exc)));
@@ -188,7 +188,7 @@ false
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{..})=>{true},
-Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false}
+Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false},Err(e)=>unreachable!("{e:?}")
 };
 assert!(md_failed);
 assert!((tf_md.has_inc && !(tf_md.has_exc)));

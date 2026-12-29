@@ -27,7 +27,7 @@ false
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{msg: msg})=>{(msg).contains("![unclosed")},
-Err(other)=>{return Err(other.clone())}
+Err(other)=>{return Err(other.into())}
 };
 assert!(msg_ok);
 assert!((HELP_TEXT).contains("-G, --glob-not"));

@@ -318,9 +318,9 @@ assert!((if let None = (collect_files("/link_dir",&(Options_new()),walk_GitIgnor
 let mut ds: Vec<String> = Vec::<String>::new();
 assert!((if let None = (collect_files("/link_dir/",&(Options_new()),walk_GitIgnorePolicy::RepoOnly,&mut (ds))) && (ds == vec!["/link_dir/inner.txt".to_owned()]) {true}else{false}));
 let mut bo: Vec<String> = Vec::<String>::new();
-assert!((if let Some("/broken") = (collect_files("/broken",&(Options_new()),walk_GitIgnorePolicy::RepoOnly,&mut (bo))) && ((bo).len() == 0) {true}else{false}));
+assert!((if let Some(bad) = (collect_files("/broken",&(Options_new()),walk_GitIgnorePolicy::RepoOnly,&mut (bo))) && bad=="/broken" && ((bo).len() == 0) {true}else{false}));
 let mut lo: Vec<String> = Vec::<String>::new();
-assert!((if let Some("/loop_a") = (collect_files("/loop_a",&(Options_new()),walk_GitIgnorePolicy::RepoOnly,&mut (lo))) && ((lo).len() == 0) {true}else{false}));
+assert!((if let Some(bad) = (collect_files("/loop_a",&(Options_new()),walk_GitIgnorePolicy::RepoOnly,&mut (lo))) && bad=="/loop_a" && ((lo).len() == 0) {true}else{false}));
 }};;
 Ok(())
 }
@@ -411,7 +411,7 @@ None=>{break }
 }};
 (std_sys_Fs_remove_tree(&(root)))?;
 (b).sort_by(|x,y|{
-(x).cmp(y.to_owned())
+(x).cmp(y)
 });
 assert!((((a).len() == (b).len()) && ((a).len() == 2)));
 for i in 0..(a).len() {
@@ -753,7 +753,7 @@ if (((lvl % 5) == 0) || (lvl == 29)) {
 let mut probe_path: String = if (std_os_target_os() == 2u8) {
 t_host_join(&(cur),"hit_29.txt")
 } else {
-sys::NULL_DEVICE
+sys::NULL_DEVICE.to_owned()
 };
 let mut probe_fd_before: std_os_Fd = (std_os_open((probe_path).to_owned(),sys::O_RDONLY,0u32))?;
 let mut probe_before: i32 = ((probe_fd_before).borrow()).raw_fd();
@@ -901,7 +901,7 @@ let mut o_wt: Options = (argv_opts(&(["WT_NEEDLE".to_owned()])))?;
 let mut t_wt: Totals = Totals{searches: 0,matched_files: 0,bytes: 0,lines: 0,matches: 0,bytes_printed: 0,elapsed_ns: 0};
 let mut s_wt: Bytes = Vec::<u8>::new();
 let mut c_wt: Ctx = Ctx_new(0,0);
-let mut out_wt: ParDirOutcome = (par_search_dir(&(std_path_join(&(ws_root),"workspace")),RootPrefix::Keep,&(Some(glob_ig.to_owned())),&([]),&(o_wt),&((Engine_new(&(o_wt)))?),false,4,SinkMode::Buffer,&mut (t_wt),&mut (s_wt),&mut (c_wt)))?;
+let mut out_wt: ParDirOutcome = (par_search_dir(std_path_join(&(ws_root),"workspace").as_bytes(),RootPrefix::Keep,&(Some(glob_ig.to_owned())),&([]),&(o_wt),&((Engine_new(&(o_wt)))?),false,4,SinkMode::Buffer,&mut (t_wt),&mut (s_wt),&mut (c_wt)))?;
 assert!(((out_wt.matched && !(out_wt.had_error)) && (t_wt.matched_files == 2)));
 let mut txt_wt: String = (utf8(&((s_wt))))?;
 assert!(((txt_wt).contains("keep.txt") && (txt_wt).contains("top.glob_ignored")));
@@ -949,7 +949,7 @@ let mut nxt: std_os_DirFd = match (|| -> Result<_,Errno> { Ok({
 Ok(value)=>value,
 Err(Errno{code: code})=>{{
 std_os_DirFd_close_quiet(cur.clone());
-return Err(Errno{code: code})
+return Err(Errno{code: code}.into())
 }}
 };
 std_os_DirFd_close_quiet(cur.clone());
@@ -962,19 +962,19 @@ defer!(std_os_close_quiet(f1.clone()));
 };
 {
 let mut rfd2: std_os_DirFd = (std_os_DirFd_open_dir_nofollow(deep_root.to_owned()))?;
-let mut seg58_b: [u8;58] = b"s0123456789abcdef0123456789abcdef0123456789abcdef012345678";
+let mut seg58_b: [u8;58] = *b"s0123456789abcdef0123456789abcdef0123456789abcdef012345678";
 let mut leafhop: std_os_DirFd = {let mut cur: std_os_DirFd = rfd2.clone(); let mut lvl: usize = 0;loop {
 if (lvl == 16) {
 break cur.clone();
 };
 let mut nxt: std_os_DirFd = match (|| -> Result<_,Errno> { Ok({
-((cur).mkdir_at_bytes(seg58_b,493u32))?;
+((cur).mkdir_at_bytes(&seg58_b,493u32))?;
 ((cur).open_dir_at_nofollow_bytes(seg58_b))?
 }) })() {
 Ok(value)=>value,
 Err(Errno{code: code})=>{{
 std_os_DirFd_close_quiet(cur.clone());
-return Err(Errno{code: code})
+return Err(Errno{code: code}.into())
 }}
 };
 std_os_DirFd_close_quiet(cur.clone());
@@ -1360,7 +1360,7 @@ std_sys_Stdio_Capture_clear_stderr();
 std_sys_Env_Test_set("RIPGREP_CONFIG_PATH".to_owned(),std_path_join(&(root),"missing_rgrc"));
 let mut res_miss: RunResult = (run_with_args(&(["-q".to_owned(),"alpha".to_owned(),target.to_owned()]),&(vec![])))?;
 assert!((res_miss.matched && !(res_miss.had_error)));
-assert!(((std_sys_Stdio_Capture_stderr_text())?).contains("RIPGREP_CONFIG_PATH".to_owned()));
+assert!(((std_sys_Stdio_Capture_stderr_text())?).contains("RIPGREP_CONFIG_PATH"));
 }};;
 Ok(())
 }
@@ -1535,7 +1535,7 @@ let mut ig: String = std_path_join(&(root),"ig");
 let mut p_dot: String = glob_prefix_with_cwd(&(t_msp((".").as_bytes(),RootPrefix::Keep)),"");
 let mut p_sub: String = glob_prefix_with_cwd(&(t_msp(("sub").as_bytes(),RootPrefix::Keep)),"");
 let mut p_pwd: String = glob_prefix_with_cwd(&(t_msp((root).as_bytes(),RootPrefix::Keep)),&(root));
-let mut p_pwd_sub: String = glob_prefix_with_cwd(&(t_msp(&(std_path_join(&(root),"sub")),RootPrefix::Keep)),&(root));
+let mut p_pwd_sub: String = glob_prefix_with_cwd(&(t_msp(std_path_join(&(root),"sub").as_bytes(),RootPrefix::Keep)),&(root));
 assert!(((((p_dot == "") && (p_sub == "sub")) && (p_pwd == "")) && (p_pwd_sub == "sub")));
 assert!(matches!(((t_ig_verdict(&(ig),&(p_dot),b"",b"root.txt",false))?),Some(true)));
 assert!(matches!(((t_ig_verdict(&(ig),&(p_pwd),b"",b"root.txt",false))?),Some(true)));
@@ -1809,7 +1809,7 @@ false
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{..})=>{true},
-Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false}
+Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false},Err(e)=>unreachable!("{e:?}")
 };
 assert!(bad1);
 let mut bad2: bool = match (|| -> Result<_,Fault> { Ok({
@@ -1818,7 +1818,7 @@ false
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{..})=>{true},
-Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false}
+Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false},Err(e)=>unreachable!("{e:?}")
 };
 assert!(bad2);
 let mut bad3: bool = match (|| -> Result<_,Fault> { Ok({
@@ -1827,7 +1827,7 @@ false
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{..})=>{true},
-Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false}
+Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false},Err(e)=>unreachable!("{e:?}")
 };
 assert!(bad3);
 let mut bad4: bool = match (|| -> Result<_,Fault> { Ok({
@@ -1836,7 +1836,7 @@ false
 }) })() {
 Ok(value)=>value,
 Err(Fault::Usage{..})=>{true},
-Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false}
+Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false},Err(e)=>unreachable!("{e:?}")
 };
 assert!(bad4);
 {let _layers = layer("walk.DarwinBulkSys,std.sys.SystemFs,std.os.Libc,FakePipe,std.tasks.Tasks.Deterministic");{
@@ -2786,7 +2786,7 @@ let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_v015_ctx".to
 defer!(t_cleanup(&(root)));
 let mut p: String = (flags_big_file(&(root)))?;
 let mut st = (std_sys_Fs_stat(&(p)))?;
-assert!((st.len() > (400 * 1024)));
+assert!((st.len > (400 * 1024)));
 let (done_b,walked_b,_tb) = (flags_walk(&(root),&(["-H".to_owned(),"-B3".to_owned(),"MATCH".to_owned()])))?;
 assert!(done_b);
 let (_hb,direct_b) = (t_search(&(p),&(["-H".to_owned(),"-B3".to_owned(),"MATCH".to_owned()]),PathOrigin::Explicit))?;
@@ -2983,12 +2983,12 @@ let mut cmd: std_sys_Command = std_sys_command("attrib");
 std_sys_arg(&mut (cmd),"+h");
 std_sys_arg(&mut (cmd),path);
 match (|| -> Result<_,IoError> { Ok({
-let mut _o: std_sys_Output = (std_sys_Process_run(cmd.clone()))?;
+let mut _o: std_sys_Output = (std_sys_Process_run_status(cmd.clone()))?;
 true
 }) })() {
 Ok(value)=>value,
 Err(IoError{..})=>{false},
-Err(std_sys::Nonzero)=>{false}
+Err(_)=>{false}
 }
 } else {
 false
@@ -3145,11 +3145,11 @@ let mut e: Engine = (Engine_new(&(o)))?;
 let mut sink: Bytes = Vec::<u8>::new();
 let mut ctx: Ctx = Ctx_new(0,0);
 let mut code: i32 = match (|| -> Result<_,Many> { Ok({
-let mut _h: FileHit = ((search_compressed_path((fifo).as_bytes(),&(o),&(e),false,Shape::Plain,&mut (sink),&mut (ctx),SinkMode::Buffer))? - 1)
+let _h= (search_compressed_path((fifo).as_bytes(),&(o),&(e),false,Shape::Plain,&mut (sink),&mut (ctx),SinkMode::Buffer))?; -1
 }) })() {
 Ok(value)=>value,
 Err(Many::Errno(Errno{code: code}))=>{code},
-Err(Many::NotFound(NotFound{}))=>{-(2)}
+Err(Many::NotFound(NotFound{}))=>{-(2)},Err(e)=>unreachable!("{e:?}")
 };
 assert!((code == ZIP_ERR_NOT_REGULAR));
 assert!((zip_err_message(code) == "not a regular file"));

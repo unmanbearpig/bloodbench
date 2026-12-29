@@ -12,9 +12,9 @@ $(impl From<$t> for Many{fn from(x:$t)->Self{Self::$t(x)}})*
 union!(Fault,Errno,IoError,Malformed,NotFound,rx_Refused,DecompressError);
 macro_rules! errors {($($t:ty),*)=>{$(impl std::fmt::Display for $t{fn fmt(&self,f:&mut std::fmt::Formatter)->std::fmt::Result{write!(f,"{:?}",self)}}impl std::error::Error for $t{})*}}
 errors!(Many,Fault,DecompressError);
-pub fn layer(_: &str)->std::marker::PhantomData<()>{std::marker::PhantomData}
-pub fn std_sys_Stdio_eprintln(s:impl std::fmt::Display){eprintln!("{s}")}
-pub fn std_sys_Stdio_is_tty(fd:i32)->bool{use std::io::IsTerminal;match fd{0=>std::io::stdin().is_terminal(),1=>std::io::stdout().is_terminal(),_=>std::io::stderr().is_terminal()}}
+#[cfg(not(test))]pub fn layer(_: &str)->std::marker::PhantomData<()>{std::marker::PhantomData}
+pub fn std_sys_Stdio_eprintln(s:impl std::fmt::Display){#[cfg(test)] if test_stderr(&s){return}eprintln!("{s}")}
+pub fn std_sys_Stdio_is_tty(fd:i32)->bool{#[cfg(test)] if let Some(t)=TEST_TTY.get(){return t}use std::io::IsTerminal;match fd{0=>std::io::stdin().is_terminal(),1=>std::io::stdout().is_terminal(),_=>std::io::stderr().is_terminal()}}
 pub fn std_sys_enable_vt_if_console(fd:i32)->bool{std_sys_Stdio_is_tty(fd)}
 pub fn std_os_args_bytes()->Vec<Bytes>{std::env::args_os().skip(1).map(|s|s.into_encoded_bytes()).collect()}
 pub fn std_sys_cwd()->Result<String,Errno>{Ok(std::env::current_dir()?.to_string_lossy().into_owned())}
@@ -55,3 +55,4 @@ include!("compression.rs");
 impl std_path_OsPath{pub fn is_dash(&self)->bool{self.0==b"-"}}
 pub trait ValidUtf8{fn is_valid_utf8(&self)->bool;}
 impl ValidUtf8 for [u8]{fn is_valid_utf8(&self)->bool{std::str::from_utf8(self).is_ok()}}
+#[cfg(test)]include!("testing.rs");
