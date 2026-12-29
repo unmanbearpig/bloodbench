@@ -203,3 +203,79 @@ fn raw_path_is_preserved() {
     .unwrap();
     assert_eq!(cli(d.path(), &["--files", "-0"], b"", 0), b"x\xff\0");
 }
+
+#[test]
+fn types_and_configuration() {
+    let d = TempDir::new().unwrap();
+    let r = d.path();
+    let text = String::from_utf8(cli(r, &["--type-list"], b"", 0)).unwrap();
+    assert_eq!(text.lines().count(), 249);
+    assert!(text.lines().any(|l| l == "blood: *.blood"));
+    write(r, "config", b"\xef\xbb\xbf# case\n-i\n-n\n");
+    write(r, "f", b"Hello\nhello\n");
+    for (opts, want) in [
+        (vec!["hello", "f"], "1:Hello\n2:hello\n"),
+        (vec!["-s", "hello", "f"], "2:hello\n"),
+        (vec!["--no-config", "hello", "f"], "hello\n"),
+    ] {
+        let out = Command::new(env!("CARGO_BIN_EXE_bgrep"))
+            .current_dir(r)
+            .env("BGREP_CONFIG_PATH", "config")
+            .args(opts)
+            .output()
+            .unwrap();
+        assert!(out.status.success());
+        assert_eq!(out.stdout, want.as_bytes());
+    }
+}
+#[test]
+fn count_large_file_and_early_match() {
+    let d = TempDir::new().unwrap();
+    let r = d.path();
+    let mut bytes = vec![b'x'; 262_142];
+    bytes.extend_from_slice(b"marker\nnext\nmarker\n");
+    write(r, "f", &bytes);
+    assert_eq!(
+        cli(r, &["-m1", "-A1", "-o", "marker", "f"], b"", 0),
+        b"marker\nnext\n"
+    );
+    assert_eq!(cli(r, &["-c", "marker", "f"], b"", 0), b"2\n");
+    assert!(cli(r, &["-q", "marker", "absent", "f"], b"", 0).is_empty());
+}
+#[test]
+fn invalid_flag_type_and_encoding() {
+    let d = TempDir::new().unwrap();
+    for args in [
+        vec!["-t", "notatype", "a"],
+        vec!["-j", "99999999999999999999", "a"],
+        vec!["--colors=", "a"],
+        vec!["--encoding", "shift_jis", "x"],
+        vec!["--max-filesize", "bad", "x"],
+    ] {
+        cli(d.path(), &args, b"", 2);
+    }
+}
+#[cfg(unix)]
+#[test]
+fn non_utf8_pattern_and_ignore_paths() {
+    use std::os::unix::ffi::OsStrExt;
+    let d = TempDir::new().unwrap();
+    let r = d.path();
+    for (p, t) in [
+        (b"pat-\xff", b"hello\n".as_slice()),
+        (b"ign-\xfe", b"skip\n".as_slice()),
+    ] {
+        fs::write(r.join(std::ffi::OsStr::from_bytes(p)), t).unwrap()
+    }
+    write(r, "src/f", b"hello\n");
+    write(r, "src/skip", b"hello\n");
+    let res = Command::new(env!("CARGO_BIN_EXE_bgrep"))
+        .current_dir(r)
+        .arg(std::ffi::OsStr::from_bytes(b"-fpat-\xff"))
+        .arg(std::ffi::OsStr::from_bytes(b"--ignore-file=ign-\xfe"))
+        .arg("src")
+        .arg("--no-config")
+        .output()
+        .unwrap();
+    assert_eq!(res.stdout, b"src/f:hello\n");
+}
