@@ -95,7 +95,12 @@ class Parser(Reader):
             params=self.pop().inside().fields() if self.at()=='(' else []
             return E('loop',params,self.body())
         if a=='while':return E('while',self.expr(),self.body())
-        if a=='{':return parse(a).block()
+        if a=='{':
+            r=parse(a)
+            if r.at()=='(' and r.at(1)=='->':
+                params=r.pop().inside().fields();r.pop('->');ret=r.ty();r.pop('=>')
+                return E('closure',[(n,t) for n,t,_,_ in params],r.block(),v=ret)
+            return r.block()
         if a=='(':
             args=parse(a).exprs()
             if len(args)==1 and a.children[-1]!=',':return E('parens',args[0])
@@ -126,11 +131,12 @@ class Parser(Reader):
         x=self.atom()
         while self:
             op=self.at()
+            if op=='.' and op.line>self.at(-1).line and self.at(1)[:1].isupper():break
             if op=='.' and self.at(1)!='{' and not (self.at(-1) in ('{','(') and self.at(2)=='=>'):
                 self.pop()
                 name=self.pop()
                 x=E('id',v=x.v+'.'+name) if x.k=='id' else E('dot',x,v=name)
-            elif op=='<' and x.k in ('id','dot') and self.at(1)[0].isalpha() and self.at(1)[0].isupper() or (op=='<' and x.k in ('id','dot') and self.at(1) in ('u8','u16','u32','u64','bool','str','buf','i64','i32','std','[','(')):
+            elif op=='<' and x.k in ('id','dot') and self.at(1)[0].isalpha() and self.at(1)[0].isupper() or (op=='<' and x.k in ('id','dot') and self.at(1) in ('regex','walk','u8','u16','u32','u64','bool','str','buf','i64','i32','std','[','(')):
                 saved=self.i
                 try:
                     if not any(t in ('>','>>') for t in self.tokens[self.i:self.i+20]):raise SyntaxError()
@@ -143,6 +149,9 @@ class Parser(Reader):
                 self.pop();x=E('op',x,self.expr(prec[op]+1),v=op)
             elif op=='(' and self.at(-1).line==op.line:
                 x=E('call',x,*parse(self.pop()).exprs())
+                if self.at()=='{' and '=>' in self.at().children and self.at().children.index('=>')<=2 and self.at().children[0] in ('mut','move'):
+                    r=parse(self.pop());r.pop();n=r.pop();r.pop('=>')
+                    x=E('callback',x,n,r.block())
             elif op=='[' and self.at(-1).line==op.line:
                 x=E('index',x,parse(self.pop()).expr())
             elif op=='{' and x.k=='id' and x.v.split('.')[-1][:1].isupper() and constructor(op) and (self.at(1)!='else') and (not x.v.isupper()) and not (self.at(-1)=='{' or self.at(1)=='else'):
