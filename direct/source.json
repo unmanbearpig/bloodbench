@@ -1,0 +1,4491 @@
+{
+ "pkg/regex/compile_options_tests.blood": {
+  "sha256": "99aae96efb93a38d3a2933cd0c44012f37721eaba64cf4208351b1e36702f2cf",
+  "tests": [
+   [
+    21,
+    "CompileOptions defaults: Unicode mode, ASCII POSIX classes, const-bounded DFA, and syntax forms"
+   ],
+   [
+    49,
+    "CompileOptions ucp and word options match via struct and trailing labeled args"
+   ],
+   [
+    70,
+    "CompileOptions unicode: false byte mode and runtime budget"
+   ],
+   [
+    92,
+    "CompileOptions longest enforces POSIX leftmost-longest on PikeVM paths"
+   ],
+   [
+    107,
+    "Matcher.compile_with_unicode borrows pinned tables for plain and whole-word matching"
+   ],
+   [
+    122,
+    "Matcher.from_parsed supports default, runtime, word on builtin or ASCII trees, and refuses custom word trees"
+   ],
+   [
+    153,
+    "parse_runtime_with_unicode honors caller tables, runtime budgets, inline flags, and word refusal"
+   ]
+  ],
+  "declarations": 2
+ },
+ "pkg/regex/fast_lit_tests.blood": {
+  "sha256": "10a3998992859d231d706af9d469685c364d1b6214f72ae435c1f442ce5b8ec4",
+  "tests": [
+   [
+    23,
+    "fast_lit structs stay within 64-byte Copy budget"
+   ],
+   [
+    29,
+    "fast_lit_find_from covers lengths 0..40, starts caps, and 256B skip loop"
+   ],
+   [
+    85,
+    "fast_lit_replace_inplace covers u16/u32/u64/8B-slow stores, overlaps, and guards"
+   ],
+   [
+    139,
+    "fast_pair_mask128_m reports exact and masked 128-byte hits"
+   ],
+   [
+    159,
+    "fast_lit_repl_from accepts exact and longer repl across all store widths"
+   ],
+   [
+    189,
+    "fast_lit_spare_cap_lim scales 8x + 64 KiB and clamps at FAST_SPARE_LIMIT"
+   ],
+   [
+    204,
+    "fast_lit_spare_max bounds expansion and never overflows"
+   ],
+   [
+    224,
+    "fast_icase handles lengths 1..70, mixed case, and never folds non-letters"
+   ]
+  ],
+  "declarations": 3
+ },
+ "pkg/regex/l2_regex_fast_tests.blood": {
+  "sha256": "6e3fb83f915f1875d2d146e3cbc4d157621f2b410a02c3a805eb3b3d98f4ee00",
+  "tests": [
+   [
+    24,
+    "l2: fwd64 prefilter jumps match the slow concurrent oracle"
+   ],
+   [
+    68,
+    "l2: fwd64 overflow prefilter preserves word boundaries and line anchors"
+   ],
+   [
+    87,
+    "l2: rfind_nl_after SIMD matches scalar on every floor and hit"
+   ],
+   [
+    131,
+    "l2: pike captures keep leftmost-first slots across failing branches"
+   ],
+   [
+    182,
+    "l2: fwd64 inner-anchor watermark stays linear on a long idle line"
+   ],
+   [
+    234,
+    "l2: find_all_lead_exact_into and rarest-byte exact literal match search_at across boundaries, anchors, UTF-8, and fallbacks"
+   ],
+   [
+    333,
+    "l2: dead-tail checkpoint cache and 128B SIMD exact scanner match search_at across edges"
+   ],
+   [
+    423,
+    "l2: direct 256-entry ASCII DFA table matches fallback across ASCII, UTF-8, and ill-formed bytes"
+   ],
+   [
+    485,
+    "l2: word-boundary find_all_lead_exact_into and cached probes match oracle"
+   ],
+   [
+    547,
+    "l2: fused Teddy-prefilter find_all and 128B folded/64B merged-fat scanners match oracle"
+   ],
+   [
+    616,
+    "l2: lead-exact fast path matches longest-endpoint oracle across alternatives, boundaries, word edges, and 256B bail"
+   ],
+   [
+    772,
+    "l2: inline-c2 FatTeddy SIMD full scan and prefilter match oracle across chunk boundaries"
+   ],
+   [
+    854,
+    "l2: fat non-inline Teddy prefilter SIMD scan matches oracle across 32/64/128 boundaries"
+   ],
+   [
+    902,
+    "l2: exact SIMD tail resume guards at >= starts across 32/64/128/256 boundaries"
+   ],
+   [
+    1006,
+    "l2: match_dfa intern grows before each insertion on single-row fan-out and bounds probing"
+   ],
+   [
+    1060,
+    "l2: find_all_bytes_into dead-tail cache allocates zero and keeps adv_ab exact and fast"
+   ],
+   [
+    1118,
+    "l2: match_un_* and FwdStep distinguish NoMatch, Match(0), empty/zero-width, std.u64.MAX, and Overflow"
+   ],
+   [
+    1275,
+    "w1: ascii nibble run, pike sole-line lazy accel, aho nibble skip, and scanner walk parity"
+   ],
+   [
+    1348,
+    "w2: aho flat fold mirror, nib_freq gate, and 4x unroll boundaries"
+   ],
+   [
+    1400,
+    "w2: ascii/unicode run simd, word bounds, utf8 bail, and guard discrimination"
+   ],
+   [
+    1481,
+    "w2: lead-byte, lead-fold, dead-tail bailout, and slow 2-thread parity"
+   ],
+   [
+    1563,
+    "find_all reuses prog.lead when unanchored DFA overflows and matches find_all_slow_into"
+   ]
+  ],
+  "declarations": 10
+ },
+ "pkg/regex/parse_bounds_tests.blood": {
+  "sha256": "cd5bd7b30643418c61bbbc9c684d9e267fb07fa976ae4cfe0de901476f918f05",
+  "tests": [
+   [
+    53,
+    "repeated \\\\w class stays bounded in allocations and matches [\\\\w]"
+   ],
+   [
+    105,
+    "repeated large non-shorthand classes, nested classes, negation, and set ops stay exact"
+   ],
+   [
+    208,
+    "distinct-atom cap is enforced eagerly during parsing without breaking the exact cap"
+   ],
+   [
+    253,
+    "compile_pcre_with enforces the 1 MiB runtime pattern length cap"
+   ],
+   [
+    336,
+    "compile_pcre_with, POSIX dialects, and non-symbol escapes enforce distinct-atom caps"
+   ]
+  ],
+  "declarations": 10
+ },
+ "pkg/regex/pike_perf_tests.blood": {
+  "sha256": "ac83e04edd81bc1be185cc157d3ac2081e3d0e42eab44432e0d0285c9517e343",
+  "tests": [
+   [
+    49,
+    "pike_perf: a?^n a^n and (a?){n}a{n} match and non-match semantics"
+   ],
+   [
+    92,
+    "pike_perf: single-byte CountedRun SIMD boundaries and sparse dual-probe skip"
+   ],
+   [
+    151,
+    "pike_perf: anchors, captures, empty matches, and epsilon cycles"
+   ],
+   [
+    209,
+    "pike_perf: unicode, multiline, word boundaries, scratch reuse, and budgets"
+   ],
+   [
+    250,
+    "pike_perf: run_skip_pair boundaries, lanes, byte extremes, captured cutoff, and single_lead"
+   ]
+  ],
+  "declarations": 7
+ },
+ "pkg/regex/posix_dialect_tests.blood": {
+  "sha256": "b979ed713bc149be2b5d64aebd16c4348746cecd9dd6cc428e86a41462885f05",
+  "tests": [
+   [
+    12,
+    "Dialect enum derives Copy, Eq, Show and Default leaves syntax unchanged"
+   ],
+   [
+    32,
+    "PosixBre treats ERE punctuation as literal and escapes groups and bounds"
+   ],
+   [
+    83,
+    "PosixBre context-sensitive anchors and star plus syntax errors"
+   ],
+   [
+    150,
+    "PosixEre grammar, strict anchors, escapes, longest mode, and errors"
+   ],
+   [
+    221,
+    "POSIX bracket expressions in both BRE and ERE"
+   ],
+   [
+    302,
+    "POSIX dialects preserve source spans, byte mode, and extra edge cases"
+   ]
+  ],
+  "declarations": 1
+ },
+ "pkg/regex/regex_literal_tests.blood": {
+  "sha256": "55080718e5a6a32aaa8a348c4806f9049396f4a8a65b4bb858e77ad1cc29cd2f",
+  "tests": [
+   [
+    3,
+    "exact regex literals preserve scalar boundaries and byte widths"
+   ],
+   [
+    17,
+    "surrogates and virtual or oversized code points never supply regex literal bytes"
+   ]
+  ],
+  "declarations": 0
+ },
+ "pkg/regex/regex_offset_sink_tests.blood": {
+  "sha256": "2a57de8aff47de899ec91eb6d37f16918a98a842d682eaa391d6b1a2bb7f3972",
+  "tests": [
+   [
+    28,
+    "find_bytes_at and is_match_bytes_at preserve start/end anchors across offsets"
+   ],
+   [
+    81,
+    "find_bytes_at preserves word-boundary context before nonzero offsets"
+   ],
+   [
+    136,
+    "find_bytes_at handles empty matches, multi-byte UTF-8, and all fast-path dispatchers"
+   ],
+   [
+    188,
+    "find_all_bytes_into matches find_all_bytes, appends, and allocates zero on warm reuse"
+   ]
+  ],
+  "declarations": 6
+ },
+ "pkg/regex/regex_pcre_tests.blood": {
+  "sha256": "982985ca74a95470b6bf314d9f0cd4295041ed64e9231c6162779492dd9d0051",
+  "tests": [
+   [
+    26,
+    "pcre needs_pcre detects lookarounds and backrefs without false positives"
+   ],
+   [
+    54,
+    "pcre positive lookahead basic and chained assertions"
+   ],
+   [
+    69,
+    "pcre negative lookahead excludes multi-character suffixes without leaking captures"
+   ],
+   [
+    89,
+    "pcre positive lookbehind fixed-width including find_at context"
+   ],
+   [
+    104,
+    "pcre negative lookbehind fixed-width including start of text"
+   ],
+   [
+    115,
+    "pcre positive lookbehind bounded variable-width"
+   ],
+   [
+    147,
+    "pcre negative lookbehind bounded variable-width"
+   ],
+   [
+    161,
+    "pcre unbounded lookbehind is refused cleanly"
+   ],
+   [
+    169,
+    "pcre backreference \\\\1 matches repeated words and delimited strings"
+   ],
+   [
+    183,
+    "pcre multiple backreferences \\\\1 and \\\\2 with palindrome and reorder"
+   ],
+   [
+    194,
+    "pcre named captures and \\\\k<name> backreferences"
+   ],
+   [
+    204,
+    "pcre case-insensitive backreferences via PcreOptions and inline flags"
+   ],
+   [
+    221,
+    "pcre unicode case-insensitive backreferences including cross-width folds"
+   ],
+   [
+    234,
+    "pcre unmatched optional capture backreference vs empty capture"
+   ],
+   [
+    246,
+    "pcre invalid backreferences are refused cleanly"
+   ],
+   [
+    253,
+    "pcre backreferences combined with lookahead and bounded lookbehind"
+   ],
+   [
+    264,
+    "pcre greedy vs lazy vs possessive quantifiers"
+   ],
+   [
+    295,
+    "pcre multiline ^ and $ versus \\\\A \\\\z \\\\Z anchors"
+   ],
+   [
+    318,
+    "pcre dot-all flag via PcreOptions and inline (?s)"
+   ],
+   [
+    329,
+    "pcre word boundaries \\\\b and \\\\B including inside lookarounds"
+   ],
+   [
+    342,
+    "pcre character classes POSIX Unicode properties and literal PCRE2 operators"
+   ],
+   [
+    355,
+    "pcre UTF-8 multi-byte scalars across lookahead lookbehind backrefs and find_at"
+   ],
+   [
+    376,
+    "pcre invalid UTF-8 bytes in raw byte haystack are skipped safely"
+   ],
+   [
+    397,
+    "pcre nested lookarounds across all four directions"
+   ],
+   [
+    419,
+    "pcre empty matches and zero-width repetition loops terminate cleanly"
+   ],
+   [
+    449,
+    "pcre captures_at restores failed branches and supports stepping"
+   ],
+   [
+    484,
+    "pcre inline flags scoping free-spacing and comments"
+   ],
+   [
+    496,
+    "pcre real-world rg -P patterns"
+   ],
+   [
+    511,
+    "pcre maximum AST nesting depth of 250 is enforced"
+   ],
+   [
+    527,
+    "pcre malformed syntax is refused cleanly"
+   ],
+   [
+    540,
+    "pcre ReDoS catastrophic backtracking hits step budget cleanly without hanging"
+   ],
+   [
+    559,
+    "pcre lead-byte skip preserves semantics with lookarounds and backrefs"
+   ],
+   [
+    571,
+    "pcre pass2: capture_names/capture_index, (?P=name), \\\\k'name', (?>...), \\\\K, and CRLF mode"
+   ],
+   [
+    621,
+    "pcre audit #12: atomic capture commit on loop re-entry, empty-repeat DoS, allows_whole_buf, and needs_pcre"
+   ],
+   [
+    657,
+    "pcre prefilter soundness 01: -i Unicode long-s and Kelvin sign in lookbehind and literals"
+   ],
+   [
+    681,
+    "pcre prefilter soundness 02: negative lookarounds never poison required literals"
+   ],
+   [
+    700,
+    "pcre prefilter soundness 03: \\\\K match-start reset across find_at and multiple matches"
+   ],
+   [
+    717,
+    "pcre prefilter soundness 04: alternations with and without empty branches"
+   ],
+   [
+    735,
+    "pcre prefilter soundness 05: optional quantifiers never contribute required literals"
+   ],
+   [
+    752,
+    "pcre prefilter soundness 06: positive lookbehind find_at with lookbehind bytes before at"
+   ],
+   [
+    772,
+    "pcre prefilter soundness 07: positive lookahead intersection and pos_masks"
+   ],
+   [
+    789,
+    "pcre prefilter soundness 08: backrefs with Unicode word-start and cross-width -i fold"
+   ],
+   [
+    810,
+    "pcre prefilter soundness 09: auto-possessification never breaks backtracking"
+   ],
+   [
+    836,
+    "pcre prefilter soundness 10: mixed inline flags (?i:...) and (?-i:...)"
+   ],
+   [
+    848,
+    "pcre prefilter soundness 11: exact multi-byte UTF-8 literals in lookbehind and body"
+   ],
+   [
+    858,
+    "pcre prefilter soundness 12: anchored patterns and StartSkip line-start filtering"
+   ],
+   [
+    869,
+    "pcre prefilter soundness 13: PcreScratch reuse across match, no-match, and budget exceeded"
+   ],
+   [
+    886,
+    "pcre prefilter soundness 14: whole-buffer candidate scanner API parity across modes"
+   ],
+   [
+    904,
+    "pcre prefilter soundness 15: CRLF mode with lookbehind, literal, and $ anchor"
+   ],
+   [
+    914,
+    "pcre pass3 P3-P0-1: \\\\K rejected inside all lookarounds and nested lookaround groups"
+   ],
+   [
+    928,
+    "pcre pass3 P3-P0-2: pcre_collect_reqs flushes clamped exact repeats {17..1024}"
+   ],
+   [
+    938,
+    "pcre pass3 P3-P0-3: auto-possessification ignores zero-width PosAhead inside Backref group"
+   ],
+   [
+    949,
+    "pcre pass3 P3-P0-4: pcre_min_span separates consumed vs needed bytes for wrapped PosAhead and Backref"
+   ],
+   [
+    970,
+    "pcre pass3 P3-P0-5: pcre_extract_pos_masks_walk stops after unconsumed wrapped PosAhead masks"
+   ],
+   [
+    987,
+    "PCRE finds the first candidate on repeated scans and new buffers"
+   ],
+   [
+    1012,
+    "pcre pass4 P4-P0-2: variable-width lookbehind evaluates top-level branches left-to-right"
+   ],
+   [
+    1073,
+    "pcre pass4 P4-P1-2: Parsed.allows_line_mode and PcreMatcher.allows_line_mode"
+   ],
+   [
+    1096,
+    "pcre prefilter joins contiguous PosAhead literal and scans across 256B SIMD blocks"
+   ],
+   [
+    1119,
+    "pcre w1b: UCP POSIX classes, \\\\Q..\\\\E, \\\\h/\\\\v/\\\\R/\\\\X/\\\\G, (?|...), Emoji vs \\\\p{Letter}, and {a} fallback"
+   ],
+   [
+    1177,
+    "pcre linear VM, need_captures elision, RepBytes backtracking, inline lookarounds, and count_all"
+   ],
+   [
+    1254,
+    "v0.1.1 Fix 2, 5, 8, 9: PCRE2 UCP word and bound, <=65535 bounds, branch-reset named aliases, and P0 step budget"
+   ],
+   [
+    1347,
+    "pcre bare \\\\p{Greek} uses Script_Extensions while \\\\p{Script=Greek} keeps Script"
+   ],
+   [
+    1371,
+    "shared literal probes keep scoped folds and stop at a variable class"
+   ],
+   [
+    1391,
+    "shared class edges preserve a fixed gap after a variable prefix"
+   ],
+   [
+    1404,
+    "Teddy and PCRE admit every folded alternative and no optional arm becomes mandatory"
+   ],
+   [
+    1428,
+    "lookaround probes and backreferences never concatenate across consumed text"
+   ],
+   [
+    1446,
+    "PCRE discounts a lookbehind only by bytes the prefix can consume"
+   ],
+   [
+    1459,
+    "PCRE aligns candidates without moving the search start for \\\\G"
+   ],
+   [
+    1469,
+    "PCRE find_at and count_all step empty matches by byte for rg -P parity"
+   ],
+   [
+    1488,
+    "PCRE whole-buffer candidates skip to CR and CRLF line starts"
+   ],
+   [
+    1511,
+    "PCRE alternation never trusts a previous buffer or matcher to exclude earlier hits"
+   ],
+   [
+    1531,
+    "PCRE scratch grows from a linear literal to captures, loops and atomic alternatives"
+   ],
+   [
+    1541,
+    "PCRE literal break detection follows octal escapes and class ranges"
+   ],
+   [
+    1550,
+    "PCRE (?-u) is raw-byte mode: \\\\xNN, octal, dot, ranges and negated classes step one byte"
+   ],
+   [
+    1593,
+    "PCRE octal escapes are bytes under (?-u) and refuse a value past 0xFF"
+   ],
+   [
+    1611,
+    "PCRE scoped (?-u) groups step, align and search by byte"
+   ],
+   [
+    1622,
+    "PCRE auto-possessification never calls raw bytes and UTF-8 scalars disjoint"
+   ],
+   [
+    1636,
+    "PCRE lookbehind over raw bytes steps back by bytes, not scalars"
+   ],
+   [
+    1646,
+    "PCRE Unicode (?i) backreference over a raw-byte group folds to another width"
+   ],
+   [
+    1662,
+    "PCRE \\\\H and \\\\V are every byte but their class under (?-u)"
+   ],
+   [
+    1670,
+    "PCRE in-class octal and braced hex are raw bytes under (?-u)"
+   ],
+   [
+    1681,
+    "PCRE instruction budget bounds a run that takes almost no backtracking steps"
+   ],
+   [
+    1694,
+    "PCRE refuses a trail of repeated zero-width captures on the trail cap, not on memory"
+   ],
+   [
+    1719,
+    "PCRE \\\\X joins a Unicode 16 Indic conjunct (UAX #29 GB9c)"
+   ],
+   [
+    1737,
+    "PCRE refuses escaped assertions at the AST node limit"
+   ],
+   [
+    1746,
+    "PCRE (?i) backref byte-width saturation does not overflow on a saturated linear chain"
+   ],
+   [
+    1764,
+    "PCRE \\\\X keeps UAX #29 GB11 exact across ZWJ repeats and post-ZWJ Extend"
+   ],
+   [
+    1785,
+    "PCRE run anchor drops a gap set that holds the literal's first byte"
+   ],
+   [
+    1796,
+    "PCRE grapheme loop with no run anchor is bounded by the search-wide ceiling"
+   ],
+   [
+    1811,
+    "PCRE search-wide budget refuses backtracking that repeats at every start"
+   ],
+   [
+    1828,
+    "PCRE \\\\X charges the work budget inside one huge cluster"
+   ],
+   [
+    1843,
+    "PCRE backreference compares charge the work budget"
+   ],
+   [
+    1857,
+    "PCRE lazy repetition charges the work budget for its lower bound"
+   ],
+   [
+    1870,
+    "PCRE linear search reads only a literal anchor's windows"
+   ],
+   [
+    1887,
+    "PCRE \\\\X keeps the (?-u) scope it was parsed in, not the flags left at the end"
+   ],
+   [
+    1909,
+    "PCRE linear anchor windows cover direct hits, gap hits and a requested floor"
+   ],
+   [
+    1926,
+    "PCRE linear run skip leaves a failed X run and matches in the next one"
+   ],
+   [
+    1936,
+    "PCRE charges repeat scans outside backtracking so multi-start repeats cannot rescan free"
+   ],
+   [
+    1961,
+    "PCRE linear work budget stops quadratic multi-start run scans"
+   ],
+   [
+    1990,
+    "PCRE wide alternation over megabytes never false-refuses on the search ceiling"
+   ],
+   [
+    2002,
+    "PCRE lazy repetition with a zero minimum runs inside a live backtracking attempt"
+   ],
+   [
+    2014,
+    "PCRE run-end skip stays linear when the byte after a run admits the next atom"
+   ],
+   [
+    2033,
+    "PCRE Unicode case-folded backref to a raw (?-u:\\\\X) group counts its bytes"
+   ],
+   [
+    2044,
+    "PCRE 64-arm alternation entering the VM at every byte never false-refuses"
+   ],
+   [
+    2062,
+    "PCRE Option absence sentinels distinguish Some(0) from None"
+   ],
+   [
+    2121,
+    "PCRE exact literal matcher agrees with shared lead_exact_eq across lengths"
+   ],
+   [
+    2159,
+    "pcre_count accumulates backtracking budget across matches without resetting"
+   ],
+   [
+    2171,
+    "pinned-Unicode pat_word includes Mn and Pc when pcre_mode is enabled"
+   ],
+   [
+    2212,
+    "PCRE in-class octal NUL records literal_nul_at"
+   ],
+   [
+    2223,
+    "PCRE linear anchor charges literal-scan work against the instruction ceiling"
+   ],
+   [
+    2278,
+    "PCRE backtracking anchor charges literal-scan work against the instruction ceiling"
+   ],
+   [
+    2329,
+    "PCRE folded pcre_lit_find_budgeted and literal start-scan charge candidate work"
+   ],
+   [
+    2402,
+    "PCRE literal break scan follows octal-vs-backref rule for nonzero digits"
+   ],
+   [
+    2458,
+    "PCRE UCP punct excludes Latin-1 and higher S symbols to match PCRE2"
+   ],
+   [
+    2484,
+    "PcreMatcher captures_at scratch and try variants report budget exhaustion"
+   ],
+   [
+    2525,
+    "PCRE CRLF end-of-text anchors do not split a trailing CRLF pair"
+   ]
+  ],
+  "declarations": 6
+ },
+ "pkg/regex/regex_pike_tests.blood": {
+  "sha256": "c155d955f4fca8c09b963c853b06a88ee6338ebec6cb74dc19a2d26849af7605",
+  "tests": [
+   [
+    45,
+    "pike: numbered and named captures on flat-DFA Matcher"
+   ],
+   [
+    95,
+    "pike: optional unmatched, nested, failed branch, repeated last-win, and leftmost-first captures"
+   ],
+   [
+    182,
+    "pike: lazy quantifiers, (?U) swap-greed, whole-string matches, and UTF-8 empty advance"
+   ],
+   [
+    237,
+    "pike: (?m) multiline anchors, mixed ^foo|bar, and \\\\A/\\\\z inside (?m)"
+   ],
+   [
+    292,
+    "pike: Unicode 16.0.0 \\\\p{...} and \\\\P{...} scripts, binary props, inner negation, and smart-case"
+   ],
+   [
+    347,
+    "pike: replacement template expand_template and validate_template"
+   ],
+   [
+    383,
+    "pike: invalid UTF-8 bytes, warm PikeWork reuse, and mixed Unicode/ASCII \\\\b"
+   ],
+   [
+    420,
+    "pike: differential parity against flat DFA across 55 patterns and diverse haystacks"
+   ],
+   [
+    465,
+    "pike: ReDoS linear-time proof on pathological patterns"
+   ],
+   [
+    507,
+    "pike: inline & spill Captures, DFA-prefiltered leftmost-first, zero-alloc warm reuse, and template edges"
+   ],
+   [
+    553,
+    "pike: regression — Captures.get overflow guard and ill-formed UTF-8 Ahead parity"
+   ],
+   [
+    621,
+    "pike: adjacent empty matches suppressed across find_all, captures_all_bytes, and Matcher.captures_all"
+   ],
+   [
+    661,
+    "mid-UTF-8 search offset aligns to next scalar boundary across DFA and PikeVM"
+   ],
+   [
+    701,
+    "runtime matcher falls back to linear-time Pike past the DFA budget while preserving const bounds"
+   ],
+   [
+    738,
+    "w1b: unescaped } and ] as literals, invalid {...} refused, and \\\\< \\\\> word-boundary escapes"
+   ],
+   [
+    763,
+    "Matcher.from_parsed longest enforces POSIX leftmost-longest across backends"
+   ],
+   [
+    828,
+    "parse_runtime_lossy matches ill-formed UTF-8 bytes without splitting valid scalars"
+   ],
+   [
+    910,
+    "pike_is_match_bytes handles CountedRun with empty work and stops on first Match"
+   ],
+   [
+    940,
+    "pike_from_parsed and set_byte_bounds_mode preserve raw_ill semantics"
+   ],
+   [
+    970,
+    "pike_captures_all_bytes validates backed-up UTF-8 capture start in lossy CountedRun"
+   ],
+   [
+    1000,
+    "pike: greedy non-dotall accel truncates LF literal and caches line end"
+   ],
+   [
+    1061,
+    "pike raw-byte fallback rejects strict-Unicode non-empty (?!X) before ill-formed UTF-8"
+   ],
+   [
+    1106,
+    "byte-mode (?!X) accepts raw invalid UTF-8 across DFA, compiled Pike, raw Pike, and PCRE"
+   ],
+   [
+    1240,
+    "scoped and re-toggled u flags apply per (?!X) node across DFA and Pike"
+   ],
+   [
+    1393,
+    "(?!X) keeps the inner symbol unicode flag across nested groups and trailing flags"
+   ]
+  ],
+  "declarations": 5
+ },
+ "pkg/regex/regex_prefilter_tests.blood": {
+  "sha256": "01173360230d86c6accaefed24ff09e24ac1347065cd1263d50baa4caf122900",
+  "tests": [
+   [
+    88,
+    "inner_pair simd: unicode (?i)sherlock matches long-s, kelvin, offsets, and near-misses"
+   ],
+   [
+    135,
+    "inner_pair simd: boundary sweep across 31/32/63/64/127/128/129 B and end-of-input"
+   ],
+   [
+    214,
+    "inner_pair simd: direct oracle across fold, pick2, gap, multi-hit chunks, and overflow guards"
+   ]
+  ],
+  "declarations": 4
+ },
+ "pkg/regex/regex_run_tests.blood": {
+  "sha256": "252065ced5e1f0b5fee68c4e4d8845e6f4fdeb2eeca438e8fef2581c2161a722",
+  "tests": [
+   [
+    3,
+    "a counted byte run crosses SIMD blocks but never a broken byte"
+   ],
+   [
+    23,
+    "a repeated literal can overlap a failed unit and captures the last whole unit"
+   ],
+   [
+    46,
+    "class runs count scalars, and retain UTF-8 byte offsets and case-fold twins"
+   ],
+   [
+    69,
+    "a long sequence of optionals reserves its mandatory suffix without backtracking"
+   ],
+   [
+    86,
+    "an overflowing unanchored table keeps later starts and respects mandatory byte filters"
+   ],
+   [
+    104,
+    "a nullable plus cannot erase the last consuming capture at the same byte"
+   ],
+   [
+    118,
+    "a large alphabet falls back without changing scalar boundaries or capture priority"
+   ],
+   [
+    134,
+    "R keeps CRLF together for scoped line anchors, dot, and raw byte searches"
+   ],
+   [
+    145,
+    "capture names use Unicode syntax and braced replacement references"
+   ],
+   [
+    158,
+    "bound whitespace, duplicate flags, class endpoints and stacked quantifier limits"
+   ],
+   [
+    173,
+    "a raw-byte class counts high bytes separately even inside UTF-8"
+   ],
+   [
+    190,
+    "runtime extended mode skips Unicode space and comments between class, property and hex tokens"
+   ],
+   [
+    235,
+    "required bytes, gaps and neighbor masks admit every known complete match"
+   ],
+   [
+    260,
+    "a live loop at the entry outranks new starts and keeps the winning group zero"
+   ]
+  ],
+  "declarations": 2
+ },
+ "pkg/regex/regex_teddy_tests.blood": {
+  "sha256": "b6b67538e37747d1f393d8c1521d2a78ac4dadfe0a21490135f2a9da0581fc40",
+  "tests": [
+   [
+    186,
+    "teddy: constructor bounds (0, 1, 2..64, 65, empty) and Slim vs Fat selection"
+   ],
+   [
+    222,
+    "teddy: 1-byte, 2-byte, 3-byte, and long literals across every haystack length 0..135"
+   ],
+   [
+    309,
+    "teddy: overlapping needles, leftmost-first vs leftmost-longest, and find_at / find_all"
+   ],
+   [
+    357,
+    "teddy: UTF-8 multi-byte scalars and raw high-bit bytes (0x00, 0x80..0xFF)"
+   ],
+   [
+    430,
+    "teddy: case-folding (?i), (?-u), Unicode s/k soundness, and mixed-fold prefilter"
+   ],
+   [
+    480,
+    "teddy: prefix prefilter for general regexes, word boundaries, multiline, mixed anchors, and 64-lit DFA bypass"
+   ],
+   [
+    557,
+    "teddy: differential fuzz parity against non-Teddy PikeVM across ASCII, UTF-8, and invalid UTF-8"
+   ],
+   [
+    619,
+    "next_candidate is sound across Teddy and AST prefilters"
+   ],
+   [
+    686,
+    "teddy: single-pass find_all_spans_into matches scalar find_all across Slim, Fat-merged (<=12), Fat-2col (13..16), fold, boundaries, and overlaps"
+   ],
+   [
+    767,
+    "teddy: adaptive wide Slim escalation, Fat inline_c2 single-pass, and small ASCII class expansion"
+   ],
+   [
+    828,
+    "fast paths: twin Teddy, inner pair/before mask, one-pass captures, Pike loop accel"
+   ],
+   [
+    887,
+    "Teddy rejects empty needles and u32 slab length boundaries without wrapping"
+   ]
+  ],
+  "declarations": 12
+ },
+ "pkg/regex/regex_tests.blood": {
+  "sha256": "82f371229c15f0557bc2e0ab39e855a27232782d8b2011a06587a5784b271f69",
+  "tests": [
+   [
+    163,
+    "literals match exactly and split as whole pieces"
+   ],
+   [
+    174,
+    "anchors pin the start with ^ and the end with $"
+   ],
+   [
+    188,
+    "classes read ranges, complements and the digit, word and space escapes"
+   ],
+   [
+    203,
+    "quantifiers are greedy over one atom or a group"
+   ],
+   [
+    217,
+    "alternation prefers the first branch at a position"
+   ],
+   [
+    227,
+    "find returns the leftmost-longest span and find_all walks them in order"
+   ],
+   [
+    238,
+    "end of input and a lookahead read the real next scalar"
+   ],
+   [
+    259,
+    "^ pins every alternative to the first byte instead of vanishing"
+   ],
+   [
+    275,
+    "a case-insensitive class folds before it complements"
+   ],
+   [
+    285,
+    "(?-i) turns folding off inside a folded group"
+   ],
+   [
+    297,
+    "a nest of bounded repeats is refused instead of exhausting the build"
+   ],
+   [
+    306,
+    "find_all stops as soon as no live start can beat the match"
+   ],
+   [
+    320,
+    "an irrational backtracking pattern is small in the DFA and linear in the input"
+   ],
+   [
+    338,
+    "wide scalars are one symbol and the pinned rows answer \\\\p and simple folds"
+   ],
+   [
+    351,
+    "the parser names what it refuses instead of guessing"
+   ],
+   [
+    379,
+    "is_match_bytes scans raw lines like find scans a str"
+   ],
+   [
+    396,
+    "is_match_bytes anchors to the bytes it is given and refuses broken UTF-8"
+   ],
+   [
+    457,
+    "a search notes the bytes that can begin a match and skips the rest"
+   ],
+   [
+    473,
+    "a skip finds the same answer the str search does"
+   ],
+   [
+    533,
+    "end stops at ill-formed UTF-8 instead of trapping or reading an overlong form"
+   ],
+   [
+    556,
+    "end_open waits for the bytes that decide a piece"
+   ],
+   [
+    568,
+    "end_open ends a doomed UTF-8 prefix instead of waiting for an impossible byte"
+   ],
+   [
+    608,
+    "end_open reports an end at 0 from a table whose first row stops there"
+   ],
+   [
+    633,
+    "end and end_open stop at the buffer for a start past it"
+   ],
+   [
+    653,
+    "reader_tables_valid refuses a table or class map that disagrees"
+   ],
+   [
+    695,
+    "independent path witnesses and bounded versus stalled replay"
+   ],
+   [
+    710,
+    "closing a frame preserves series and choice order and empty branches"
+   ],
+   [
+    803,
+    "the compact ASCII alphabet splits UTF-8 exactly like the full page map"
+   ],
+   [
+    814,
+    "an exploding ordered subset construction refuses instead of interning it all"
+   ],
+   [
+    826,
+    "a broken lead byte is never decoded as a wide scalar"
+   ],
+   [
+    855,
+    "a repeat at the node cap refuses instead of writing past the NFA"
+   ],
+   [
+    860,
+    "an oversized or surrogate \\\\x{...} is refused, not trapped"
+   ],
+   [
+    911,
+    "a pattern holding a wide scalar never takes the flat byte scan"
+   ],
+   [
+    941,
+    "a wide class map answers \\\\p through the byte scan too"
+   ],
+   [
+    968,
+    "the wide column reaches the scanner's own row, not an ASCII slot"
+   ],
+   [
+    988,
+    "a flat scan matches valid prefixes before invalid UTF-8 without consuming broken bytes"
+   ],
+   [
+    1021,
+    "prefilter extracts fixed-gap pairs, rare single bytes with masks, and stays None when optional"
+   ],
+   [
+    1095,
+    "case-insensitive single-scalar escapes fold while class escapes stay unfolded"
+   ],
+   [
+    1114,
+    "transitive simple case folding closes S<->ſ and K<->K"
+   ],
+   [
+    1124,
+    "refused spans stay within pattern text bounds on truncated inputs"
+   ],
+   [
+    1150,
+    "POSIX bracket classes: ASCII by default (rg), Unicode properties on request (jq)"
+   ],
+   [
+    1174,
+    "builtin UCD 16.0.0 supports Unicode \\\\w \\\\d \\\\s general categories and case folding"
+   ],
+   [
+    1223,
+    "inline (?-u) and (?u) flags scope ASCII vs Unicode classes and folding"
+   ],
+   [
+    1254,
+    "pattern_unicode compiles o200k and cl100k splitters with exact tables"
+   ],
+   [
+    1271,
+    "cached decode_gc matches general_ranges for categories, Cn, and unknown names"
+   ],
+   [
+    1290,
+    "unicode flat DFA accelerates caf\\\\w+ with exact skip, leftmost-longest, and UTF-8 checks"
+   ],
+   [
+    1348,
+    "flat search_fast matches search_slow on overlapping leftmost-longest, lookahead, and budget fallback"
+   ],
+   [
+    1382,
+    "search_fast preserves exact P*Q and P?Q prefix spans against search_slow oracle"
+   ],
+   [
+    1430,
+    "bytes search matches valid UTF-8 spans across invalid bytes without matching broken bytes"
+   ],
+   [
+    1506,
+    "parser deduplicates sets and lifts the 60-atom cliff with multi-word signatures"
+   ],
+   [
+    1554,
+    "word boundaries \\\\b and \\\\B match ASCII, Unicode 16.0, inline (?-u), and invalid UTF-8"
+   ],
+   [
+    1676,
+    "lead prefilter extracts exact, folded-pair, and Unicode s/k fold twins soundly"
+   ],
+   [
+    1712,
+    "differential: lead prefilter matches search_slow across exact, icase, twins, overlaps, and \\\\\\\\b"
+   ],
+   [
+    1776,
+    "differential: lead prefilter skips invalid UTF-8 segments identically to bytes_search_slow"
+   ],
+   [
+    1894,
+    "analyze: has_upper_literal covers literals, classes, hex escapes, \\\\p{Lu}/\\\\p{Lt}, and (?i) scopes"
+   ],
+   [
+    1946,
+    "analyze: allows_ascii_fast, can_match_newline, dotall (?s), and anchored_start"
+   ],
+   [
+    2005,
+    "analyze: lead_literals extracts exact AST prefixes across groups, repeats, and 64-branch cap"
+   ],
+   [
+    2045,
+    "analyze: required_literal_sets extracts exact ASCII alt runs from AST"
+   ],
+   [
+    2156,
+    "word option: Unicode, ASCII (?-u), case folding, and differential parity with bgrep -w"
+   ],
+   [
+    2253,
+    "lane1: capture groups numbered, named (?P<n>)/(?<n>), non-capturing, limits, and duplicates"
+   ],
+   [
+    2310,
+    "lane1: lazy quantifiers and (?U) swap-greed AST flags and refusal in flat DFA"
+   ],
+   [
+    2351,
+    "lane1: inline (?m), (?x) free-spacing, combined flags, and comments"
+   ],
+   [
+    2419,
+    "lane1: all 14 ASCII POSIX bracket classes, negation, smart-case, and leading ]"
+   ],
+   [
+    2473,
+    "lane1: unicode hex escapes, \\\\a, \\\\A, \\\\z, and surrogate/range checks"
+   ],
+   [
+    2499,
+    "lane1: {m,n} up to 4096 with pat_node_cost <= 16384 and mixed anchors"
+   ],
+   [
+    2531,
+    "lane1: PatternInfo.literal_newline_at matches raw/escaped newlines outside [^...]"
+   ],
+   [
+    2558,
+    "analyze_options folds in place so offsets and refusals index the caller's pattern"
+   ],
+   [
+    2579,
+    "laneA: PatternInfo.literal_cr_at matches raw/escaped/range CR outside [^...] and (?x)"
+   ],
+   [
+    2597,
+    "laneA: PatternInfo.literal_alts is a choice of plain literal runs only"
+   ],
+   [
+    2615,
+    "laneA: PatternInfo.required_non_ascii_atom is one mandatory atom holding no ASCII scalar"
+   ],
+   [
+    2639,
+    "laneA: pcre literal breaks read quoting, comments, nested classes and ranges"
+   ],
+   [
+    2667,
+    "perf parity: SkipKind Byte2/Byte3/Fold2/Fold3, InnerSkip bounded/line_bound & fwd64 match slow oracle"
+   ],
+   [
+    2741,
+    "regression: inner_start_floor aligns UTF-8, find_at guards from>len, and Refused spans keep UTF-8 boundaries"
+   ],
+   [
+    2808,
+    "pattern length refusals name the active byte limit"
+   ],
+   [
+    2822,
+    "find_all suppresses empty matches adjacent to previous non-empty match"
+   ],
+   [
+    2850,
+    "pike_captures_all_bytes, pike_find_all_bytes, Captures.span, and template_needs_captures"
+   ],
+   [
+    2909,
+    "case-insensitive negated POSIX and Unicode property classes fold before negation"
+   ],
+   [
+    2926,
+    "hostile empty character classes compile consistently across Matcher and Pike"
+   ],
+   [
+    2964,
+    "hostile nesting, budget caps, ReDoS patterns, and epsilon loops stay bounded"
+   ],
+   [
+    3016,
+    "hostile fuzz: seeded invalid UTF-8 byte streams match identically across Matcher and Pike"
+   ],
+   [
+    3073,
+    "P1-7: {,N} quantifier with empty lower bound is refused like Rust regex"
+   ],
+   [
+    3089,
+    "nested character-class set operations (&&, --, ~~) and nested [...] match Rust regex-syntax"
+   ],
+   [
+    3142,
+    "non-leading, repeated, and quantified anchors compile and match identically across Matcher and Pike"
+   ],
+   [
+    3214,
+    "v0.1.1 Fix 3, 4, 5: runtime (?-u) raw bytes, -w invalid-UTF-8 boundaries, >1024 bounds & chained quantifiers"
+   ],
+   [
+    3289,
+    "aho find_at folds the scanned byte under aho_build_fold"
+   ],
+   [
+    3314,
+    "Refused derives std.Eq and std.Show for interpolation and std.text.show"
+   ],
+   [
+    3326,
+    "a marked scanner run cannot skip a different save bit or transition"
+   ],
+   [
+    3340,
+    "malformed pinned Unicode rows refuse compilation instead of changing the pattern"
+   ],
+   [
+    3440,
+    "Scanner.from_tables rejects eof below 128 and above 255"
+   ],
+   [
+    3462,
+    "ucd.folds rejects malformed C/S rows and unknown status while skipping F/T"
+   ],
+   [
+    3488,
+    "Scanner.empty satisfies scanner_tables_valid and stops without trapping"
+   ],
+   [
+    3516,
+    "Parsed.clear_lazy allows flat DFA routing while keeping lazy prog spans"
+   ]
+  ],
+  "declarations": 49
+ },
+ "pkg/regex/ucd_scripts_tests.blood": {
+  "sha256": "5b8d476e06ac0ba0b8eeae254e1a375358b386b49b073612c9aad36c8d5f1cb0",
+  "tests": [
+   [
+    320,
+    "every registered UCD 16.0.0 table is sorted, maximally merged, surrogate-free, and matches exact counts"
+   ],
+   [
+    381,
+    "all 17 scripts are pairwise disjoint and surrogates/out-of-range scalars never match"
+   ],
+   [
+    402,
+    "scripts and binary properties spot checks match Unicode 16.0.0"
+   ],
+   [
+    512,
+    "normalization, sc=/Script= prefixes, aliases, unknown rejection, and BIR-VM const eval"
+   ],
+   [
+    569,
+    "White_Space, Assigned, Alphabetic, Lowercase, and Uppercase agree with ucd.blood 16.0.0 tables"
+   ],
+   [
+    620,
+    "Script_Extensions tables: bare PCRE2 scripts extend Script, explicit Script stays exact"
+   ]
+  ],
+  "declarations": 8
+ },
+ "pkg/regex/unicode16_props_tests.blood": {
+  "sha256": "18cd1689ad29862a433fc994833f02a530cf0c1590d97c363494e82c59a40db3",
+  "tests": [
+   [
+    301,
+    "every binary property table is exactly what rg 15.2.0 answers"
+   ],
+   [
+    328,
+    "every UCD 16.0.0 binary property alias names its long name's table"
+   ],
+   [
+    345,
+    "scx=Common is the Script_Extensions set, not the Script set"
+   ],
+   [
+    372,
+    "scx=Inherited is the Script_Extensions set, not the Script set"
+   ],
+   [
+    396,
+    "Emoji is Unicode 16.0.0: the seven Unicode 17.0 additions are absent"
+   ],
+   [
+    413,
+    "the parser resolves every Unicode 16.0.0 binary property escape"
+   ],
+   [
+    444,
+    "gc_mask_long resolves Cs and Surrogate to bit 27"
+   ]
+  ],
+  "declarations": 14
+ },
+ "pkg/regex/v014_parity_tests.blood": {
+  "sha256": "58a105fc1231a0c2b66a9317ff898134cc548f0d0da082fbf26dbd0d06420b21",
+  "tests": [
+   [
+    35,
+    "v014 pike leftmost-first: empty first branch wins in a star"
+   ],
+   [
+    44,
+    "v014 pike leftmost-first: (|ab)* is empty at 0, 1, 2"
+   ],
+   [
+    50,
+    "v014 pike leftmost-first: a-first branch consumes, then empty at EOF"
+   ],
+   [
+    57,
+    "v014 pike leftmost-first: plus and bounded nullable repeats"
+   ],
+   [
+    66,
+    "v014 pike leftmost-first: x-first star consumes the whole run"
+   ],
+   [
+    72,
+    "v014 pcre leftmost-first: empty first branch wins in a star"
+   ],
+   [
+    80,
+    "v014 pcre leftmost-first: a-first branch consumes, then empty"
+   ],
+   [
+    86,
+    "v014 pcre leftmost-first: plus and bounded nullable repeats"
+   ],
+   [
+    98,
+    "v014 pcre empty repeat in a required context still backtracks into a non-empty body"
+   ],
+   [
+    106,
+    "v014 pcre backref parity: suffix starts, ASCII and UTF-8 identifiers"
+   ],
+   [
+    116,
+    "v014 pcre backref parity: optional whitespace equals and lookarounds"
+   ],
+   [
+    133,
+    "v014 pcre anchor skips a huge word run that is not before the literal"
+   ],
+   [
+    148,
+    "v014 pcre run-end skip: optional whitespace before a non-literal follow atom"
+   ],
+   [
+    157,
+    "v014 pcre run-end skip: case-insensitive separator literal"
+   ],
+   [
+    162,
+    "v014 pcre first-mask: non-ASCII follow byte never overflows the mask shift"
+   ]
+  ],
+  "declarations": 5
+ },
+ "pkg/regex/v015_regex_parity_tests.blood": {
+  "sha256": "c1a52f8e8b38ec6e6df6a27b0a4211302f6a37f8b66bab0083d58dc9ca8f81bd",
+  "tests": [
+   [
+    191,
+    "unbraced \\\\pL / \\\\PL and the eight other one-letter categories match \\\\p{L} exactly"
+   ],
+   [
+    218,
+    "an unbraced property is one letter: \\\\pGreek is unknown, \\\\p{Is} is empty, \\\\p1 is not a name"
+   ],
+   [
+    232,
+    "\\\\p{Is} resolves scripts, binary properties, and general categories under loose matching"
+   ],
+   [
+    253,
+    "\\\\b{start} and \\\\b{end} are \\\\< and \\\\>, on ASCII and on Unicode word scalars"
+   ],
+   [
+    267,
+    "\\\\b{start-half} / \\\\b{end-half} constrain only one side, and the empty side counts"
+   ],
+   [
+    292,
+    "a brace that is not one of the four names stays a repetition bound"
+   ],
+   [
+    303,
+    "\\\\p{Script} covers all 170 Unicode 16.0.0 scripts, long names and ISO 15924 codes"
+   ],
+   [
+    339,
+    "every Unicode 16.0.0 script table is merged, surrogate-free, and disjoint from its peers"
+   ],
+   [
+    359,
+    "a 1,000-arm literal alternation compiles to one automaton and reports exact spans"
+   ],
+   [
+    377,
+    "a 5,000-arm literal alternation stays leftmost-first byte-exact"
+   ],
+   [
+    394,
+    "a 4 MB non-matching 5,000-arm scan finishes in milliseconds, not minutes"
+   ],
+   [
+    415,
+    "the wide path leaves 2..=64 arms on Teddy and non-literals on the DFA"
+   ],
+   [
+    448,
+    "a -w wide alternation keeps every arm at a start its boundary rejected"
+   ],
+   [
+    459,
+    "an ill-formed byte beside a -w wide match refuses it, as Prev/NextNotWord do"
+   ],
+   [
+    476,
+    "a 70-arm literal alternation over 65 distinct bytes compiles and matches cleanly"
+   ],
+   [
+    500,
+    "the one-sided halves refuse a stray ill-formed byte beside them, on both engines"
+   ]
+  ],
+  "declarations": 16
+ },
+ "pkg/regex/v016_bytes_tests.blood": {
+  "sha256": "2022624eefc0c8e8ab55e09bbf77828ef4e37c079850045195f2d21a57f1a379",
+  "tests": [
+   [
+    68,
+    "v0.1.6 bytes: a whole-string match refuses ill-formed UTF-8 in Unicode mode and accepts raw bytes in byte mode"
+   ],
+   [
+    89,
+    "next_candidate keeps matches whose required byte sits at or past `to`"
+   ],
+   [
+    123,
+    "v0.1.6 bytes: dot and negated classes step single bytes under --no-unicode"
+   ],
+   [
+    143,
+    "v0.1.6 bytes: an escape above \\\\x7F names the raw byte under --no-unicode"
+   ],
+   [
+    151,
+    "v0.1.6 bytes: \\\\w is ASCII until (?u), scoped or group-wide"
+   ],
+   [
+    162,
+    "v0.1.6 bytes: Unicode properties are refused in byte mode, NUL spans are tracked"
+   ]
+  ],
+  "declarations": 7
+ },
+ "pkg/regex/v016_pcre_regex_tests.blood": {
+  "sha256": "e397e199cd9777a089e53d9f92e4a9ae704e7fc0f79d5695fea896e1b0166e77",
+  "tests": [
+   [
+    33,
+    "v016 P0: AltLits prefilter never traps across input lengths 0..=64"
+   ],
+   [
+    94,
+    "v016 P1: PCRE2 paren nesting cap matches rg (249 ok, 250 refused, 50k O(N))"
+   ],
+   [
+    140,
+    "v016 P1: multi-digit backrefs \\\\10..\\\\20, octal fallback, and \\\\g forms"
+   ],
+   [
+    204,
+    "v016 P1: PCRE2 character classes treat &&, ~~, [ as literals and [a--b] as reversed range"
+   ],
+   [
+    261,
+    "v016 P1: [u8] APIs step zero-width matches per byte while str APIs keep scalar step"
+   ],
+   [
+    303,
+    "v016 P1: Unicode \\\\b on invalid UTF-8 matches rg decode_last across DFA and PikeVM"
+   ],
+   [
+    397,
+    "v016 P2: Aho-Corasick depth-bounded lookahead preserves leftmost-first with long outliers"
+   ]
+  ],
+  "declarations": 3
+ },
+ "pkg/regex/v017_issue250_tests.blood": {
+  "sha256": "e730c8f7c7bfd5c1d7c64ff98510275733f9696628445805e64c5e86f8fcc5a5",
+  "tests": [
+   [
+    37,
+    "issue 250: a leading (?!X) reads the scalar at offset 0 instead of passing for free"
+   ],
+   [
+    67,
+    "issue 250: bounded repetitions up to 4096 compile and match, and the cap still refuses"
+   ],
+   [
+    94,
+    "issue 250: script properties resolve against the builtin UCD even when ASCII rows are pinned"
+   ],
+   [
+    124,
+    "issue 250: the over-cap refusal names the real 4096 cap, not the retired 1024 one"
+   ]
+  ],
+  "declarations": 5
+ },
+ "pkg/regex/v018_regex_fix_tests.blood": {
+  "sha256": "5d8d066cb8be9bbad1b601f424cc732ee13a3db4a760fd77824f91bb69090a75",
+  "tests": [
+   [
+    25,
+    "pcre plain dollar and Z match before one final newline, crlf pairs included"
+   ],
+   [
+    46,
+    "pcre_only_semantics sends R recursion to the pcre compiler"
+   ],
+   [
+    54,
+    "dfa budget reads one state's forks once for a five-branch pattern"
+   ],
+   [
+    66,
+    "huge quantifier bounds are refused instead of silently clamped"
+   ],
+   [
+    78,
+    "pattern_unicode folds the surrogate block onto U+E000"
+   ],
+   [
+    90,
+    "pattern partition coalesces surrogates before the class cap"
+   ],
+   [
+    100,
+    "pcre category codes fold case while the regular dialect refuses Cs"
+   ],
+   [
+    131,
+    "class-dependent Ahead gates converge onto one Take node"
+   ],
+   [
+    140,
+    "needs_pcre reads a bracket inside a class as flat PCRE2 does"
+   ],
+   [
+    148,
+    "validate_template reads braced keys exactly as expansion does"
+   ],
+   [
+    156,
+    "pcre literal range scan sees a range that ends at a dash"
+   ],
+   [
+    162,
+    "smart case reads the resolved general category, not its spelling"
+   ],
+   [
+    174,
+    "class ranges spanning LF leave literal_newline_at unset to match rg 16.0.0"
+   ],
+   [
+    191,
+    "pinned Unicode tables resolve folded, long, gc=, and cased-letter general categories"
+   ]
+  ],
+  "declarations": 4
+ },
+ "pkg/walk/bulk_tests.blood": {
+  "sha256": "08842507039491b00e87d19d91ba946739078c71f440d9048b6918c4b90c817f",
+  "tests": [
+   [
+    114,
+    "bulk_attr_list asks for identity always and metadata on request"
+   ],
+   [
+    128,
+    "a regular file record decodes to its name, kind, size, mode and mtime"
+   ],
+   [
+    147,
+    "a symlink record keeps the link's own kind and target-path size"
+   ],
+   [
+    160,
+    "a directory record carries its allocation size and mount status"
+   ],
+   [
+    175,
+    "the listing's own dot entries are skipped, not yielded"
+   ],
+   [
+    190,
+    "a record that runs past the buffer is truncation, not an entry"
+   ],
+   [
+    207,
+    "a record missing its name is malformed and still bounds the next record"
+   ],
+   [
+    221,
+    "an entry the volume could not describe keeps its errno and no metadata"
+   ],
+   [
+    234,
+    "a name reference that overruns its record is malformed, never a read past the record"
+   ],
+   [
+    248,
+    "a chunk names CACHEDIR.TAG before any second read"
+   ],
+   [
+    260,
+    "a bulk mtime clamps exactly as a stat mtime does"
+   ],
+   [
+    267,
+    "every non-darwin listing leaves a bulk meta empty"
+   ],
+   [
+    272,
+    "every Darwin vtype maps to its S_IFMT nibble and a permission-only mode gains it"
+   ],
+   [
+    310,
+    "objtype and mode agree on the kinds a walker names"
+   ],
+   [
+    321,
+    "list_dir_bulk preserves decoded inode numbers matching the cursor path"
+   ],
+   [
+    391,
+    "list_dir_bulk falls back to fstatat when any DARWIN_FILE_ATTRS_REQUIRED bit is missing"
+   ]
+  ],
+  "declarations": 12
+ },
+ "pkg/walk/ignore_leaf_tests.blood": {
+  "sha256": "8ea5b93e20225a995574babce30858b6837c7a935b150941d582d40705555526",
+  "tests": [
+   [
+    4,
+    "leaf_of_bytes_in collapses POSIX multi-slash roots to a single slash"
+   ],
+   [
+    17,
+    "leaf_of_bytes_in handles Windows DriveRel paths with and without separators"
+   ],
+   [
+    33,
+    "Ignore and EntryScratch keep rules and scratch buffers aligned across rewind and reuse"
+   ]
+  ],
+  "declarations": 0
+ },
+ "pkg/walk/walk_tests.blood": {
+  "sha256": "34c69bc1ab0426758932765d47ce526600c12f1c2177cf538751550466b5f05b",
+  "tests": [
+   [
+    86,
+    "the glob matcher is linear on many stars and understands ** and ?"
+   ],
+   [
+    100,
+    "a double star spans zero or many segments at any depth"
+   ],
+   [
+    113,
+    "character classes support sets, ranges, negation, leading ], dashes, escapes and unclosed ["
+   ],
+   [
+    166,
+    "brace expansion handles extensions, nesting, paths, escapes and enforces the DoS cap"
+   ],
+   [
+    217,
+    "brace expansion stays under MAX_BRACE_BYTES and each ignore file's BraceBudget"
+   ],
+   [
+    257,
+    "backslash escapes, trailing spaces, tabs and CRLF follow gitignore(5)"
+   ],
+   [
+    295,
+    "an ignore line that is only a bang or a slash is skipped, not read past its end"
+   ],
+   [
+    305,
+    "ignore rules cover basenames, anchors, directories and negation"
+   ],
+   [
+    318,
+    "globs preserve dir_only, leading slash anchors, and last-match-wins negation"
+   ],
+   [
+    360,
+    "a walk applies nested, negated, .ignore and .git/info/exclude rules"
+   ],
+   [
+    369,
+    "walking a subdir inherits parent .git, .gitignore, info/exclude, .ignore and .rgignore"
+   ],
+   [
+    398,
+    ".rgignore overrides .ignore overrides .gitignore overrides info/exclude across directories"
+   ],
+   [
+    420,
+    ".git worktree pointer files (gitdir + commondir) and nested submodules isolate properly"
+   ],
+   [
+    473,
+    "resolve_global_ignore and global gitignore apply inside repos with gitconfig, XDG and HOME precedence"
+   ],
+   [
+    538,
+    "hidden entries, .git and ignore files are the caller's choice"
+   ],
+   [
+    564,
+    "non-UTF-8 ignore bytes record w.bad when report_non_utf8 is set and a directory named .gitignore is walked quietly"
+   ],
+   [
+    635,
+    "an explicit file root is one entry at depth zero"
+   ],
+   [
+    647,
+    "trees deeper than 64 walk cleanly, and MAX_DEPTH is far past any real tree"
+   ],
+   [
+    699,
+    "opts.sorted = false skips per-dir sorting while yielding the exact same files"
+   ],
+   [
+    710,
+    "excludes honor trailing-slash dir_only and leading-slash root anchors"
+   ],
+   [
+    734,
+    "a repository's .gitignore waits when the caller says it is not one"
+   ],
+   [
+    751,
+    "yielding a directory defers listing its children until the next pull"
+   ],
+   [
+    776,
+    "nested .git inside a non-repo root enables .gitignore only for that subtree and handles bad .git files"
+   ],
+   [
+    808,
+    "multi-root walk rewinds repo status and ancestor ignore rules between roots"
+   ],
+   [
+    899,
+    "bucketed Ignore.verdict has 100% differential parity with linear scan across 500+ cases and rewinds"
+   ],
+   [
+    969,
+    "non-UTF-8 byte in .gitignore/.ignore/.rgignore/gitconfig skips only the bad line"
+   ],
+   [
+    1030,
+    "Walk.errors and Walk.all_errors preserve every unreadable path in encounter order while keeping Walk.bad as first"
+   ],
+   [
+    1092,
+    "fast rule opcodes, Bloom rewinds, flat braces, and verdict_entry match linear scan"
+   ],
+   [
+    1186,
+    "anchored bare globstar (/**, !/**, /**/) matches nested paths and ancestor bases"
+   ],
+   [
+    1249,
+    "glob_at rejects out-of-bounds pi or ti without trapping"
+   ],
+   [
+    1260,
+    "negated excludes (positive -g) override hidden and ignore rules while honoring rule order"
+   ],
+   [
+    1326,
+    "opts.sorted = false respects virtual MemFs and never reads host filesystem"
+   ],
+   [
+    1357,
+    "opts.sorted = true sorts MemFs listings before dot-file scan and yields sorted order"
+   ],
+   [
+    1401,
+    "Glob derives Eq/Show, clones cleanly, and excluded_bytes runs with zero heap allocations"
+   ],
+   [
+    1428,
+    "compute_fd_plan_for obeys prlimit --nofile=17 and single-buffer DirJob packs full/rel/leaf views"
+   ],
+   [
+    1450,
+    "UTF-8 BOM is stripped only on line 1 across .gitignore, .ignore, .rgignore and raw-byte fallback"
+   ],
+   [
+    1509,
+    "bracket classes containing / never match path separators and match other members per gitignore(5)"
+   ],
+   [
+    1593,
+    "trailing unescaped backslash matches nothing and escaped literals work across globs and ignores"
+   ],
+   [
+    1657,
+    "try_ext_brace_match takes zero-alloc fast path on closed *.{ext} and rejects unclosed *.{ext"
+   ],
+   [
+    1678,
+    "Ignore.verdict_bytes and exclude_verdict_entry handle non-UTF-8 bases, ancestors, and leaves uniformly"
+   ],
+   [
+    1733,
+    "ancestor anchored matcher reuses its joined buffer across fold, globstar, and first-segment reject"
+   ],
+   [
+    1767,
+    "ancestor anchored ignore entry verdicts reuse scratch across calls with fold and globstar"
+   ],
+   [
+    1814,
+    "compiled brace globs match anchored multi-segment paths through full and entry checks"
+   ],
+   [
+    1853,
+    "rewinding a child keeps a parent's trailing non-UTF-8 raw rule"
+   ],
+   [
+    1874,
+    "RawWalk path helpers preserve non-UTF-8 bytes through normalization, ancestor discovery, lossy diagnostics, and sorting"
+   ],
+   [
+    2031,
+    "hostile symlink loops in tree, .git, and explicit root terminate cleanly without looping"
+   ],
+   [
+    2048,
+    "hostile NUL roots, malformed gitignore, brace DoS, and directory-as-gitignore"
+   ],
+   [
+    2098,
+    "case-insensitive Glob, raw non-UTF-8 ignore lines, RootIgnore.custom, and RawListConfig.follow"
+   ],
+   [
+    2156,
+    "brace-expanded dir_only and anchored rules resolve trailing and leading slashes per variant"
+   ],
+   [
+    2314,
+    "expand_tilde expands bare ~ and ~/ to home and rejects empty home or ~user"
+   ],
+   [
+    2327,
+    "ignore negations re-include hidden dot-entries exactly like ripgrep (hidden filter vs whitelist)"
+   ],
+   [
+    2383,
+    "A14-P1-4: .git whitelisted by both Options.excludes and .gitignore !.git/ stays monotonically included"
+   ],
+   [
+    2405,
+    "MAX_WORKERS=32 scales FdPlan across 18..32 cores and StealShared tickets"
+   ],
+   [
+    2449,
+    "Windows backslash separators, drive prefixes, UNC, verbatim paths, POSIX literal safety, and USERPROFILE"
+   ],
+   [
+    2557,
+    "DirJob.child_in and excluded_bytes_in handle Windows separators, drive roots, UNC roots, and POSIX literal backslashes"
+   ],
+   [
+    2607,
+    "nested .gitignore and MK_PATH_PREFIX rules match backslash parent_rel under Windows while keeping POSIX literal"
+   ],
+   [
+    2695,
+    "POSIX bracket classes feed globs, ignore rules and folded --iglob alike"
+   ],
+   [
+    2770,
+    "a directory named .ignore, .gitignore or .rgignore is walked quietly as plain directories"
+   ],
+   [
+    2805,
+    "granular ignore options drop exactly one source each: dot files, global, .git/info/exclude"
+   ],
+   [
+    2859,
+    "ignore_file_case_insensitive folds every ignore rule while the default stays case-sensitive"
+   ],
+   [
+    2880,
+    "ignore_file_case_insensitive never rewrites entry paths: case survives a folded rule scan"
+   ],
+   [
+    2900,
+    "ignore_file_case_insensitive keeps bracket classes intact: [[:upper:]] and [A-_] match either case"
+   ],
+   [
+    2925,
+    "ignore_file_case_insensitive: **/ leaf prefixes and folded bases match the linear oracle"
+   ],
+   [
+    2996,
+    "ignore_file_case_insensitive folds .git/info/exclude and the global gitignore through Walk"
+   ],
+   [
+    3021,
+    "an explicit non-regular root operand is yielded, matching rg --files /dev/null"
+   ],
+   [
+    3041,
+    "Darwin's bulk listing names every entry from the kernel record and keeps S_IFMT whole"
+   ],
+   [
+    3084,
+    "DigBank reuses a freed slot, and a zero-ref publish parks nothing"
+   ],
+   [
+    3187,
+    "Walk honors DirEntry.hidden (hides by default, shows with hidden=true while respecting .gitignore, keeps explicit root)"
+   ],
+   [
+    3209,
+    "Unicode: lower_ascii_str folds only ASCII and a folded stack indexes UTF-8 rule keys"
+   ],
+   [
+    3231,
+    "ignore files skip FIFOs, /dev/zero symlinks, and oversized files without hanging or OOM while still following valid symlinks"
+   ],
+   [
+    3336,
+    "later UTF-8 rules outrank earlier raw non-UTF-8 rules in the same tier"
+   ],
+   [
+    3378,
+    "WalkCfg defaults tool to Rgignore and RawWalk honors RawOptions.tool without sync_tool"
+   ],
+   [
+    3424,
+    "core_entry_verdict skips empty global ignore and applies raw non-UTF-8 rules"
+   ],
+   [
+    3476,
+    "enter_repo masks raw-only and trailing non-UTF-8 outer git rules across nested repos and rewind"
+   ],
+   [
+    3609,
+    "extend_dir_ignore_with_tool_options reports change and isolates raw-only outer git rules across rollback"
+   ],
+   [
+    3658,
+    "std.tasks.run_workers handles zero, one, concurrent ordering, past-MAX_WORKERS indexing, and error cancellation"
+   ],
+   [
+    3741,
+    "StealWorker handles pin budget, detach on donation, broadcast, and finish_failed_dir"
+   ],
+   [
+    3879,
+    "StealWorker deadline drains active and local pinned jobs and closes shared channel"
+   ],
+   [
+    3987,
+    "StealWorker concurrent two-worker steal visits every ticket once"
+   ],
+   [
+    4016,
+    "DigBank enforces generation isolation, malformed handles, wrap, ref lifecycle, and concurrency"
+   ],
+   [
+    4142,
+    "walking a subdir under Always loads ancestor gitignores without a git repo"
+   ],
+   [
+    4349,
+    "Walk and RawWalk honor IgnoreOptions.report_non_utf8 and ToolIgnore.FdIgnore matching ParWalk"
+   ],
+   [
+    4459,
+    "glob_at_bytes_with default preserves single-segment contract and matches glob_at_bytes"
+   ],
+   [
+    4510,
+    "glob_at_bytes_with cross_separator matches slashes across wildcards, classes, and braces"
+   ],
+   [
+    4633,
+    "glob_at_bytes_with cross_separator handles raw bytes, offsets, zero-alloc, and multi-star"
+   ],
+   [
+    4681,
+    "lower_ascii_into SIMD paths and lower_ascii_str SSO across boundaries and reuse"
+   ],
+   [
+    4723,
+    "pure fast paths: has_seg_seq_in, glob_at_plain, try_ext_brace_match, and sort_raw_items"
+   ],
+   [
+    4782,
+    "perf_w2: skip_class, posix LUT, bytes_eq_ci, find_byte_ci, seg_end_bytes, try_ext_brace_match"
+   ],
+   [
+    4887,
+    "perf_w2: partitioned general SIMD buckets, rewind, and raw UTF-8"
+   ],
+   [
+    4966,
+    "perf_w2: heapsort fallback and DigBank bank_publish recycling"
+   ],
+   [
+    5054,
+    "perf_w2_r2: RootIgnore.entry_verdict max_tier, update sites, and rewind"
+   ],
+   [
+    5159,
+    "perf_w2_r2: sift_down_keys n=0..=3, qsort depth-0 fallback, and sort_raw_items"
+   ],
+   [
+    5210,
+    "perf_w2_r2: skip_class parity on dash-bracket and POSIX-class cases"
+   ],
+   [
+    5258,
+    "perf_w2_r2: list_dir_linux_chunk malformed framing and boundary records"
+   ]
+  ],
+  "declarations": 40
+ },
+ "apps/bgrep/alt_perf_tests.blood": {
+  "sha256": "29e8f9fcaa47c5ee47e3db5c9c2dd82b07f88c5df2923ebea4144d80facbffc3",
+  "tests": [
+   [
+    124,
+    "w7 push_u64_sep_direct and push_u64_direct cover boundaries, prefixes, and spare caps"
+   ],
+   [
+    173,
+    "w7 alternation parity for 2/3/4/5/8 needles, short haystacks, SIMD seams, -i, -w, overlaps, non-ASCII"
+   ],
+   [
+    260,
+    "w7 drive_quad_teddy3 covers trigram_col > 0, mixed high-bit bytes, exact spans, and -o output"
+   ],
+   [
+    346,
+    "w7 PreadBufPool enforces single-buffer and aggregate capacity caps"
+   ],
+   [
+    390,
+    "w7 par_pread_file multi-stripe recycling parity: ordering, dense, empty, -n/-c/-l/-m, NUL, long line"
+   ]
+  ],
+  "declarations": 8
+ },
+ "apps/bgrep/binary_tests.blood": {
+  "sha256": "d0e21b19fb7483efe996bffc11b33650de54348a7b33bd95a986e57f29b04baa",
+  "tests": [
+   [
+    4,
+    "scan skips a file with a NUL in its first 8 KiB"
+   ],
+   [
+    13,
+    "the reader allocates only its 8 KiB head before the binary verdict"
+   ],
+   [
+    29,
+    "full-buffer NUL detection catches late NUL past 8 KiB and honors -a/--text"
+   ],
+   [
+    80,
+    "streamed huge file aborts cleanly on late NUL across -j 1 and -j 4 with --json binary_offset"
+   ],
+   [
+    125,
+    "max-count 0 suppresses matches for -l, -q, and explicit binary files; explicit binary skips truncated line"
+   ],
+   [
+    180,
+    "mode_is_stdin_source accepts FIFO, regular file, and socket; rejects /dev/null chardev"
+   ],
+   [
+    190,
+    "early-exit 64 KiB streaming for -q and -l matches rg binary cutoff"
+   ],
+   [
+    227,
+    "is_early_stream preserves 64 KiB early streaming on multi-core -l, --files-without-match, and -m1, and NUL past 64 KiB agrees across modes"
+   ],
+   [
+    306,
+    "HUGE >= 4 MiB 64 KiB binary NUL parity (12 KiB vs 70 KiB vs 210 KiB) and leftmost-first -o/--json/--count-matches '(a|ab)'"
+   ],
+   [
+    408,
+    "torture-test fixes: binary -c/--json/-uuu, late NUL -l -v, all-binary --files-without-match, .gitignore BOM, P0-3 pipe, P2-18 cap reuse"
+   ],
+   [
+    509,
+    "P2-16: FIFO NUL streams once without reopening and reports its offset"
+   ],
+   [
+    745,
+    "a DT_REG read whose first chunk is short is never truncated (proc seq_file, FUSE, NFS)"
+   ],
+   [
+    772,
+    "regression: parallel context seam, late NUL rewind binary_offset, and JSON AVX2 escapes"
+   ],
+   [
+    845,
+    "regression: UTF-16LE, UTF-16BE, and UTF-8 BOM auto-transcoding and -E none"
+   ],
+   [
+    921,
+    "final crush walk & -f/--file: pattern files, empty -f, -g over -t/-T, -t hidden file, -q -j4, walked --binary utf16"
+   ],
+   [
+    1002,
+    "40-40 speed paths: lazy-NUL -c, whole-mmap -A/-B context NUL safety, fused --json, and adaptive 1B->2B scanner"
+   ],
+   [
+    1159,
+    "Audit #3 P1-4 (1): huge explicit lazy-NUL never emits post-NUL matches after non-matching NUL"
+   ],
+   [
+    1254,
+    "Audit #3 P1-4 (2): huge explicit lazy_context preserves cross-chunk -B2 lines on chunk NUL stop"
+   ],
+   [
+    1303,
+    "Audit #3 P1-4 (3): huge explicit lazy_context preserves pre-NUL EOF ring match on NUL stop"
+   ],
+   [
+    1332,
+    "P0-4 & P0-5: binary -v, --json NUL-to-NL, -j4 sorted --binary -c, and UTF-16 NUL"
+   ],
+   [
+    1411,
+    "P1-4 & P1-5: huge -j1 lazy trailing NUL notice and huge --stats bytes_printed + -c --stats matches"
+   ],
+   [
+    1466,
+    "w1b parity: }/] literals, \\\\< \\\\>, -P UCP/escapes, --json order, --passthru/-m/-C, --colors, --stats binary, and -U -o \\\\n"
+   ],
+   [
+    1513,
+    "regression: 262145-byte UTF-8 BOM walked file keeps its tail (no 196 KiB truncation)"
+   ],
+   [
+    1536,
+    "top8 #5: -E / --encoding transcoding (latin1, iso-8859-1, iso_8859_1, windows-1252, cp1252, utf-16/le/be, utf-8, none, invalid)"
+   ],
+   [
+    1632,
+    "p1: an explicit binary file with its NUL past the first block reports matches and the notice"
+   ],
+   [
+    1669,
+    "p1: a NUL-only tail past the first block still stops a walked file after its match"
+   ],
+   [
+    1682,
+    "v0.1.4 P0-5: walked binary files search every complete line before the first NUL"
+   ],
+   [
+    1739,
+    "v0.1.4 P0-5: the parallel walker reports walked binary pre-NUL matches and `-l` paths"
+   ],
+   [
+    1761,
+    "v0.1.4 P1-11(2): an early NUL plus a long NUL run stops at the match chunk, not the file end"
+   ],
+   [
+    1796,
+    "v0.1.5 R1: --null-data splits records on NUL, keeps inner newlines, and never flags NUL binary"
+   ],
+   [
+    1870,
+    "v0.1.5 R1: --null-data also governs walked files"
+   ],
+   [
+    1882,
+    "v0.1.5 R1: --null-data reads a walked file past WALKED_WHOLE_MAX as one record"
+   ],
+   [
+    1901,
+    "v0.1.5 R1: -a/--binary are last-flag-wins, and the ignore flags parse into Opts"
+   ],
+   [
+    1933,
+    "v0.1.5 R1 r3: --null-data starts a fresh context window per file and NUL-ends the gap"
+   ],
+   [
+    1953,
+    "v0.1.5 R1 r3: an inter-file gap is a record terminator under --null-data"
+   ],
+   [
+    1967,
+    "v0.1.5 R1 r3: --no-unicode reaches PCRE2, the fold needles, and --null-data alike"
+   ],
+   [
+    1994,
+    "P3: --null-data anchors the whole NUL record, not its inner newlines"
+   ],
+   [
+    2060,
+    "v0.1.5: -v reports the pre-NUL line of a walked binary, and --binary and -v --json keep rg parity"
+   ],
+   [
+    2089,
+    "v0.1.5: --stats and --json bytes_searched count the pre-NUL prefix of an abandoned binary"
+   ],
+   [
+    2122,
+    "v0.1.5: JSON line numbers count only newlines in NUL-bearing files"
+   ],
+   [
+    2144,
+    "P1-7: --files prints an explicit non-regular operand (/dev/null and a FIFO)"
+   ],
+   [
+    2168,
+    "P1-7: walk.RawWalk yields an explicit /dev/null operand instead of skipping it"
+   ],
+   [
+    2185,
+    "v0.1.6: empty --null-data records are lines and match empty patterns"
+   ],
+   [
+    2223,
+    "v0.1.6: --null-data transcodes -E and BOM before NUL splitting"
+   ],
+   [
+    2246,
+    "v0.1.6: --crlf/--null-data and the Unicode flags obey last-flag-wins"
+   ],
+   [
+    2279,
+    "v0.1.6: a literal NUL under --null-data is refused, a mixed class is not"
+   ],
+   [
+    2293,
+    "v0.1.6 R2: byte-mode -w, literal-NUL routing and one-byte empty steps"
+   ],
+   [
+    2323,
+    "v0.1.6 R3e: --null-data byte-mode empty matches step one byte"
+   ],
+   [
+    2335,
+    "P0: --null-data streams records across READ_BLOCK with exact numbers, offsets, and counts"
+   ],
+   [
+    2384,
+    "P0: --null-data walks the same record fixture at 1 and 2 workers"
+   ],
+   [
+    2405,
+    "P1: --json streams a NUL-padded 5k line with exact escapes and spans"
+   ],
+   [
+    2436,
+    "P1: -C/-B/--passthru on an explicit binary file stop at the first NUL"
+   ],
+   [
+    2448,
+    "P0: multi-file --null-data -m 1 clears scratch between files (no cross-file leak)"
+   ],
+   [
+    2480,
+    "P1: -q --passthru/-C/-B on explicit binary matches rg 16.0.0 (rc=0)"
+   ],
+   [
+    2620,
+    "homebrew-tap #36: a mapped named file with a NUL past 64 KiB prints every match, like rg"
+   ],
+   [
+    2645,
+    "homebrew-tap #36: the mapped check ends at 64 KiB: a NUL at 65535 is binary, at 65536 is text"
+   ],
+   [
+    2670,
+    "homebrew-tap #36: a mapped file stops at the first printed line holding a NUL, match or context"
+   ],
+   [
+    2707,
+    "homebrew-tap #36: a NUL past 64 KiB keeps ripgrep's verdict at and past 2 MiB"
+   ],
+   [
+    2742,
+    "homebrew-tap #36: -U on a mapped file stops at the NUL line and never prints a raw NUL"
+   ],
+   [
+    2759,
+    "homebrew-tap #36: a UTF-8 BOM file's read buffer starts past the stripped mark"
+   ],
+   [
+    2820,
+    "walked files under --mmap follow ripgrep late-NUL semantics"
+   ],
+   [
+    3014,
+    "read_append with zero cap preserves buffers and file offset and caps zero-spare reads"
+   ]
+  ],
+  "declarations": 19
+ },
+ "apps/bgrep/cli_path_fidelity_tests.blood": {
+  "sha256": "32b20e57beec6875ddbe69531cbfe13c1f66f6b0dc23ef06bc95def8d66c8366",
+  "tests": [
+   [
+    3,
+    "bgrep raw argv preserves non-UTF-8 -f/--ignore-file, refuses -0xff and --help -0xff with Utf8Error, and keeps subdirectory -g globs byte-exact"
+   ],
+   [
+    153,
+    "derived CLI value-flag arity matches BgrepCli across every long and short flag"
+   ]
+  ],
+  "declarations": 3
+ },
+ "apps/bgrep/compression_tests.blood": {
+  "sha256": "7f8722a9c75e22cde52217ee98e21b01da8b805d6607e476cf22c0535bd1915f",
+  "tests": [
+   [
+    110,
+    "-z and --search-zip parse in every spelling, and --no-search-zip turns it back off"
+   ],
+   [
+    121,
+    "-z decodes gzip and zstd into the plain slice search (explicit roots)"
+   ],
+   [
+    151,
+    "-z walks a directory: plain files pass through, gzip and zstd decode, -l and --json agree"
+   ],
+   [
+    183,
+    "-z fans a flat archive tree across workers with identical output and counts (issue #11)"
+   ],
+   [
+    252,
+    "-z multi-file worker parity keeps the walked binary NUL rule (issue #11)"
+   ],
+   [
+    282,
+    "-z reports a corrupt gzip on stderr and exits 2, and a walk gets a clean reason"
+   ],
+   [
+    319,
+    "-z walks and reads bzip2 files through the tool fallback"
+   ],
+   [
+    340,
+    "-z starts a fresh -A/-B/-C window for every explicit compressed file"
+   ],
+   [
+    358,
+    "-z runs the real NUL check on decoded bytes instead of dumping them"
+   ],
+   [
+    389,
+    "-z counts and records every match after a NUL in the decoded stream"
+   ],
+   [
+    471,
+    "v016 -z streams a large gzip and a zero bomb in O(1) memory"
+   ],
+   [
+    503,
+    "v016 -z emits matches decoded before a late truncation or CRC failure, and -l still lists"
+   ],
+   [
+    569,
+    "v016 -z sniffs magic, so uppercase and extensionless compressed files decode in a walk"
+   ],
+   [
+    596,
+    "v016 -z tolerates zero padding after a complete gzip member"
+   ],
+   [
+    616,
+    "v016 -z applies -E and BOM transcoding to the decoded bytes"
+   ],
+   [
+    642,
+    "v016 -z decodes bzip2 and xz inside a directory walk and on stdin"
+   ],
+   [
+    675,
+    "v016 -z --null-data and -U feed the decoded bytes through the plain record/multiline paths"
+   ],
+   [
+    701,
+    "v016 -z explicit binary scans NULs whole for -c/--json and hides post-NUL lines otherwise"
+   ],
+   [
+    745,
+    "zlarge -z streams a tool archive past the capture ceiling on every path in bounded memory"
+   ],
+   [
+    809,
+    "zlarge -z reports the prefix of a truncated tool archive and refuses it as a tool failure"
+   ],
+   [
+    834,
+    "zlarge a tool stream stopped early is killed and reaped"
+   ],
+   [
+    890,
+    "zlarge -z decodes a zstd --long archive whose matches reach past 8 MiB"
+   ],
+   [
+    957,
+    "zlarge a tool archive opened on a closed stdio descriptor still reaches the tool"
+   ],
+   [
+    986,
+    "zlarge -z decodes a .Z archive through uncompress on stdin"
+   ],
+   [
+    1055,
+    "bgrep detects every compression by magic and by suffix"
+   ],
+   [
+    1078,
+    "bgrep decompresses gzip and zstd in process"
+   ],
+   [
+    1087,
+    "bgrep decodes concatenated gzip members and zstd frames with a skippable frame"
+   ],
+   [
+    1096,
+    "bgrep decompresses a large gzip and zstd payload with bounded staging"
+   ],
+   [
+    1110,
+    "bgrep passes plain bytes through"
+   ],
+   [
+    1132,
+    "bgrep refuses corrupt, truncated and oversized compressed input"
+   ],
+   [
+    1147,
+    "bgrep refuses tool-only formats held in memory"
+   ],
+   [
+    1154,
+    "bgrep streams gzip from a descriptor in bounded chunks"
+   ],
+   [
+    1181,
+    "bgrep streams zstd from a descriptor in bounded chunks"
+   ],
+   [
+    1205,
+    "bgrep streams a plain file through unchanged"
+   ],
+   [
+    1248,
+    "bgrep runs bzip2 and xz fallbacks when their tools exist"
+   ],
+   [
+    1351,
+    "bgrep streams small gzip members under a tiny step cap without losing a byte"
+   ],
+   [
+    1384,
+    "bgrep keeps the gzip decoder's staged input bounded across many reads"
+   ],
+   [
+    1420,
+    "bgrep fallback tools keep non UTF-8 bytes byte exact, cap output, and take a path with --"
+   ],
+   [
+    1470,
+    "bgrep pure Blood gzip and zstd throughput stays far above a megabyte per second"
+   ],
+   [
+    1487,
+    "-z with --null-data and -U caps decompressed output at ZIP_WHOLE_MAX_BYTES with OutputTooLarge"
+   ],
+   [
+    1520,
+    "walked -z -q uses the directory entry name for compression suffix detection"
+   ],
+   [
+    1551,
+    "w33dec: detect_compression distinguishes LZ4 and Zstd after skippable frames"
+   ]
+  ],
+  "declarations": 42
+ },
+ "apps/bgrep/count_simd_tests.blood": {
+  "sha256": "1289135f121b69d44dc0f02d3173b50d785f3d4db8cf58fa64b22abd613612d7",
+  "tests": [
+   [
+    31,
+    "count_literal_lines_simd matches naive across lengths, start offsets, overlaps, and multi-chunk borrows"
+   ],
+   [
+    59,
+    "par_search_explicit_roots matches -j1 lines, preserves mixed deferred order, and excludes amplifying modes"
+   ],
+   [
+    158,
+    "par_search_explicit_roots preserves earlier matches on PCRE match limit (whole-file and -m1 streaming)"
+   ],
+   [
+    216,
+    "try_par_pread_count_fast counts 2 MiB file, falls back on long line, and lets PCRE error override earlier fallback"
+   ],
+   [
+    275,
+    "count_literal_lines_simd exhaustively covers offsets/lengths 0..=130, needle tiers 1..=65, cross-lane newlines, and false positives"
+   ],
+   [
+    407,
+    "pair prefilter and 2/3-way alternation match across 0..=130, 256/320B boundaries, short tails, and false positives"
+   ],
+   [
+    508,
+    "DotPair extraction rejects unsupported patterns and picks rarer non-sk anchor"
+   ],
+   [
+    545,
+    "DotPair and 3/4-byte pair-skip SIMD handle UTF-8 boundaries, fold twins, and repeated needles"
+   ],
+   [
+    654,
+    "ClassPair extraction, contiguous ranges, and DotPair.whole flags"
+   ],
+   [
+    698,
+    "DotPair and ClassPair bare helpers guard empty, undersized, OOB, and u64::MAX inputs"
+   ],
+   [
+    886,
+    "ClassPair monotonic rejection matches brute-force oracle and stays linear on 1 MiB all-z"
+   ],
+   [
+    1004,
+    "w4 count_literal_lines_simd tiers, rare-byte prefix bailout, and direct guards"
+   ],
+   [
+    1126,
+    "w5 count_byte_avx2, find_fold_with_probe bound, and count_lit_fold_lines_simd parity"
+   ]
+  ],
+  "declarations": 9
+ },
+ "apps/bgrep/fragments_tests.blood": {
+  "sha256": "deff9d4eb7d05af37c3ac680f2d44d3f37e8f5dfe8f0611bc651520afe018129",
+  "tests": [
+   [
+    23,
+    "a required trigram survives every byte alignment and either arm of a choice"
+   ],
+   [
+    39,
+    "fragment selection uses required literals, inner suffixes, folds, and refuses unsafe/nullable arms"
+   ],
+   [
+    74,
+    "a fragment partition records other windows and includes the final trigram"
+   ],
+   [
+    83,
+    "folded trigram partition survives every byte alignment across 64-byte SIMD boundaries"
+   ],
+   [
+    96,
+    "per-row integrity tag catches single-bit corruption in every byte of a 64-byte row"
+   ],
+   [
+    111,
+    "multi-slot resolver packs 4 benchmark patterns into 8 slots with zero eviction and evicts cleanly on 9th"
+   ],
+   [
+    135,
+    "FragmentAccum matches whole-file partition_bits32 across line-bounded chunks"
+   ],
+   [
+    156,
+    "cache switches follow command-line order"
+   ],
+   [
+    163,
+    "an opted-in walk saves mapped file and directory hits and rejects stale ones"
+   ],
+   [
+    233,
+    "DirSnap filter signature stamps parent ignores and worktree excludes from relative roots"
+   ],
+   [
+    296,
+    "the cache directory keeps at most CACHE_MAX_FILES generations and drops pre-v2 files"
+   ],
+   [
+    364,
+    "probe_dir_snap clears pre-populated subs and kept_files on every false return"
+   ]
+  ],
+  "declarations": 5
+ },
+ "apps/bgrep/glob_not_tests.blood": {
+  "sha256": "ea8450562de9c669c56e07e268050f48befe51eb8959205555224609edfe6a60",
+  "tests": [
+   [
+    4,
+    "parse_argv supports -G, -GPAT, --glob-not, and --glob-not="
+   ],
+   [
+    60,
+    "-G/--glob-not matches ripgrep 16 filtering, double-negation, empty globs, order, and --glob-case-insensitive"
+   ]
+  ],
+  "declarations": 1
+ },
+ "apps/bgrep/l1_bgrep_fast_tests.blood": {
+  "sha256": "591bdfb1f9c8883b590698fb91a8fa1b47e0f7d347a42ed1495b6472efdfd8c7",
+  "tests": [
+   [
+    27,
+    "L1 exact literal active cursor matches naive across 256B and 128B blocks with -w"
+   ],
+   [
+    44,
+    "L1 cached Engine.Literal probe matches fallback probe for -w and small files"
+   ],
+   [
+    57,
+    "L1 regex whole-buffer direct emit matches CollectSink line scan"
+   ],
+   [
+    74,
+    "L1 scan_human_block_reuse restores path and preserves buffers on PCRE error"
+   ],
+   [
+    111,
+    "L1 walked UTF-16LE BOM huge file keeps match before late NUL"
+   ],
+   [
+    147,
+    "L1 --passthru -v unterminated EOF line advances by terminators only"
+   ],
+   [
+    164,
+    "L1 lean_read_in_dir continues past full buffer, BOM, and boundary NUL without reopening"
+   ],
+   [
+    242,
+    "L1 AltPlan common_pair matches leftmost-first, word, limit, suffix-shared, and fallbacks"
+   ],
+   [
+    376,
+    "L1 common_pair_next scans dense false positives to EOF without bailing when small_pair and teddy are absent"
+   ],
+   [
+    484,
+    "L1 lean unsorted walk donates huge-file siblings and preserves rel_off across nested dirs"
+   ],
+   [
+    627,
+    "L1 lean_read_in_dir does not truncate short-read BOM files or miss split BOMs"
+   ],
+   [
+    757,
+    "find_uni_fold_small 2-needle tail with fwd_pad falls back to scalar"
+   ],
+   [
+    786,
+    "align_up_read_block rounds up to READ_BLOCK and clamps to size"
+   ]
+  ],
+  "declarations": 6
+ },
+ "apps/bgrep/matching_tests.blood": {
+  "sha256": "1705c1871277a54cb354147c1608839168a95aa33323fbd4f8b4b2c70c8e0bac",
+  "tests": [
+   [
+    158,
+    "scan reports one line per hit with relative submatches and byte offsets"
+   ],
+   [
+    171,
+    "scan folds ASCII case only when asked"
+   ],
+   [
+    180,
+    "scan handles empty files and a last line without a newline"
+   ],
+   [
+    194,
+    "scan counts the lines a skipped file body passed"
+   ],
+   [
+    204,
+    "scan reports one line per hit even when the needle appears twice on it"
+   ],
+   [
+    215,
+    "an empty line matches a regex like any other line"
+   ],
+   [
+    228,
+    "a metacharacter inside a class does not hide an alternation"
+   ],
+   [
+    239,
+    "an inline (?i) keeps the case-sensitive prefilter out of the way"
+   ],
+   [
+    248,
+    "invert matches every line the pattern does not"
+   ],
+   [
+    264,
+    "word matching keeps only matches whose word edges are bounded"
+   ],
+   [
+    277,
+    "a max-count budget stops at the Nth matching line but keeps its submatches"
+   ],
+   [
+    301,
+    "regex scans find exact byte spans for a class pattern"
+   ],
+   [
+    313,
+    "regex alternation matches either branch"
+   ],
+   [
+    324,
+    "line anchors keep ^ at line starts and $ at line ends"
+   ],
+   [
+    339,
+    "fixed strings treat regex syntax literally"
+   ],
+   [
+    348,
+    "unsupported regex syntax is refused instead of mismatched"
+   ],
+   [
+    363,
+    "regex reports every non-overlapping match on a line"
+   ],
+   [
+    406,
+    "-i folds the required-literal filter too"
+   ],
+   [
+    413,
+    "word matching steps whole scalars and keeps ^ at the line start"
+   ],
+   [
+    430,
+    "a literal probes two distinct rare bytes, never one byte twice"
+   ],
+   [
+    446,
+    "the distinct-pair scan finds a needle past its first mask block"
+   ],
+   [
+    467,
+    "a needle of one repeated byte still matches once per run"
+   ],
+   [
+    480,
+    "an eight-way alternation is swept once and reports every branch"
+   ],
+   [
+    491,
+    "an alternation takes the leftmost-first branch at one start"
+   ],
+   [
+    502,
+    "one line reports every branch occurrence"
+   ],
+   [
+    512,
+    "an alternation folds both cases under -i"
+   ],
+   [
+    521,
+    "an alternation drops a branch whose edge sits inside a word"
+   ],
+   [
+    528,
+    "an alternation sweeps past its first mask block"
+   ],
+   [
+    542,
+    "an alternation stops at its max-count budget"
+   ],
+   [
+    549,
+    "a pair sitting at the end of a block is still found"
+   ],
+   [
+    568,
+    "streamed -m -A matches whole-file when post-limit lines also match across a chunk boundary"
+   ],
+   [
+    611,
+    "read_lean loops on short head reads until 8 KiB or true EOF"
+   ],
+   [
+    731,
+    "inner-literal prefilter matches exact spans, -o, -w, -v, -m, CRLF, and early short anchors"
+   ],
+   [
+    782,
+    "inner-literal prefilter scans past 256-byte SIMD block boundaries"
+   ],
+   [
+    797,
+    "find_fold distinct-pair search matches across 256-byte blocks, mixed case, digits, and UTF-8"
+   ],
+   [
+    815,
+    "adaptive multi-literal alternation matches past INFO-heavy UTF-8 blocks and shared first bytes"
+   ],
+   [
+    853,
+    "P0-2, P0-3, and class/repeat patterns never suffer string-scraped false negatives"
+   ],
+   [
+    865,
+    "P1-12: -w alternation picks the longest word-valid branch instead of skipping shorter valid ones"
+   ],
+   [
+    882,
+    "smart-case decodes hex escapes \\\\xHH and \\\\x{H+} instead of checking hex digit case"
+   ],
+   [
+    901,
+    "folded next_byte_hit, after_fold, and AltPlan set_range -> mode 2 promotion across 256B+ blocks"
+   ],
+   [
+    956,
+    "differential: scan_regex_prefilter and Engine match scan_regex_all on 256B+ haystacks"
+   ],
+   [
+    1009,
+    "non-literal regex -w keeps longest word-valid match when longest fails right edge"
+   ],
+   [
+    1033,
+    "AltPlan skips empty needles without out-of-bounds read in alt_at"
+   ],
+   [
+    1296,
+    "read_lean_at and read_lean_step clear into on Load.Failed"
+   ],
+   [
+    1315,
+    "default Unicode regex matches mixed UTF-8 emails, digits, spaces, and respects (?-u)"
+   ],
+   [
+    1354,
+    "Unicode -i folding (long-s, kelvin, Greek sigma, accented Latin), -w boundaries, and -S smart-case"
+   ],
+   [
+    1381,
+    "ASCII skip: folded long-s and kelvin repeats still find pure-ASCII lines"
+   ],
+   [
+    1406,
+    "std.bytes.is_ascii matches byte-by-byte across lengths 0..100 and every high-byte position"
+   ],
+   [
+    1426,
+    "zero-alloc count_block matches scan_block across -c, -l, -q, -v, -m, -w, -i, alt, regex, and UTF-8"
+   ],
+   [
+    1501,
+    "multi-needle -i Unicode fold preserves exact overlapping spans and scales linearly"
+   ],
+   [
+    1550,
+    "AltPlan PairSet covers mixed-case 8-way crypto, no-range pairs, folded pairs, and >8 set8 fallback"
+   ],
+   [
+    1606,
+    "engine_wants_par skips fast SIMD literals/alternations and fans out complex regexes"
+   ],
+   [
+    1618,
+    "leading (?i) hoisting preserves case semantics, fold twins, and engine_wants_par"
+   ],
+   [
+    1641,
+    "P1-5c: alt_at enforces Unicode word boundaries for >= 4-way alternations"
+   ],
+   [
+    1647,
+    "Ctx fixed ring buffer bounds slots to before + 1 and reuses storage across files"
+   ],
+   [
+    1668,
+    "non-ASCII -i literal SIMD anchor matches exact Unicode simple case folding"
+   ],
+   [
+    1709,
+    "parenthesized alternation prefix hints accelerate (foo|bar)[0-9]{2,5} soundly"
+   ],
+   [
+    1734,
+    "smart-case disables folding for uppercase properties (\\\\p{Lu}, \\\\p{Lt}, \\\\P{Lu}) via regex.analyze"
+   ],
+   [
+    1763,
+    "smart-case matches rg 16.0.0 on inline (?i:...) uppercase literals"
+   ],
+   [
+    1772,
+    "AST lead_literals avoids false tail-slice hits on \\\\b/\\\\B and supports anchored groups & multi -e"
+   ],
+   [
+    1804,
+    "-q with error and match returns exit code 0, matching rg 15.2.0"
+   ],
+   [
+    1820,
+    "regression: lazy DFA presence keeps exact PikeVM lazy spans and -w/-r"
+   ],
+   [
+    1846,
+    "regression: parenthesized 128-way alternation and Unicode -i literal fold"
+   ],
+   [
+    1905,
+    "regression: pattern_needs_pike_spans soundness and DFA -o parity"
+   ],
+   [
+    1931,
+    "regression: LitAnchor CRLF, EOF, invalid UTF-8, and -w boundary checks"
+   ],
+   [
+    1963,
+    "AltPlan shared regex.Teddy covers Slim (4..=8), Fat (9..=64), 1-byte, empty-needle filter, -i, and -w shared-prefix"
+   ],
+   [
+    2002,
+    "P0-1, P0-2, P0-3: CRLF empty-alt, CRLF CR refusal + win_hi clamp, and long-line -i long-s/kelvin"
+   ],
+   [
+    2052,
+    "Pass #4 P0/P1/P2 regressions: P4-P0-1..4, P4-P1-1..3, and P4-P2-1"
+   ],
+   [
+    2223,
+    "-P \\\\p{Greek}+ reaches Script_Extensions combining marks that \\\\p{Script=Greek} skips"
+   ],
+   [
+    2250,
+    "regression: default engine resolves scx=/Script_Extensions=/Age= like ripgrep"
+   ],
+   [
+    2344,
+    "end-to-end: -e=, -g=, and -f= equal forms search the same text as their spaced forms"
+   ],
+   [
+    2363,
+    "invalid UTF-8 in a -f pattern file fails closed with exit code 2, even under -F and -E none"
+   ],
+   [
+    2387,
+    "AltPlan Option planning distinguishes .Some(0) from .None and handles empty needle sets"
+   ],
+   [
+    2422,
+    "w4 SmallQuad and lazy-c2 trip3 parity, adaptive bailout, cap=16, and direct guards"
+   ],
+   [
+    2533,
+    "bgrep-w6: count_byte_avx2, pike span relaxation, suffix check, sk_teddy, and inner req alts"
+   ],
+   [
+    2593,
+    "bgrep-w6 r2: suffix check range/stacked-quant, nested/POSIX class scan, spaced bounds, and stacked-repeat pike spans"
+   ],
+   [
+    2668,
+    "bgrep: adaptive multi-hint alt_req_plan switch and trial revert"
+   ],
+   [
+    2744,
+    "bgrep: adaptive trial EOF, committed handoff past 32 KiB, and long-line anchor window"
+   ],
+   [
+    2883,
+    "bgrep: adaptive unplanned hints, tail_ok false, ratio win, plain -v, and pick_alt_req_plan tie-breakers"
+   ],
+   [
+    3191,
+    "bgrep: AnchorWindow declines stacked quantifiers including trailing plus (b1923)"
+   ],
+   [
+    3267,
+    "bgrep: compile_ascii_matcher uses BudgetMode.Runtime across all branches (b1972)"
+   ]
+  ],
+  "declarations": 71
+ },
+ "apps/bgrep/output_tests.blood": {
+  "sha256": "2f0af583310841ccbaa50a9d5e7a8b759b434bfe82a9ab434d52a1c8d93de681",
+  "tests": [
+   [
+    4,
+    "a leading literal drops the byte a following ? * or {0 makes optional"
+   ],
+   [
+    22,
+    "human and JSON renderers carry the line text and offsets"
+   ],
+   [
+    43,
+    "context windows merge overlapping and adjacent groups and separate the rest"
+   ],
+   [
+    55,
+    "context stops after the last match a budget still needs"
+   ],
+   [
+    63,
+    "a max-count budget with after context labels matches inside window as : without extending"
+   ],
+   [
+    75,
+    "count and file-list modes never print context"
+   ],
+   [
+    91,
+    "a count argument past u64 fails cleanly and accepts optional leading +"
+   ],
+   [
+    104,
+    "a {,n} bound is refused and {0,n} makes the byte before it optional in a hint"
+   ],
+   [
+    114,
+    "a streamed budget keeps its trailing context across a read boundary"
+   ],
+   [
+    160,
+    "u64.MAX context and max-count values saturate instead of overflow-trapping"
+   ],
+   [
+    217,
+    "count mode with -m and -A counts matches inside the after-context window (rg parity)"
+   ],
+   [
+    233,
+    "color_on queries std.sys.Stdio.is_tty(1) only for ColorMode.Auto"
+   ],
+   [
+    246,
+    "color_on matches rg --color=auto: NO_COLOR, CLICOLOR=0, TERM, and a pipe beats CLICOLOR_FORCE"
+   ],
+   [
+    269,
+    "smart-case folds lowercase patterns, keeps uppercase sensitive, and lets the last flag win"
+   ],
+   [
+    289,
+    "-o emits each match span on its own line and matches rg across flags"
+   ],
+   [
+    352,
+    "MatchFlags word=true with spans=false never silently drops word boundaries"
+   ],
+   [
+    383,
+    "--colors consumes its argument and rejects unknown --colors* prefixes"
+   ],
+   [
+    401,
+    "Ctx with before == 0 emits matches and -A context without buffering lines"
+   ],
+   [
+    420,
+    "clustered short flags, -h/--help, -V/--version, -I/--no-filename, -N/--no-line-number, -a, --line-buffered"
+   ],
+   [
+    458,
+    "json_line_record emits RFC 4648 base64 bytes object for invalid UTF-8"
+   ],
+   [
+    470,
+    "has_empty with non-empty literal preserves non-empty spans under -o, --color, and --json"
+   ],
+   [
+    483,
+    "regex matches valid UTF-8 spans on lines with invalid UTF-8 across default, -o, -c, -w, -v, and --json"
+   ],
+   [
+    528,
+    "regex -w covers Unicode words, non-word edges, invalid UTF-8, -o, -c, and --json"
+   ],
+   [
+    553,
+    "apply_output_defaults matches rg TTY, pipe, single-file, --heading, and --column rules"
+   ],
+   [
+    595,
+    "unknown flags and missing/invalid values name the exact flag"
+   ],
+   [
+    607,
+    "-r and --replace expand literal, $0, $$$$, captures, -o, -C, color, and --json"
+   ],
+   [
+    623,
+    "-r leftmost-first regex replacement and non-UTF-8 capture preservation match rg 15.2.0"
+   ],
+   [
+    671,
+    "rg 15.2.0 parity: -c -v -o, empty pattern spans, -0 --heading, -M -o, $00/${00}, and \\\\Z/\\\\y/\\\\Y refusal"
+   ],
+   [
+    733,
+    "torture-test fixes: UTF-8 escape_regex, leftmost-first, empty alt, -M terminator, color merge, EOF empty-step, CLI validation"
+   ],
+   [
+    794,
+    "regression: -t/--type, -T/--type-not, --type-list, and streaming -v invert parity"
+   ],
+   [
+    865,
+    "final crush parity: (?i) literal fold, -A/-B vs -C, -m 0 --json, --json -N, -x ^foo, -w empty, -M count, -v ctx, -I --heading"
+   ],
+   [
+    923,
+    "drop-in parity: --vimgrep, --passthru, --crlf, --stats, and --max-filesize CLI"
+   ],
+   [
+    979,
+    "P1-1, P1-3, P1-6, P1-8, and Torture #8: CRLF preservation, PWD -g prefix, vimgrep -b -r, -v ctx, and --color always"
+   ],
+   [
+    1039,
+    "help advertises -., short-flag parsing accepts -. alone, and --help heads with 0.1.6"
+   ],
+   [
+    1049,
+    "--trim trims leading ASCII whitespace on match, context, -o, and passthru lines"
+   ],
+   [
+    1064,
+    "--context-separator and --no-context-separator control only the group separator"
+   ],
+   [
+    1080,
+    "--trim with -r replaces against the original body, then trims the replacement output"
+   ],
+   [
+    1092,
+    "--trim shortens --vimgrep bodies before --max-columns and its preview"
+   ],
+   [
+    1106,
+    "-U -o --trim trims each multi-line segment before --max-columns"
+   ],
+   [
+    1113,
+    "--context-separator consumes a following --no-config as its value (config scan)"
+   ],
+   [
+    1121,
+    "-Uo --trim emits whitespace-only segments instead of dropping them"
+   ],
+   [
+    1132,
+    "color_on Windows TERM policy allows unset TERM on Windows TTY while still honoring TERM=dumb"
+   ],
+   [
+    1153,
+    "regression: --crlf terminates -c, --count-matches, and -l records with CRLF"
+   ],
+   [
+    1179,
+    "short attached -X=VALUE strips one leading = so every rg spelled flag parses"
+   ],
+   [
+    1237,
+    "invalid UTF-8 argv in -e, positional patterns, and -r fails closed instead of lossy U+FFFD"
+   ],
+   [
+    1353,
+    "top8 #2: -U / --multiline and --multiline-dotall across plain, -n, -o, -c, --count-matches, -l, -C, --json, --vimgrep, -r, -v"
+   ],
+   [
+    1416,
+    "multiline output keeps shown and JSON paths across match, context, replace, and JSON"
+   ],
+   [
+    1458,
+    "top8 #3 & #4: -P / --pcre2, --auto-hybrid-regex, --engine, and --no-config"
+   ],
+   [
+    1503,
+    "top8 #6: --include-zero under -c and --count-matches across single, multi-file, and multiline"
+   ],
+   [
+    1543,
+    "top8 #7: --max-columns-preview exact ripgrep suffix, color clipping, UTF-8 boundaries, -r, -C, -o, --vimgrep, --crlf"
+   ],
+   [
+    1583,
+    "top8 #8: -p / --pretty shorthand, flag overrides, and --help documentation"
+   ],
+   [
+    1613,
+    "pass2 fixes (P0 + P1 + P2 + Audit #12): -U blocks/crlf/bin/col, -P named/syntax, -t all/include, -x ^?, -p --stats, -E, (?!\\\\s)"
+   ],
+   [
+    1780,
+    "top8 #9: -P SIMD prefilter soundness across lookbehind, -i long-s/Kelvin, -o, -v, -c, -m, -e, --crlf"
+   ],
+   [
+    1821,
+    "top8 #10: Skeptical Pass #3 all 8 regressions (P3-P0-1..5 & P3-P2-1..3)"
+   ],
+   [
+    1916,
+    "top8: rg 16 built-in file types resolve (csharp, zsh, fish, elm, julia, gleam, typst, svg, jsonl, verilog, vhdl, d, fortran, blood)"
+   ],
+   [
+    1941,
+    "v016 parity: pcre_buf_tag P0, -P nesting/backref/class, -U empty line, -P -o \\\\Z, byte-step, \\\\b invalid UTF-8"
+   ],
+   [
+    2027,
+    "p1: a refused stdout write is the documented I/O status 2, EPIPE included"
+   ],
+   [
+    2129,
+    "v0.1.5 R1: --no-unicode makes \\\\w ASCII-only"
+   ],
+   [
+    2162,
+    "v0.1.5 R1: -g accepts a POSIX class inside a character class and rejects an unclosed one"
+   ],
+   [
+    2197,
+    "v0.1.5 R1 r4: -P --no-pcre2-unicode folds ASCII only, never rebuilding a Unicode needle"
+   ],
+   [
+    2301,
+    "v0.1.5: Windows roots format with backslash separators and POSIX roots keep slashes"
+   ],
+   [
+    2382,
+    "v0.1.6: --no-unicode matches raw bytes and (?u) restores Unicode"
+   ],
+   [
+    2420,
+    "v0.1.6 R3a: -F stays literal under byte-mode -w"
+   ],
+   [
+    2445,
+    "v0.1.6 R3b: byte-mode -w accepts an ill-formed byte as a non-word neighbour"
+   ],
+   [
+    2461,
+    "v0.1.6 R3c: --crlf PCRE2 fallback validates the byte dialect"
+   ],
+   [
+    2469,
+    "v0.1.6 R3d: byte-mode empty matches step one byte, lazy or replaced"
+   ],
+   [
+    2484,
+    "P0: --vimgrep emits one exact row per match on a 2048-match line (buffered and live)"
+   ],
+   [
+    2529,
+    "P1: --json base64s an invalid-UTF-8 giant line identically buffered and streamed"
+   ],
+   [
+    2553,
+    "P1: -U -r keeps a replacement's newline and --json sees $0 across the block"
+   ],
+   [
+    2592,
+    "P1: --passthru -v keeps -o, -r, --json, and --vimgrep spans"
+   ],
+   [
+    2637,
+    "passthru -v -m shares inverted-match budget across whole, null-data, and streamed output"
+   ],
+   [
+    2741,
+    "P1: --vimgrep/-o columns and offsets follow the rewritten line"
+   ],
+   [
+    2747,
+    "P1: --crlf counts a final $ on an unterminated EOF line"
+   ],
+   [
+    2756,
+    "P1: -c/--count-matches count a match inside the after-context window"
+   ],
+   [
+    2764,
+    "P1: true multiline -U -v --passthru matches rg 16.0.0"
+   ],
+   [
+    2775,
+    "homebrew-tap #36: --mmap/--no-mmap parse last-wins and the run settles ripgrep's map choice"
+   ],
+   [
+    2815,
+    "homebrew-tap #36: a mapped stop prints owed -B lines and counts its match like rg --stats"
+   ],
+   [
+    2868,
+    "push_path_styled percent-encodes ESC, BEL, C1 and URI-unsafe bytes in OSC-8 URLs"
+   ]
+  ],
+  "declarations": 23
+ },
+ "apps/bgrep/parallel_tests.blood": {
+  "sha256": "2ebe58ed8899fd381a581f5258833d69b7487809a12652fa61bd2c900cc51b67",
+  "tests": [
+   [
+    1551,
+    "bgrep par protocol: exhaustive unfolded BFS safety, deadlock freedom, LTL liveness, genuine WalkState SUT refinement, and statechart proof"
+   ],
+   [
+    1592,
+    "bgrep par fail-first mutation gate: all 6 protocol mutants (flush=0, --sort=none errors, --sort=none pipe flood, hard-cap frontier gate, FD-across-wait, lost wake) are caught"
+   ],
+   [
+    1609,
+    "bgrep par seeded schedule campaign preserves safety and DFS order on every seed"
+   ],
+   [
+    1621,
+    "bgrep par EPIPE cancellation under --sort path: exhaustive BFS deadlock freedom, LTL liveness, and fail-first mutant"
+   ],
+   [
+    1636,
+    "bgrep worker sizing cap, explicit -j honor, and scratch/dir buffer shrinking bounds"
+   ],
+   [
+    1674,
+    "parse_argv accepts -j / --threads / -H forms and rejects invalid values"
+   ],
+   [
+    1695,
+    "par_threads resolves auto, single-thread, explicit, and clamped worker counts"
+   ],
+   [
+    1708,
+    "parallel DirFd multi-file search matches sequential byte-for-byte across -j 1, 2, 4, 8"
+   ],
+   [
+    1771,
+    "parallel single-file window scan matches sequential across -j 1, 2, 4, 8 and dense render wave"
+   ],
+   [
+    1831,
+    "par_search_dir closes all DirFd and file descriptors when stdout flush fails"
+   ],
+   [
+    1871,
+    "huge_search_par matches -j 1 byte-for-byte on >= 8 MiB file including --json -c"
+   ],
+   [
+    1924,
+    "multiline summary, direct plain blocks, huge mmap, and -P capture elision"
+   ],
+   [
+    1981,
+    "v0.1.1 all 9 fixes: par_threads(0), -P UCP word, (?-u) raw bytes, -w invalid UTF-8, >1024 bounds, --stats/--json -q, -L -t, (?|...) -r, and P0 match limit"
+   ],
+   [
+    2078,
+    "unsorted flush separator honors --context-separator, empty, disabled, and --crlf"
+   ],
+   [
+    2122,
+    "huge serial and parallel searches agree across NUL skips, a lone match past a late NUL, and no match"
+   ],
+   [
+    2196,
+    "flat_dir_wants_par gates small flat directories by size and preserves sorted/unsorted parity"
+   ],
+   [
+    2279,
+    "flat_stripe_mode, find_next_nl_fd, run_flat_stripe_one, and huge mmap guards"
+   ],
+   [
+    2453,
+    "flat_stripe enforces human-mode reorder cap, drops rejected buffers, and matches serial output"
+   ],
+   [
+    2536,
+    "w4 try_search_walked_mapped guards, copy_options, and walked mmap vs no-mmap parity"
+   ],
+   [
+    3112,
+    "process_sorted_files in --files --max-filesize mode reports dir reopen failure instead of emitting unfiltered paths"
+   ],
+   [
+    3398,
+    "reorder_sink heap-pruned admission and wake budget match linear-scan oracle"
+   ],
+   [
+    3630,
+    "par_walked_step matches search_walked_in_dir on all binary layouts"
+   ],
+   [
+    3841,
+    "par_walked_step inlines Load.HugeBom for a UTF-16LE BOM regular file"
+   ],
+   [
+    3873,
+    "stream_walked_huge_sorted handles size == 0 pre-read raw prefixes with binary and encoding parity"
+   ],
+   [
+    3895,
+    "try_inline_batch and search_sorted_batch never close and requeue size == 0 FIFOs"
+   ],
+   [
+    3972,
+    "par_walked_step and try_inline_batch keep one-shot UTF-8 BOM FIFOs inline"
+   ],
+   [
+    4070,
+    "try_inline_batch preserves UTF-16LE prefix and splits huge regular file into queued tail"
+   ],
+   [
+    4180,
+    "stream_walked_huge_sorted flushes bounded chunks and stops on cancellation for size == 0"
+   ]
+  ],
+  "declarations": 107
+ },
+ "apps/bgrep/test_helpers_tests.blood": {
+  "sha256": "4c30ccde158c45b42e2559d70a1460afa73d6807a81b2df1c4a6392df2895810",
+  "tests": [],
+  "declarations": 29
+ },
+ "apps/bgrep/types_tests.blood": {
+  "sha256": "e53680f5257e3810f63e8c608f207ba6acc0679b271d9af9ce904929ff1ceccd",
+  "tests": [
+   [
+    8,
+    "type filter applies -t and -T in order so the last matching flag wins"
+   ],
+   [
+    98,
+    "type filter orders all and keeps clone_type_filter precedence intact"
+   ],
+   [
+    141,
+    "type filter scopes negated type-add globs per rule and leaves state unchanged on error"
+   ]
+  ],
+  "declarations": 1
+ },
+ "apps/bgrep/walk_tests.blood": {
+  "sha256": "41a2a17540a16237379b8ea3cc589d63ddc7bff0d1852a5f3922499e8dbd84db",
+  "tests": [
+   [
+    4,
+    "colour writes ripgrep's escapes around the path, line number and match"
+   ],
+   [
+    13,
+    "the walk reads .gitignore, .git/info/exclude and .ignore, with .ignore winning"
+   ],
+   [
+    52,
+    "metacharacter-free patterns stay on the literal SIMD path"
+   ],
+   [
+    70,
+    "a streamed file prints exactly what the whole-buffer path prints"
+   ],
+   [
+    109,
+    "a gitignore glob matches a ** prefix at any depth"
+   ],
+   [
+    130,
+    "an empty negation or slash line in an ignore file is skipped"
+   ],
+   [
+    138,
+    "bgrep walk surfaces bad ignore files, prunes negated dirs, and honors glob order"
+   ],
+   [
+    193,
+    "parse_argv supports -g, -gPAT, --glob, and --glob="
+   ],
+   [
+    206,
+    "-e and --regexp collect multiple patterns and treat all positionals as paths"
+   ],
+   [
+    233,
+    "walk skips per-dir exists/stat probes and preserves deterministic sorted order"
+   ],
+   [
+    242,
+    "walk respects target/ via .gitignore and --no-ignore without hardcoded skip"
+   ],
+   [
+    264,
+    "explicit CLI root symlinks are followed, nested symlinks skipped, and explicit files bypass --glob"
+   ],
+   [
+    284,
+    "PairSet 3/4-col triple filter handles adaptive swap, min_len == 3, and ASCII fold-twin fast path"
+   ],
+   [
+    320,
+    "unsorted walk.Options for -q yields exact same file set as sorted walk"
+   ],
+   [
+    360,
+    "P1-5b & newline pattern rejection: ignores hint with NL and refuses embedded newlines"
+   ],
+   [
+    389,
+    "missing path records had_error = true on both seq and par_search_dir paths"
+   ],
+   [
+    406,
+    "walk_opts wires walk.resolve_global_ignore via HOME and XDG_CONFIG_HOME and skips on --no-ignore"
+   ],
+   [
+    456,
+    "Engine.Literals single-needle arm honours plan.fold even when opts.ignore_case is false"
+   ],
+   [
+    467,
+    "--heading emits path header with blank line between files and -- within files"
+   ],
+   [
+    491,
+    "-x, -u/-uu/-uuu, -0, --count-matches, --files-without-match, --column, -b, and -M"
+   ],
+   [
+    531,
+    "--sort=path, --sortr=path, and --sort=none CLI flags parse (default SortMode.None) and reject invalid modes"
+   ],
+   [
+    552,
+    "par_search_dir multi-level walk honors .gitignore, .ignore, .rgignore, nested .git, hidden, --glob, and symlinks"
+   ],
+   [
+    594,
+    "par_search_dir reorder gate bounds memory under 16 KiB flood cap while keeping exact -j1 order and --sort=none totals"
+   ],
+   [
+    641,
+    "par_search_dir traverses 30-level-deep directory tree within 14-permit FD budget without leaking descriptors"
+   ],
+   [
+    672,
+    "bgrep overhaul P0/P1: --sort=none walk_errors, flush_bytes=0 clamp, 1-subdir -j8, --hidden .git, nested worktree .git & global ignore, 260-deep >PATH_MAX tree, 8/80-way Slim Teddy, and >=2 MiB pread"
+   ],
+   [
+    905,
+    "drop-in walk parity: -d, -L loops/broken, --max-filesize, --iglob, --no-ignore-vcs, --ignore-file, Latin-1 .gitignore"
+   ],
+   [
+    1005,
+    "RSS & speed paths: multi-root par_search_dirs_unsorted, non_ascii_req/whole_buf_ok regex, and -j1 huge streaming"
+   ],
+   [
+    1066,
+    "S-Tier Wave 1 regressions: NEW-BUG-1..6, Cliff #1, A14-P1-3/4, SortMode.None default, and --sortr=path"
+   ],
+   [
+    1217,
+    "BGREP_CONFIG_PATH and RIPGREP_CONFIG_PATH prepend config args unless --no-config is passed"
+   ],
+   [
+    1267,
+    "--glob-case-insensitive makes every -g/--glob match case-insensitively, in any flag order"
+   ],
+   [
+    1279,
+    "--no-require-git applies .gitignore outside a repository; roots keep their own rules"
+   ],
+   [
+    1298,
+    "--no-ignore-parent skips ancestor ignore files but keeps the root's own .gitignore"
+   ],
+   [
+    1322,
+    "0.1.2 -U line-mode fast path keeps trim, context-separator, and ignore/glob flags"
+   ],
+   [
+    1338,
+    "-U --trim without -o cannot bypass trimming through the plain multiline fast path"
+   ],
+   [
+    1343,
+    "mapped huge-line human path trims before the >= 64 KiB branch"
+   ],
+   [
+    1358,
+    "regression: --sort path -U matches across a newline in a walked 320 KiB file"
+   ],
+   [
+    1380,
+    "walk_opts falls back from HOME to USERPROFILE for global gitignore"
+   ],
+   [
+    1387,
+    "regression: --ignore-file leading-slash rules anchor at the cwd for relative, '.' and absolute roots"
+   ],
+   [
+    1418,
+    "regression: unreadable .gitignore/.ignore/.rgignore are skipped without an error exit"
+   ],
+   [
+    1443,
+    "rg parity aliases: --sort-files, --no-sort-files, --maxdepth, --mmap, --no-mmap, --no-hidden"
+   ],
+   [
+    1467,
+    "lisp globs match rg and --version/--help share one 0.1.6 constant"
+   ],
+   [
+    1492,
+    "PathFlavor matrix: glob_prefix_with_cwd_in anchors Windows/POSIX roots and emits slash-separated relative keys"
+   ],
+   [
+    1545,
+    "PathFlavor matrix: display path joining and shown_path_in keep Posix/Windows parity"
+   ],
+   [
+    1603,
+    "Unicode paths: display join, Windows slashing, ascii-lower, and --path-separator keep UTF-8 whole"
+   ],
+   [
+    1640,
+    "Unicode directories: bgrep walks 日本語/café names and --path-separator / keeps them"
+   ],
+   [
+    1663,
+    "top8 #1: --type-add, --type-clear, include:, negated globs, and built-in blood type"
+   ],
+   [
+    1752,
+    "top8: hidden dotfiles re-included by .gitignore negations match rg under bgrep -l"
+   ],
+   [
+    1817,
+    "P0-2: -L reports an ancestor symlink above the root and searches nothing outside it"
+   ],
+   [
+    1894,
+    "P0-3: POSIX bracket classes match in -g, --iglob and .gitignore"
+   ],
+   [
+    1956,
+    "P1-6: directories named .ignore/.gitignore/.rgignore are walked quietly (rc 0)"
+   ],
+   [
+    2004,
+    "v0.1.5 R1: --path-separator rewrites every printed path"
+   ],
+   [
+    2060,
+    "v0.1.5 R1: --sort path composes with --path-separator"
+   ],
+   [
+    2078,
+    "v0.1.5 R1: --sort/--sortr modified order files by mtime, ties broken by path"
+   ],
+   [
+    2111,
+    "v0.1.5 R1: stat_time and --sort/--sortr accessed & created order by distinct non-lexical timestamps"
+   ],
+   [
+    2174,
+    "v0.1.5 R1: time sort compares (sec, nsec) and does not follow symlinks without -L"
+   ],
+   [
+    2206,
+    "v0.1.5 R1: --no-glob-case-insensitive, --field-context-separator, and --hyperlink-format"
+   ],
+   [
+    2235,
+    "v0.1.5 R1: --stats prints nothing under --files and counts pre-inversion for --files-without-match"
+   ],
+   [
+    2274,
+    "v0.1.5 R1 r3: --sort modified keeps the walk's globs, same filters as a search"
+   ],
+   [
+    2300,
+    "v0.1.5 R1 r4: --sort modified keeps -t, positive -g, and --ignore-file"
+   ],
+   [
+    2329,
+    "P1: --no-ignore-dot/-exclude/-global/-files reach every walker"
+   ],
+   [
+    2393,
+    "P1: --no-ignore-files never opens a named --ignore-file"
+   ],
+   [
+    2414,
+    "P2: plain-literal -f/-e sets take the wide Aho–Corasick path with identical semantics"
+   ],
+   [
+    2480,
+    "P4: --path-separator rewrites displayed paths, never --json path.text"
+   ],
+   [
+    2505,
+    "v0.1.5: --ignore-file root anchoring strips any absolute root, POSIX or Windows"
+   ],
+   [
+    2532,
+    "v0.1.5: -L suppresses filtered dangling symlinks and diagnoses kept ones (rg 16)"
+   ],
+   [
+    2614,
+    "v0.1.5: --files -L diagnoses a dangling link once on stderr and never lists it"
+   ],
+   [
+    2699,
+    "v0.1.5: walked large-file -B3 and -A1 -B3 separators match a direct file byte-for-byte"
+   ],
+   [
+    2721,
+    "v0.1.5 CLI 1-liners: hidden help, no bogus --debug hint, invert probe flags"
+   ],
+   [
+    2753,
+    "one_file_system stops at a child directory whose st_dev differs from the root's"
+   ],
+   [
+    2793,
+    "no_ignore_files drops --ignore-file rules; the default applies and folds them"
+   ],
+   [
+    2835,
+    "the sorted walker's ignore snapshots come from the one walk.DigBank (nested .gitignore at -j 4)"
+   ],
+   [
+    2876,
+    "one_file_system skips a mount boundary in every search walker (seq, sorted, unsorted)"
+   ],
+   [
+    2917,
+    "bgrep keep_dir_entry respects RawDirItem.hidden (hides by default, shows with --hidden)"
+   ],
+   [
+    2941,
+    "Windows bgrep hides FILE_ATTRIBUTE_HIDDEN files and dirs by default, shows with -H while honoring .gitignore, and keeps explicit hidden roots"
+   ],
+   [
+    2999,
+    "v0.1.6: --path-separator unescapes C escapes and measures unescaped bytes"
+   ],
+   [
+    3076,
+    "P0: -z refuses a FIFO root as not a regular file instead of blocking"
+   ],
+   [
+    3103,
+    "P1: a symlinked directory root walks at 1, 2, and 4 workers (unsorted, sorted, --files, -d 1)"
+   ],
+   [
+    3138,
+    "P1: -U -m limits matches, not the single coalesced block"
+   ],
+   [
+    3145,
+    "P1: -S matches rg 16.0.0 across (?i), (?i:...), (?x) comments, and Lu-only uppercase"
+   ],
+   [
+    3163,
+    "P0: -z refuses a suffix-less FIFO through search_one_seq without blocking"
+   ],
+   [
+    3183,
+    "P0: medium 600 KiB, walked -j 1, and >= 2 MiB --vimgrep -N match buffered output"
+   ],
+   [
+    3269,
+    "issue 118: an explicit non-UTF-8 PATH argument opens (argv) and prints its exact bytes"
+   ],
+   [
+    3305,
+    "issue 118: walked non-UTF-8 names stay distinct in -l and --files -0"
+   ],
+   [
+    3363,
+    "issue 118: --json names a non-UTF-8 path with base64 bytes and a UTF-8 path with text"
+   ],
+   [
+    3410,
+    "issue 118: an implicit root searches . even with raw positional words"
+   ],
+   [
+    3422,
+    "issue 118: --heading and -U print a non-UTF-8 path as raw bytes"
+   ],
+   [
+    3462,
+    "issue 118: -L ancestor ids walk non-UTF-8 parent names by raw bytes"
+   ],
+   [
+    3489,
+    "issue 118: -L ancestor ids chain a relative non-UTF-8 root into cwd"
+   ],
+   [
+    3509,
+    "homebrew-tap #36: a FIFO or /dev/fd pipe keeps bgrep's own stream, never seeking or mapping it"
+   ]
+  ],
+  "declarations": 19
+ },
+ "pkg/regex/aho.blood": {
+  "sha256": "17c3a084f28c95ddcc72a4c9f8ec4c1c4fe316f401b3b320f99f397d7d7fe3af",
+  "tests": [],
+  "declarations": 32
+ },
+ "pkg/regex/engine/literal.blood": {
+  "sha256": "b6bce1aa2d1007ed75291bd16a4e57a1cb1687eb4b43c790945bbfcc270d58ae",
+  "tests": [],
+  "declarations": 19
+ },
+ "pkg/regex/engine/parse_tree.blood": {
+  "sha256": "2b99a7f424225b462392ae898a73f28daa7952193f3ddff58be1a0880325119e",
+  "tests": [],
+  "declarations": 34
+ },
+ "pkg/regex/engine/run.blood": {
+  "sha256": "56cba810a57b1b7e10f490e01e373d1dba97db925cb047ce73c0aa1b4ac9e039",
+  "tests": [],
+  "declarations": 24
+ },
+ "pkg/regex/fast_lit.blood": {
+  "sha256": "4ed02a237464f0f3971358c27efd4e97154ba163eefc525b7100ff3af505f161",
+  "tests": [],
+  "declarations": 24
+ },
+ "pkg/regex/find/exact.blood": {
+  "sha256": "1435ca3c8bafdab96176b6e5d0adf3eee9f5b3e35d0096526c2637e32e5ef40c",
+  "tests": [],
+  "declarations": 29
+ },
+ "pkg/regex/find/forward.blood": {
+  "sha256": "40552da8f73cba11c07032a9d024e93b6139e6841eeb6fc0a1dbe7a9928ae856",
+  "tests": [],
+  "declarations": 32
+ },
+ "pkg/regex/match/find.blood": {
+  "sha256": "8b4071c236030c57c2aedf691a2f568a7c3d3d15070055be4dd9c8522673d83c",
+  "tests": [],
+  "declarations": 38
+ },
+ "pkg/regex/match/scan/loops.blood": {
+  "sha256": "c2503e459d2a5189e51c252bcadf4edf1dbb6c6fdb59c8aec32d09d186627c28",
+  "tests": [],
+  "declarations": 17
+ },
+ "pkg/regex/match/scan.blood": {
+  "sha256": "a3066f6c0c1104da7484a5ba92c4db8040318bb557d681aa360d039db3c6263a",
+  "tests": [],
+  "declarations": 26
+ },
+ "pkg/regex/match.blood": {
+  "sha256": "d3bac055a967ed4af56c44ee7008941f2183534e6e4504b88df463e2568a1f38",
+  "tests": [],
+  "declarations": 45
+ },
+ "pkg/regex/parse/analyze.blood": {
+  "sha256": "c17abac302bbfe040d8db717db7219b9eeb3a9e931c2d7e7c25994d0ade34033",
+  "tests": [],
+  "declarations": 37
+ },
+ "pkg/regex/parse/classes.blood": {
+  "sha256": "c47beb1eb3c152348dd7ed26fd732ca2ac2b66a6cf05aa59377513bd52fab4df",
+  "tests": [],
+  "declarations": 17
+ },
+ "pkg/regex/parse/escapes.blood": {
+  "sha256": "43e635f3596c4d77f99e34ac5864e07795517db0d93fc8d7aa83be8f5801970c",
+  "tests": [],
+  "declarations": 5
+ },
+ "pkg/regex/parse/posix.blood": {
+  "sha256": "784d55099fe09a1bccfff538f5ab0d200023a35c7efb1a22e933e830dc65a556",
+  "tests": [],
+  "declarations": 19
+ },
+ "pkg/regex/parse/sets.blood": {
+  "sha256": "1c82ad4b38e8aab4e80b08a195721f6d9c651e1f4d0e5944dad2301f3b9533b5",
+  "tests": [],
+  "declarations": 77
+ },
+ "pkg/regex/parse.blood": {
+  "sha256": "66b16f2cec6c72bdee8a00d96915a722feadf894120b7623fc944c8af1af487c",
+  "tests": [],
+  "declarations": 26
+ },
+ "pkg/regex/pattern.blood": {
+  "sha256": "d26e8664b0d01f72aedb2fb1353e6a5ec636fa2cb3a3516bf11017961c6c294f",
+  "tests": [],
+  "declarations": 35
+ },
+ "pkg/regex/pcre/analyze.blood": {
+  "sha256": "8d17f6cabc40d9a592477b8d217b575315b5f9db0eb4806acfe60fa6b2478e0c",
+  "tests": [],
+  "declarations": 19
+ },
+ "pkg/regex/pcre/atoms.blood": {
+  "sha256": "9153463eca4ced6c76c20ac97ca397c9cd73adec3d685d1766b71a41b4925183",
+  "tests": [],
+  "declarations": 14
+ },
+ "pkg/regex/pcre/compile.blood": {
+  "sha256": "c20ec5de8a583400f1c2b5891f248928049fe7394fcfcdb4286110945198107f",
+  "tests": [],
+  "declarations": 12
+ },
+ "pkg/regex/pcre/parse.blood": {
+  "sha256": "dfaaa6255b8b15cc433fbaed68e6a54cb81496d3fa88822328b7773e8c106ac0",
+  "tests": [],
+  "declarations": 17
+ },
+ "pkg/regex/pcre/prefilter/extract.blood": {
+  "sha256": "170791b5df083f0a790de3089a7126541b99e631c69256c07617d7cfe1a0544f",
+  "tests": [],
+  "declarations": 22
+ },
+ "pkg/regex/pcre/prefilter.blood": {
+  "sha256": "290fad6f526eed8c6a56d18d4a8e25d3084b167b104afd5bbadf66ff4edbe0d4",
+  "tests": [],
+  "declarations": 36
+ },
+ "pkg/regex/pcre/scan.blood": {
+  "sha256": "6f85f3f8c287fae6858ce8642f8af949eec2a67a0aa916dd51e2e6029b301582",
+  "tests": [],
+  "declarations": 16
+ },
+ "pkg/regex/pcre/search.blood": {
+  "sha256": "c42744201a247661587a20de133bc1ec94cba4b81113823705da6457e33fa195",
+  "tests": [],
+  "declarations": 15
+ },
+ "pkg/regex/pcre/vm.blood": {
+  "sha256": "a09d41b7ef5c204755be3d9ac8c3a25dd264489bc21ca78732e9d4096af75a20",
+  "tests": [],
+  "declarations": 12
+ },
+ "pkg/regex/pcre.blood": {
+  "sha256": "b8b70caae43612f3e5f935de3517141c4417a8aee25bee0d75eceac86dbffc7c",
+  "tests": [],
+  "declarations": 66
+ },
+ "pkg/regex/pike/compile.blood": {
+  "sha256": "42105597d5b7c60938a37a80fdbda2951eab3e002717cf5f6d499559df66a467",
+  "tests": [],
+  "declarations": 16
+ },
+ "pkg/regex/pike/search.blood": {
+  "sha256": "cd31720943e4c205c4867ea6ab1bfae966cadc47684a48b20880342d0b99d0b3",
+  "tests": [],
+  "declarations": 17
+ },
+ "pkg/regex/pike/template.blood": {
+  "sha256": "d5ccc0c56d4c3fb929b45c96091cf84047c6d4cc895f1f47e9ff98bee70d970b",
+  "tests": [],
+  "declarations": 8
+ },
+ "pkg/regex/pike/vm.blood": {
+  "sha256": "8674b2bf58b0ab941867f4e3a920095e137387884147c7118685949b80dc871c",
+  "tests": [],
+  "declarations": 25
+ },
+ "pkg/regex/pike.blood": {
+  "sha256": "369fad207c5945147a4fbb20698812090de0d2444aa1ceb7e8a0b6a33fd63b12",
+  "tests": [],
+  "declarations": 41
+ },
+ "pkg/regex/prefilter/extract.blood": {
+  "sha256": "72b58cba83153598843e2551f19240b1756a599ef0f4599bdaf0b4435cbc3f2b",
+  "tests": [],
+  "declarations": 27
+ },
+ "pkg/regex/prefilter.blood": {
+  "sha256": "d0ff6aeb73bcff2001fe92dc73aa3b6dd7361580f982987187341b3ff5b836d5",
+  "tests": [],
+  "declarations": 43
+ },
+ "pkg/regex/regex.blood": {
+  "sha256": "30e9dc92daa0bac5ae1083e05c60566605534125b6a37cbbfd25c30886c0e63a",
+  "tests": [],
+  "declarations": 66
+ },
+ "pkg/regex/teddy/batch.blood": {
+  "sha256": "8d0ca748b5f6b994eb322569ad65c2f862984c830f51315f6e6e483402694481",
+  "tests": [],
+  "declarations": 20
+ },
+ "pkg/regex/teddy/build.blood": {
+  "sha256": "c69802bc1dab06696a38025cea160cb35692aa873c9cbbcff14670d7ac313848",
+  "tests": [],
+  "declarations": 8
+ },
+ "pkg/regex/teddy/extract.blood": {
+  "sha256": "28eaadcea4463155c51224282f167b1863148e8196a86695354b2054e35de399",
+  "tests": [],
+  "declarations": 9
+ },
+ "pkg/regex/teddy/prefilter.blood": {
+  "sha256": "c6cc243d299412081c330d2cde8ebac4536be2c7630ff25461ca96033daaf3ce",
+  "tests": [],
+  "declarations": 11
+ },
+ "pkg/regex/teddy/scan.blood": {
+  "sha256": "b63ab2c84bb0f52e6927279fe86a32004160157d833e69378f5471e76639462e",
+  "tests": [],
+  "declarations": 12
+ },
+ "pkg/regex/teddy.blood": {
+  "sha256": "19329ea211fdafd7efdf44323090bd914a6ac1622df9ba43b1f1cccac1090c56",
+  "tests": [],
+  "declarations": 26
+ },
+ "pkg/regex/ucd/scripts.blood": {
+  "sha256": "adde0af8a18ce258df2a2228f80ed70fb995b72dad5c8108e5bf3e8805f9f940",
+  "tests": [],
+  "declarations": 326
+ },
+ "pkg/regex/ucd/ucd.blood": {
+  "sha256": "61001346d2362334357040e35db7d0850133bfd6d8cb304f9855b526adbc5a91",
+  "tests": [],
+  "declarations": 35
+ },
+ "pkg/regex/ucd/unicode16_props.blood": {
+  "sha256": "9132efb84b07a61cf4313ebb9af23b36596cfedee84eb571b67814ec9edb352d",
+  "tests": [],
+  "declarations": 66
+ },
+ "pkg/walk/darwin_bulk.blood": {
+  "sha256": "73983ef7053c86efa1356595a0dcba97abca063e5f891c59ca61088bd584cbbf",
+  "tests": [],
+  "declarations": 38
+ },
+ "pkg/walk/glob/class.blood": {
+  "sha256": "8cb32b5c5f862164c6124be2e9e8df1b7c89d4f820d0312580d14e886338e6da",
+  "tests": [],
+  "declarations": 17
+ },
+ "pkg/walk/glob/match.blood": {
+  "sha256": "15ee8ce7cda1db6b25edc0301f38d96778e8c71aa060eefd7a739193f80b5c93",
+  "tests": [],
+  "declarations": 25
+ },
+ "pkg/walk/glob.blood": {
+  "sha256": "f47904057a16c97f6681c8e3a57c26de2abfed7b417c4882940cb2f39a1db4b4",
+  "tests": [],
+  "declarations": 32
+ },
+ "pkg/walk/ignore/eval.blood": {
+  "sha256": "2880e409e841214bd7cc29a5cc7a14a906bcc3bef002025368ca15ddc5c6a3dd",
+  "tests": [],
+  "declarations": 35
+ },
+ "pkg/walk/ignore/index.blood": {
+  "sha256": "460acead7992e500c2e14ff3e1aa1e2a4baa7db72f83f60d136a8c6eb3dcac84",
+  "tests": [],
+  "declarations": 8
+ },
+ "pkg/walk/ignore/parse.blood": {
+  "sha256": "1729bec4eab7f44f7e604f62ae592219e6f757472a5c7edc333348c3da63ffc6",
+  "tests": [],
+  "declarations": 18
+ },
+ "pkg/walk/ignore.blood": {
+  "sha256": "fcf8ac655a100fb311565c1512d5b31d7626e5ceeefe1468e10ddb29b392eafd",
+  "tests": [],
+  "declarations": 44
+ },
+ "pkg/walk/par_walk.blood": {
+  "sha256": "ac0939c3600830335476edbbfa1efe69f8877b822b2dae57a2a678e989b4136e",
+  "tests": [],
+  "declarations": 51
+ },
+ "pkg/walk/raw_walk.blood": {
+  "sha256": "0c95a39a2016a497f611cac600258ea287b98095713465a43f4406c043cfe962",
+  "tests": [],
+  "declarations": 56
+ },
+ "pkg/walk/walk/paths.blood": {
+  "sha256": "a9f132e145e27ef986d87575d7a4b967bdb252c449529a3b25be25cb07824796",
+  "tests": [],
+  "declarations": 31
+ },
+ "pkg/walk/walk.blood": {
+  "sha256": "cc156f94b80ca78601d55be850920f76184184f8469286e6805a672eadcab4d1",
+  "tests": [],
+  "declarations": 64
+ },
+ "apps/bgrep/alt/plan.blood": {
+  "sha256": "8a77194dc475e6ab5680ef2cbc9b4cd3daba21766f5fbf689f99a1fabee911e2",
+  "tests": [],
+  "declarations": 16
+ },
+ "apps/bgrep/alt/scan.blood": {
+  "sha256": "103c6e85ac6a67f46f52763171aaf863f437b199b90994828ad2c240293e871b",
+  "tests": [],
+  "declarations": 36
+ },
+ "apps/bgrep/alt.blood": {
+  "sha256": "3bd6a0c78dc2f4e884a353eddd41e4a4c50c807ff432a2fca40dafd45e96eb7e",
+  "tests": [],
+  "declarations": 15
+ },
+ "apps/bgrep/cli/parse.blood": {
+  "sha256": "0be8e157cdefc1f76af8548a977c7b7dcdc9346581b009031910ada80affb527",
+  "tests": [],
+  "declarations": 31
+ },
+ "apps/bgrep/cli.blood": {
+  "sha256": "90959e8163e97b86c219bf8a91df9890507507a9b09505de340f104f175c8b6b",
+  "tests": [],
+  "declarations": 45
+ },
+ "apps/bgrep/engine.blood": {
+  "sha256": "df40aea9b87e742dd09685c08ed2e5128eee4567e2168b5930d4a41260fa9601",
+  "tests": [],
+  "declarations": 45
+ },
+ "apps/bgrep/file/decompress.blood": {
+  "sha256": "85d577a7b9ad6d4f9a506bec36bd453d695b285e7073eb12c3ed5a7e41daa496",
+  "tests": [],
+  "declarations": 64
+ },
+ "apps/bgrep/file/huge.blood": {
+  "sha256": "efa3977acc0107754d92412d63d77554e270c6350d91b7339ff61934cec6e08f",
+  "tests": [],
+  "declarations": 25
+ },
+ "apps/bgrep/file/pread_par.blood": {
+  "sha256": "4733aadc6498838d26f4b7a872ae7853d9e3a145dff731d9d011559aacb8bee7",
+  "tests": [],
+  "declarations": 43
+ },
+ "apps/bgrep/file/read.blood": {
+  "sha256": "1b18521fb34342920091124a27721dca460bdd099ccc7032f0d626b5577c1ce3",
+  "tests": [],
+  "declarations": 50
+ },
+ "apps/bgrep/file/stream.blood": {
+  "sha256": "074b64a3b255a66d22f9b7ea424800db42dcd7aed69fc14a6a2d73fc56e96048",
+  "tests": [],
+  "declarations": 24
+ },
+ "apps/bgrep/file/zip.blood": {
+  "sha256": "03393446dc737e6d7264e1aaaae60cb2e0f68a5f947a00c209e3789036447b2b",
+  "tests": [],
+  "declarations": 9
+ },
+ "apps/bgrep/file.blood": {
+  "sha256": "f78964542b68644e78dd2520c1b8680db629882cdffcc7a4fddad5a00ee882d2",
+  "tests": [],
+  "declarations": 58
+ },
+ "apps/bgrep/fragments/write.blood": {
+  "sha256": "fe49acac99bf592a65fbd8b009bbc11f8322f6f3fc61aa9cf592649a04897bfb",
+  "tests": [],
+  "declarations": 16
+ },
+ "apps/bgrep/fragments.blood": {
+  "sha256": "178afac0aecb00d8349e88ae70937520edf5e6b8d8449f3b487fe36f5aa29a5a",
+  "tests": [],
+  "declarations": 52
+ },
+ "apps/bgrep/main.blood": {
+  "sha256": "9aa991b4f6ae75ae718669a2141a616e1f0983b2b659b94904f9ca26e4e13de8",
+  "tests": [],
+  "declarations": 42
+ },
+ "apps/bgrep/output/body.blood": {
+  "sha256": "bf6166537698f26fa1a1802f54fc172a2e162ba09c069ccf90579b6da5af8d3a",
+  "tests": [],
+  "declarations": 25
+ },
+ "apps/bgrep/output/context.blood": {
+  "sha256": "06d268fc60c3f4a90957aa150f19c1dd46e7bea99e7bf7e0359d99dea067a9ff",
+  "tests": [],
+  "declarations": 19
+ },
+ "apps/bgrep/output/multiline.blood": {
+  "sha256": "9b28ee889a1d7b0a87dcef5b62cb86719a59b12e7ffbdedd384751a6bf193928",
+  "tests": [],
+  "declarations": 26
+ },
+ "apps/bgrep/output/render.blood": {
+  "sha256": "09d0e3b8e2577dbeae23388efca83d8cfb12bf2e14ff859f2c5f1eb7375a2a03",
+  "tests": [],
+  "declarations": 32
+ },
+ "apps/bgrep/output.blood": {
+  "sha256": "d1ff319dcb7378a6ae0432634420e1f4e9e0e6f9735958851d3b9bc564c6005d",
+  "tests": [],
+  "declarations": 37
+ },
+ "apps/bgrep/pattern.blood": {
+  "sha256": "f48c71d92bdffe0f9f898fb0c99ac377e62facd604a7b5777b0700dc3a8cfa62",
+  "tests": [],
+  "declarations": 15
+ },
+ "apps/bgrep/prefilter/classes.blood": {
+  "sha256": "f6c78434ebe9e8471c94dbc1cca6861e6456f3eaa042f8bcd45a25d365b7b971",
+  "tests": [],
+  "declarations": 25
+ },
+ "apps/bgrep/prefilter/count.blood": {
+  "sha256": "519831c96f550b4c43ad0c2e05365e0e08af398bd41fe2e8c718f74121617eeb",
+  "tests": [],
+  "declarations": 29
+ },
+ "apps/bgrep/prefilter/fold/pairs.blood": {
+  "sha256": "9b91f9956970c061e19ac792745f0c08c8c453bdae3498a6dc8f351c5ba70415",
+  "tests": [],
+  "declarations": 17
+ },
+ "apps/bgrep/prefilter/fold/unicode.blood": {
+  "sha256": "c38517645e53869cdc8d6676d4c7267e5e1779bf80b61a70dbadf34b7216f527",
+  "tests": [],
+  "declarations": 16
+ },
+ "apps/bgrep/prefilter/fold.blood": {
+  "sha256": "e0e05385172b32aafcd720a988ec70210e2d7c35ff88b0d54eea72ef3cf83ddb",
+  "tests": [],
+  "declarations": 23
+ },
+ "apps/bgrep/prefilter/uni_fold.blood": {
+  "sha256": "f48e4d69dbf9b681b19a327562b758728c0c7a3f968a99907524bf08b2894f28",
+  "tests": [],
+  "declarations": 10
+ },
+ "apps/bgrep/prefilter.blood": {
+  "sha256": "042d0e85ffefcdd964dab71cd196723d1eb496b0aa79ea924640c0cb95b579eb",
+  "tests": [],
+  "declarations": 40
+ },
+ "apps/bgrep/search/human.blood": {
+  "sha256": "efb224d9c5c6bebb400263dc51e112ff5547680dc437c12c8d02a63c15c795db",
+  "tests": [],
+  "declarations": 18
+ },
+ "apps/bgrep/search/literal.blood": {
+  "sha256": "003430e3ec8d785e89d471b5e5ab74f793aeddf058813d34a6763dc52a56196f",
+  "tests": [],
+  "declarations": 47
+ },
+ "apps/bgrep/search/multiline.blood": {
+  "sha256": "ce6a851d1a76e0f905ac5b9941efafdb1d6b973dcb3f8459dab43c776f7dec69",
+  "tests": [],
+  "declarations": 26
+ },
+ "apps/bgrep/search/regex.blood": {
+  "sha256": "fe01f83e986a7d7caf8c52fe3b3f510789aea5ee42bc86b008bf9a47403f844e",
+  "tests": [],
+  "declarations": 41
+ },
+ "apps/bgrep/search.blood": {
+  "sha256": "3cce83468f5d6ed61a4748de3a9d19bab8b89a3f1b83a514da24f15859842917",
+  "tests": [],
+  "declarations": 46
+ },
+ "apps/bgrep/walk/explicit.blood": {
+  "sha256": "102306415fbf888e4897d1d59473d97943c55c09a706e0352360fe2d9e6a84f6",
+  "tests": [],
+  "declarations": 12
+ },
+ "apps/bgrep/walk/ignore.blood": {
+  "sha256": "4799bc5cef364fa5be39b2618d16f33030fe5f8749fa7336f35591d663ceecfd",
+  "tests": [],
+  "declarations": 67
+ },
+ "apps/bgrep/walk/par.blood": {
+  "sha256": "98443a80a22bbefd45fa737201313031cf8467f63fbce70e82d58b5e3d919ea8",
+  "tests": [],
+  "declarations": 38
+ },
+ "apps/bgrep/walk/par_sched.blood": {
+  "sha256": "b0394d082e383af215652b47ca512e72d84d94b7be36a7694dd08a01c1695709",
+  "tests": [],
+  "declarations": 29
+ },
+ "apps/bgrep/walk/reorder_sink.blood": {
+  "sha256": "498b7267b3e2dd93d878f9aa8111b9dd4585fa15096c806e3c88ac0323b8ee10",
+  "tests": [],
+  "declarations": 51
+ },
+ "apps/bgrep/walk/seq.blood": {
+  "sha256": "f6c44112d399bb66c8f423667096c00915b1d4bcc39a235f1048bc26f096563f",
+  "tests": [],
+  "declarations": 18
+ },
+ "apps/bgrep/walk/types.blood": {
+  "sha256": "7f2d08afda3bcaa1de85069ac1e5e5ed537dc2696f17e674072183c884689e49",
+  "tests": [],
+  "declarations": 22
+ },
+ "apps/bgrep/walk/unsorted.blood": {
+  "sha256": "027b3961675a87d923d2ca92c05cc742c2754ac28275b9c9bd4fc12a8791a0fc",
+  "tests": [],
+  "declarations": 37
+ },
+ "apps/bgrep/walk/workers.blood": {
+  "sha256": "32359f90d3f7c8f3c0b2b4c7e632206c33801db3eb030b55a86af6c5be9f056b",
+  "tests": [],
+  "declarations": 56
+ }
+}
