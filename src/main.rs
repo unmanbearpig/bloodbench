@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+mod cache;
 mod input;
 use bloodbench::{Mode, Options, Output, Search};
 use std::{
@@ -161,6 +162,7 @@ fn execute(o: Options) -> Result<u8, String> {
     let search = Search::new(o)?;
     let o = &search.options;
     let (jobs, mut failed) = jobs(o)?;
+    let index = cache::Index::open(o);
     let filenames = jobs.len() > 1 || jobs.first().is_some_and(|j| !j.explicit);
     let threads = if o.threads == 0 {
         std::thread::available_parallelism()
@@ -209,7 +211,7 @@ fn execute(o: Options) -> Result<u8, String> {
     };
     if workers == 1 {
         for j in &jobs {
-            if consume(input::process(&search, j, filenames))? {
+            if consume(input::process(&search, j, filenames, &index))? {
                 break;
             }
         }
@@ -222,9 +224,10 @@ fn execute(o: Options) -> Result<u8, String> {
                 let next = &next;
                 let jobs = &jobs;
                 let s = &search;
+                let index = &index;
                 scope.spawn(move || {
                     while let Some(job) = jobs.get(next.fetch_add(1, Ordering::Relaxed)) {
-                        if tx.send(input::process(s, job, filenames)).is_err() {
+                        if tx.send(input::process(s, job, filenames, index)).is_err() {
                             break;
                         }
                     }
@@ -237,6 +240,7 @@ fn execute(o: Options) -> Result<u8, String> {
             Ok(())
         })?;
     }
+    let _ = index.save();
     if o.mode == Mode::Json && !o.quiet {
         let elapsed = start.elapsed();
         writeln!(stdout,"{}",serde_json::json!({"type":"summary","data":{"elapsed_total":{"secs":elapsed.as_secs(),"nanos":elapsed.subsec_nanos(),"human":format!("{elapsed:?}")},"stats":{"searches":files,"searches_with_match":matched,"matches":hits,"matched_lines":lines,"bytes_searched":bytes,"bytes_printed":printed}}})).map_err(|e|e.to_string())?;

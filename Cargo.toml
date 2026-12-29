@@ -34,7 +34,6 @@ xz2 = "0.1"
 lz4_flex = "0.13"
 crossbeam-channel = "0.5"
 
-[dev-dependencies]
 tempfile = "3"
 
 [profile.release]

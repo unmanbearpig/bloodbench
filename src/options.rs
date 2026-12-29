@@ -106,7 +106,10 @@ impl Options {
         Self::parse_os(args.into_iter().map(OsString::from))
     }
     pub fn parse_os(args: impl IntoIterator<Item = OsString>) -> Result<Self, String> {
-        let mut o = Self::default();
+        let mut o = Self {
+            cache: std::env::var("BGREP_CACHE").as_deref() == Ok("1"),
+            ..Self::default()
+        };
         let mut it = args.into_iter();
         let mut end = false;
         let mut rest = String::new();

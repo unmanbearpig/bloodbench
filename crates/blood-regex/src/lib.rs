@@ -1,6 +1,7 @@
 //! Byte-oriented regular expressions with bgrep's adaptive line selection.
 #![cfg_attr(not(feature = "unsafe"), forbid(unsafe_code))]
 #![deny(unsafe_op_in_unsafe_fn)]
+mod compact;
 mod prefilter;
 mod scan;
 mod syntax;
@@ -34,6 +35,8 @@ enum Engine {
 pub struct Matcher {
     engine: Engine,
     plan: Plan,
+    table: Option<compact::Table>,
+    crlf: bool,
     aliases: Vec<(String, usize)>,
 }
 pub struct Hit {
@@ -140,7 +143,7 @@ impl Matcher {
                 .build();
             match regular {
                 Ok(r) => {
-                    let plan = regex_syntax::ParserBuilder::new()
+                    let hir = regex_syntax::ParserBuilder::new()
                         .case_insensitive(case)
                         .multi_line(opt.multiline || opt.crlf)
                         .unicode(!opt.ascii)
@@ -149,8 +152,9 @@ impl Matcher {
                         .dot_matches_new_line(opt.dotall)
                         .build()
                         .parse(&body)
-                        .map(|h| Plan::from_hir(&h))
-                        .unwrap_or_default();
+                        .map_err(|e| e.to_string())?;
+                    let plan = Plan::from_hir(&hir);
+                    let table = compact::Table::compile(&hir);
                     let engine = if opt.longest
                         && !["*?", "+?", "??", "}?", "(?U"]
                             .iter()
@@ -183,6 +187,8 @@ impl Matcher {
                     return Ok(Self {
                         engine,
                         plan,
+                        table,
+                        crlf: opt.crlf,
                         aliases,
                     });
                 }
@@ -221,10 +227,18 @@ impl Matcher {
         Ok(Self {
             engine: Engine::Pcre(re),
             plan: Plan::default(),
+            table: None,
+            crlf: opt.crlf,
             aliases,
         })
     }
+    pub fn has_compact_dfa(&self) -> bool {
+        self.table.is_some()
+    }
     pub fn is_match(&self, data: &[u8]) -> Result<bool, String> {
+        if let Some(hit) = self.table.as_ref().and_then(|t| t.matches(data)) {
+            return Ok(hit);
+        }
         match &self.engine {
             Engine::Regular(r) | Engine::Longest(r, _) => Ok(r.is_match(data)),
             Engine::Pcre(r) => r.is_match(data).map_err(|e| e.to_string()),
@@ -351,7 +365,13 @@ impl Matcher {
         let mut error = None;
         let stats = self.plan.visit(data, |range| {
             let line = &data[range.clone()];
-            match self.is_match(line.strip_suffix(b"\n").unwrap_or(line)) {
+            let line = line.strip_suffix(b"\n").unwrap_or(line);
+            let line = if self.crlf {
+                line.strip_suffix(b"\r").unwrap_or(line)
+            } else {
+                line
+            };
+            match self.is_match(line) {
                 Ok(false) => true,
                 Ok(true) => emit(range),
                 Err(e) => {

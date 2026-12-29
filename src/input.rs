@@ -64,7 +64,12 @@ fn decode<'a>(input: &'a [u8], o: &Options) -> Cow<'a, [u8]> {
             .into_bytes(),
     )
 }
-pub(crate) fn process(s: &Search, job: &Job, filename: bool) -> Result<Output, String> {
+pub(crate) fn process(
+    s: &Search,
+    job: &Job,
+    filename: bool,
+    index: &crate::cache::Index,
+) -> Result<Output, String> {
     let o = &s.options;
     let path = &job.path;
     let mut shown = if path == Path::new("-") {
@@ -90,8 +95,19 @@ pub(crate) fn process(s: &Search, job: &Job, filename: bool) -> Result<Output, S
             ..Output::default()
         });
     }
+    let (skip, id) = if job.explicit {
+        (false, None)
+    } else {
+        index.probe(path)
+    };
+    if skip {
+        return Ok(Output::default());
+    }
     let raw = read(path, o.zip).map_err(|e| format!("{}: {e}", path.display()))?;
     let data = decode(&raw, o);
+    if let Some(id) = id {
+        index.learn(id, path, &data)
+    }
     let binary = if o.text || o.null_data {
         None
     } else {

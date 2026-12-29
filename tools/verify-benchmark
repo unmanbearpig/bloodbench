@@ -1,0 +1,18 @@
+#!/bin/bash
+# Independently check both releases against the original benchmark bytes.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p "$HOME/codex-tmp"
+work=$(mktemp -d "$HOME/codex-tmp/bloodbench-check.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
+"${PY:-$HOME/.local/share/agent-python/bin/python}" tools/log.py "$work/log"
+pattern='svc-(0[0-9]|1[0-5]).*ms=[89][0-9]{2}'
+for build in safe unsafe; do
+    bin=target/release/bgrep-$build
+    "$bin" --version
+    "$bin" --no-config -j1 "$pattern" "$work/log" > "$work/$build"
+    echo "ddf22ccd0ed11ebbf06c36470c816a7ebd2d9a10dd953b90d7ec583e90e2e0d5  $work/$build" | sha256sum -c -
+    test "$("$bin" --no-config -j1 -c "$pattern" "$work/log")" = 28166
+done
+cmp "$work/safe" "$work/unsafe"
+wc -lc "$work/safe"
