@@ -23,6 +23,6 @@ for name in sorted(bins,reverse=True):
 PY
 while read -r bin; do
     bwrap --ro-bind / / --dev /dev --proc /proc --bind "$scratch/root" /tmp \
-        --chdir /tmp/work --setenv TMPDIR /tmp --setenv HOME /tmp/home \
-        --setenv XDG_CONFIG_HOME /tmp/home/.config -- "$bin" --test-threads=1
+        --chdir "$PWD/bgrep/src" --setenv TMPDIR /tmp --setenv HOME /tmp/home \
+        --setenv XDG_CONFIG_HOME /tmp/home/.config -- "$bin" --test-threads=1 </dev/null
 done < "$scratch/executables"

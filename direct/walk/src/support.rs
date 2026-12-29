@@ -73,9 +73,9 @@ impl std_os_DirFd{
  pub fn open_dir_at(&self,p:String)->Result<Self,Errno>{self.child(p.as_bytes(),true)}
  pub fn open_dir_at_in(&self,p:&[u8],i:usize,n:usize)->Result<Self,Errno>{self.child(&p[i..i+n],true)}
  pub fn open_dir_at_nofollow_in(&self,p:&[u8],i:usize,n:usize)->Result<Self,Errno>{self.child(&p[i..i+n],false)}
- pub fn open_at_bytes(&self,p:&[u8],flags:i32,_:u32)->Result<std_os_Fd,Errno>{
+ pub fn open_at_bytes(&self,p:&[u8],flags:i32,mode:u32)->Result<std_os_Fd,Errno>{
     use rustix::fs::{Mode,OFlags,openat,CWD};use std::os::fd::AsFd;
-    Ok(std_os_Fd(Arc::new(openat(self.0.as_ref().map_or(CWD,|d|d.0.as_fd()),p,OFlags::from_bits_retain(flags as _)|OFlags::CLOEXEC,Mode::empty())?.into())))
+    Ok(std_os_Fd(Arc::new(openat(self.0.as_ref().map_or(CWD,|d|d.0.as_fd()),p,OFlags::from_bits_retain(flags as _)|OFlags::CLOEXEC,Mode::from_bits_retain(mode))?.into())))
  }
  pub fn fstatat_bytes(&self,p:&[u8],flags:i32)->Result<std_sys_CStat,Errno>{
     let q=self.path().join(OsStr::from_bytes(p));
@@ -85,6 +85,7 @@ impl std_os_DirFd{
 }
 pub enum std_sys_OpenHow{Read,ReadNonBlock,Truncate}
 pub fn std_sys_Fs_open(p:&str,how:std_sys_OpenHow)->Result<std_os_Fd,IoError>{
+ if SPY.get().is_some(){return Err(std_sys_io_of(22,p))}
  let mut o=File::options();
  match how{std_sys_OpenHow::Read=>o.read(true),std_sys_OpenHow::ReadNonBlock=>o.read(true).custom_flags(sys::O_NONBLOCK),std_sys_OpenHow::Truncate=>o.write(true).create(true).truncate(true)};
  o.open(path(p)).map(|f|std_os_Fd(Arc::new(f))).map_err(ioe(p))
@@ -114,7 +115,7 @@ pub fn std_sys_Fs_list(p:&str)->Result<Vec<std_sys_DirEntry>,IoError>{note_spy(0
   let hidden=HIDDEN.get() && matches!(name.as_str(),"hdir"|"secret.txt"|"ign_secret.log");
   result.push(std_sys_DirEntry{name,kind:kind(e.file_type().map_err(ioe(p))?),hidden});
  }
- if ROOT.with_borrow(|r|r.is_some()){
+ if SPY.get().is_some()||ROOT.with_borrow(|r|r.is_none()){result.sort_by(|a,b|a.name.cmp(&b.name))}else{
   CREATED.with_borrow(|order|result.sort_by_key(|e|order.iter().position(|item|*item==path(p).join(&e.name))));
  }
  Ok(result)
@@ -144,7 +145,7 @@ pub fn std_test_MemFs_new()->std_test_MemFs{Arc::new(tempfile::tempdir().unwrap(
 fn mempath(d:&std_test_MemFs,p:&str)->PathBuf{d.path().join(p.trim_start_matches('/'))}
 pub fn std_test_MemFs_write(d:&mut std_test_MemFs,p:String,data:impl AsRef<[u8]>)->Result<(),IoError>{fs::write(mempath(d,&p),data).map_err(ioe(&p))}
 pub fn std_test_MemFs_make_dir_all(d:&mut std_test_MemFs,p:String)->Result<(),IoError>{fs::create_dir_all(mempath(d,&p)).map_err(ioe(&p))}
-pub fn std_test_MemFs_symlink(d:&mut std_test_MemFs,p:String,target:String)->Result<(),IoError>{std::os::unix::fs::symlink(mempath(d,&target),mempath(d,&p)).map_err(ioe(&p))}
+pub fn std_test_MemFs_symlink(d:&mut std_test_MemFs,p:String,target:String)->Result<(),IoError>{std::os::unix::fs::symlink(if target.starts_with("/"){mempath(d,&target)}else{PathBuf::from(target)},mempath(d,&p)).map_err(ioe(&p))}
 #[cfg(test)]
 pub fn layer(name:&str)->impl Drop{
  let prev=(ROOT.with_borrow(Clone::clone),HIDDEN.get(),ENV.with_borrow(Clone::clone));
@@ -184,7 +185,7 @@ impl ByteOps for Bytes{
  fn put_u32_le(&mut self,at:usize,b:u32){self[at..at+4].copy_from_slice(&b.to_le_bytes())}
  fn push_u64_le(&mut self,b:usize){self.extend(b.to_le_bytes())}
  fn read_from_fd(&mut self,f:std_os_Fd,n:usize)->Result<usize,Errno>{
-   let at=self.len();self.resize(at+n,0);
+   let at=self.len();self.reserve(n.max(1));self.resize(self.capacity().min(at+0x7ffff000),0);
    let got=(&*f.0).read(&mut self[at..]);self.truncate(at+got.as_ref().copied().unwrap_or(0));Ok(got?)
  }
  fn into_str_lossy(self)->String{String::from_utf8_lossy(&self).into_owned()}
@@ -305,7 +306,7 @@ impl<T> std_sync_Channel<T>{
 }
 impl<T> std_sync_Mutex<T>{pub fn with_try<R>(&self,f:impl FnOnce(&mut T)->R)->R{self.with(f)}}
 impl std_os_DirFd{
- pub fn open_file_at_in(&self,p:impl AsRef<[u8]>,i:usize,n:usize)->Result<std_os_Fd,Errno>{self.open_at_bytes(&p.as_ref()[i..i+n],sys::O_NONBLOCK,0)}
+ pub fn open_file_at_in(&self,p:impl AsRef<[u8]>,i:usize,n:usize)->Result<std_os_Fd,Errno>{self.open_at_bytes(&p.as_ref()[i..i+n],sys::O_RDONLY,0)}
  pub fn raw_fd(&self)->i32{self.0.as_ref().map_or(sys::AT_FDCWD,|x|x.raw_fd())}
  pub fn fstat(&self)->Result<std_sys_CStat,Errno>{Ok(metadata(self.path().metadata()?))}
  pub fn linux_fs_magic(&self)->Result<usize,Errno>{Ok(rustix::fs::statfs(self.path())?.f_type as usize)}

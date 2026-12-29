@@ -15,7 +15,7 @@ errors!(Many,Fault,DecompressError);
 #[cfg(not(test))]pub fn layer(_: &str)->std::marker::PhantomData<()>{std::marker::PhantomData}
 pub fn std_sys_Stdio_eprintln(s:impl std::fmt::Display){#[cfg(test)] if test_stderr(&s){return}eprintln!("{s}")}
 pub fn std_sys_Stdio_is_tty(fd:i32)->bool{#[cfg(test)] if let Some(t)=TEST_TTY.get(){return t}use std::io::IsTerminal;match fd{0=>std::io::stdin().is_terminal(),1=>std::io::stdout().is_terminal(),_=>std::io::stderr().is_terminal()}}
-pub fn std_sys_enable_vt_if_console(fd:i32)->bool{std_sys_Stdio_is_tty(fd)}
+pub fn std_sys_enable_vt_if_console(fd:i32)->bool{!cfg!(windows)||std_sys_Stdio_is_tty(fd)}
 pub fn std_os_args_bytes()->Vec<Bytes>{std::env::args_os().skip(1).map(|s|s.into_encoded_bytes()).collect()}
 pub fn std_sys_cwd()->Result<String,Errno>{Ok(std::env::current_dir()?.to_string_lossy().into_owned())}
 #[derive(Debug,Clone,Copy,PartialEq)]pub enum std_sys_ColorMode{Auto,Never,Always}
@@ -28,7 +28,7 @@ pub fn std_time_wall_ns()->i64{std::time::SystemTime::now().duration_since(std::
 pub fn std_hash_xxh64(d:&[u8],seed:usize)->usize{twox_hash::XxHash64::oneshot(seed as u64,d) as usize}
 pub fn std_text_from_utf8_slice(s:&[u8])->Result<String,Malformed>{utf8(s)}
 pub fn std_text_upper_char(c:&BChar)->BChar{BChar{value:char::from_u32(c.value).unwrap().to_uppercase().next().unwrap() as u32}}
-pub fn std_text_fold_char(c:&BChar)->u32{std_text_lower_char(*c).value}
+pub fn std_text_fold_char(c:&BChar)->u32{static FOLDS:LazyLock<Vec<rx_Fold>>=LazyLock::new(rx_simple_folds);FOLDS.binary_search_by_key(&(c.value as usize),|f|f.plain).map_or(c.value,|i|FOLDS[i].folded as u32)}
 pub fn std_text_ascii_upper(c:&u8)->u8{c.to_ascii_uppercase()}
 pub fn std_bytes_starts_with(s:&[u8],p:&[u8])->bool{s.starts_with(p)}
 pub fn std_bytes_eq_ignore_ascii_case(s:impl AsRef<[u8]>,a:usize,b:usize,p:String)->bool{s.as_ref()[a..b].eq_ignore_ascii_case(p.as_bytes())}

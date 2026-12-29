@@ -17,10 +17,10 @@ pub fn std_os_o_nofollow()->i32{rustix::fs::OFlags::NOFOLLOW.bits() as i32}
 pub fn std_os_io_end(a:usize,b:usize)->usize{b.min(a.saturating_add(0x7ffff000))}
 static FDS:LazyLock<Mutex<HashMap<i32,std_os_Fd>>>=LazyLock::new(Default::default);
 pub fn std_os_into_raw(f:std_os_Fd)->i32{let n=f.raw_fd();FDS.lock().unwrap().insert(n,f);n}
-pub fn std_os_from_raw(n:i32)->std_os_Fd{if n==0{return std_os_Fd(Arc::new(rustix::io::dup(std::io::stdin()).unwrap().into()))}FDS.lock().unwrap().remove(&n).unwrap()}
+pub fn std_os_from_raw(n:i32)->std_os_Fd{if n==0{return std_os_Fd(Arc::new(rustix::io::dup(std::io::stdin()).unwrap().into()))}let f=FDS.lock().unwrap().remove(&n);f.unwrap_or_else(||{assert_eq!(n,1);std_os_Fd(Arc::new(rustix::io::dup(std::io::stdout()).unwrap().into()))})}
 pub fn std_sys_close_raw(n:i32){FDS.lock().unwrap().remove(&n);}
 fn raw_file(n:i32)->Result<std_os_Fd,Errno>{if let Some(f)=FDS.lock().unwrap().get(&n){return Ok(f.clone())}std_os_open(format!("/proc/self/fd/{n}"),0,0)}
-pub fn std_os_write_raw_all(n:i32,d:&[u8])->Result<(),Errno>{#[cfg(test)] if n==1{if let Some(r)=test_write(){return r}}match n{1=>{let mut h=std::io::stdout().lock();h.write_all(d)?;h.flush()?},2=>std::io::stderr().write_all(d)?,_=>(&*raw_file(n)?.0).write_all(d)?}Ok(())}
+pub fn std_os_write_raw_all(n:i32,d:&[u8])->Result<(),Errno>{#[cfg(test)] if n==1{if let Some(r)=test_write(){return r}}match n{1=>{let mut rest=d;while !rest.is_empty(){match rustix::io::write(std::io::stdout(),rest){Ok(n)=>rest=&rest[n..],Err(rustix::io::Errno::INTR)=>continue,Err(e)=>return Err(e.into())}}},2=>std::io::stderr().write_all(d)?,_=>(&*raw_file(n)?.0).write_all(d)?}Ok(())}
 pub fn std_os_Libc_read(n:i32,d:&mut[u8])->Result<i64,Errno>{Ok((&*raw_file(n)?.0).read(d)? as i64)}
 pub trait FdOps{fn read(&self,b:&mut[u8])->Result<usize,Errno>;fn lseek(&self,n:i64,mode:i32)->Result<usize,Errno>;}
 impl FdOps for std_os_Fd{fn read(&self,b:&mut[u8])->Result<usize,Errno>{Ok((&*self.0).read(b)?)}fn lseek(&self,n:i64,mode:i32)->Result<usize,Errno>{Ok((&*self.0).seek(match mode{0=>SeekFrom::Start(n as u64),1=>SeekFrom::Current(n),_=>SeekFrom::End(n)})? as usize)}}
@@ -45,7 +45,7 @@ impl GrepByteOps for Bytes{
  fn push_scalar(&mut self,n:u32){self.extend_from_slice(char::from_u32(n).unwrap().encode_utf8(&mut[0;4]).as_bytes())}
  fn is_valid_utf8(&self)->bool{std::str::from_utf8(self).is_ok()}
  fn read_at(&mut self,n:i32,at:usize,len:usize)->Result<usize,Errno>{let f=raw_file(n)?;let start=self.len();while self.len()-start<len{let i=self.len();self.resize((i+262144).min(start+len),0);let got=f.0.read_at(&mut self[i..],(at+i-start)as u64);self.truncate(i+got.as_ref().copied().unwrap_or(0));if got?==0{break}}Ok(self.len()-start)}
- fn read_from_fd_upto(&mut self,f:std_os_Fd,len:usize)->Result<usize,Errno>{Ok((&*f.0).take(len as u64).read_to_end(self)?)}
+ fn read_from_fd_upto(&mut self,f:std_os_Fd,len:usize)->Result<usize,Errno>{let at=self.len();self.resize(at+len,0);let n=f.read(&mut self[at..]);self.truncate(at+n.as_ref().copied().unwrap_or(0));n}
  fn from_vec(v:Bytes)->Self{v}fn into_vec(self)->Bytes{self}fn with_capacity_u8(n:usize)->Self{Self::with_capacity(n)}
 }
 #[derive(Debug,Clone,Default)]pub struct std_ReadMap(Option<Arc<MapData>>);

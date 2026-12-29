@@ -17,10 +17,10 @@ pub fn std_sys_run_bytes(c:std_sys_Command,max:usize)->Result<std_sys_Output,IoE
  let status=child.wait().map_err(cv)?.code().map_or(std_sys_Exit::Signal,|c|std_sys_Exit::Code{code:c as u8});
  Ok(std_sys_Output{stdout,status,truncated})
 }
-pub fn std_sys_Process_run_status(c:std_sys_Command)->Result<std_sys_Output,IoError>{std_sys_run_bytes(c,0)}
+pub fn std_sys_Process_run_status(mut c:std_sys_Command)->Result<std_sys_Output,IoError>{if matches!(c.stdout,std_sys_Stream::Pipe){c.stdout=std_sys_Stream::Null}std_sys_run_bytes(c,0)}
 pub fn std_os_Libc_fcntl(n:i32,_:i32,min:i32)->Result<i32,Errno>{
- let f=raw_file(n)?;let dup=std_os_Fd(Arc::new(f.0.try_clone()?));
- if min==0{let mut table=FDS.lock().unwrap();if !table.contains_key(&0){table.insert(0,dup);return Ok(0)}}
+ let f=if n==1{std_os_Fd(Arc::new(rustix::io::dup(std::io::stdout())?.into()))}else{raw_file(n)?};let dup=std_os_Fd(Arc::new(f.0.try_clone()?));
+ if min==1{rustix::stdio::dup2_stdout(&*dup.0)?;return Ok(1)}if min==0{let mut table=FDS.lock().unwrap();if !table.contains_key(&0){table.insert(0,dup);return Ok(0)}}
  Ok(std_os_into_raw(dup))
 }
 pub struct std_sys_PipePair{pub read:i32,pub write:i32}

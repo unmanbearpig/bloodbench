@@ -757,13 +757,13 @@ sys::NULL_DEVICE.to_owned()
 };
 let mut probe_fd_before: std_os_Fd = (std_os_open((probe_path).to_owned(),sys::O_RDONLY,0u32))?;
 let mut probe_before: i32 = ((probe_fd_before).borrow()).raw_fd();
-std_os_close_quiet(probe_fd_before.clone());
+std_os_close_quiet(probe_fd_before);
 let mut opts: Options = (argv_opts(&(["-H".to_owned(),"-n".to_owned(),"DEEP_NEEDLE".to_owned()])))?;
 let (m1,e1,t1,o1): (bool,bool,Totals,String) = (run_seq_dir(&(root),&(opts),false))?;
 let (m16,e16,t16,o16): (bool,bool,Totals,String) = (run_par_dir(&(root),&(opts),false,16))?;
 let mut probe_fd_after: std_os_Fd = (std_os_open(probe_path.to_owned(),sys::O_RDONLY,0u32))?;
 let mut probe_after: i32 = ((probe_fd_after).borrow()).raw_fd();
-std_os_close_quiet(probe_fd_after.clone());
+std_os_close_quiet(probe_fd_after);
 assert!(((m1 && !(e1)) && (t1.matched_files == 7)));
 assert!(((((m16 == m1) && (e16 == e1)) && totals_eq(t16,t1)) && (o16 == o1)));
 assert!(if (std_os_target_os() == 2u8) {

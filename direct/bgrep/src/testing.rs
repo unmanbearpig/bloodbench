@@ -12,7 +12,7 @@ pub fn std_os_remove_all(p:String)->Result<(),Errno>{if std::path::Path::new(&p)
 pub fn std_os_windows()->bool{cfg!(windows)}
 pub fn std_os_write_all(f:std_os_Fd,d:&[u8])->Result<(),Errno>{Ok((&*f.0).write_all(d)?)}
 pub fn std_os_unlink_quiet(p:String){let _=std::fs::remove_file(p);}
-pub fn std_os_fchmod(n:i32,mode:u32)->Result<(),Errno>{Ok(rustix::fs::fchmod(&*raw_file(n)?.0,rustix::fs::Mode::from_bits_retain(mode))?)}
+pub fn std_os_fchmod(n:i32,mode:u32)->Result<(),Errno>{use std::os::unix::fs::PermissionsExt;Ok(std::fs::set_permissions(format!("/proc/self/fd/{n}"),std::fs::Permissions::from_mode(mode))?)}
 pub fn std_os_current_euid()->Option<u32>{Some(rustix::process::geteuid().as_raw())}
 pub fn std_os_Libc_open(p:String,m:i32,f:u32)->Result<i32,Errno>{Ok(std_os_into_raw(std_os_open(p,m,f)?))}
 pub fn std_os_lstat(p:String)->Result<std_sys_CStat,Errno>{Ok(metadata(std::fs::symlink_metadata(p)?))}
@@ -57,11 +57,15 @@ fn test_stderr(s:&impl std::fmt::Display)->bool{if STDIO.get()==0{return false}S
 pub fn std_sys_Stdio_Capture_clear_stderr(){STDERR.with_borrow_mut(String::clear)}
 pub fn std_sys_Stdio_Capture_stderr_text()->Result<String,IoError>{Ok(STDERR.with_borrow(Clone::clone))}
 pub fn layer(name:&str)->impl Drop{
- let prev=(TEST_TTY.get(),STDIO.get(),STDERR.take());let mut env=None;let mut root=None;
- for n in name.split(','){match n{
+ let prev=(TEST_TTY.get(),STDIO.get(),STDERR.take(),DETERMINISTIC.get());let mut env=None;let mut root=None;
+ for n in name.split(','){match n{ "std.tasks.Tasks.Deterministic"=>DETERMINISTIC.set(true),
  "EmptyEnv"|"W15Env"|"std.sys.Env.Test"=>env=Some(HashMap::new()),
  "XtermEnv"=>env=Some(bgrep_env_map_xtermenv()),"EnvCliColorForce"=>env=Some(bgrep_env_map_envclicolorforce()),"EnvCliColorZero"=>env=Some(bgrep_env_map_envclicolorzero()),"EnvTermDumb"=>env=Some(bgrep_env_map_envtermdumb()),"EnvTermDumbForced"=>env=Some(bgrep_env_map_envtermdumbforced()),"EnvNoColor"=>env=Some(bgrep_env_map_envnocolor()),"EnvNoColorEmpty"=>env=Some(bgrep_env_map_envnocolorempty()),"JFHome"=>env=Some(bgrep_env_map_jfhome()),"UserProfileOnlyEnv"=>env=Some(bgrep_env_map_userprofileonlyenv()),
  "WalkSpyFs"=>root=Some(build_spy_memfs()),"FakePipe"=>TEST_TTY.set(Some(false)),"FakeTty"=>TEST_TTY.set(Some(true)),
  "std.sys.Stdio.BrokenPipe"=>STDIO.set(32),"std.sys.Stdio.Full"=>STDIO.set(28),"std.sys.Stdio.Null"|"std.sys.Stdio.Capture"=>STDIO.set(-1),_=>()}}
- let guard=test_environment(env,root);scopeguard::guard((prev,guard),|((t,i,s),_)|{TEST_TTY.set(t);STDIO.set(i);STDERR.replace(s);})
+ let guard=test_environment(env,root);scopeguard::guard((prev,guard),|((t,i,s,det),_)|{DETERMINISTIC.set(det);TEST_TTY.set(t);STDIO.set(i);STDERR.replace(s);})
+}
+thread_local!{static DETERMINISTIC:Cell<bool>=const{Cell::new(false)};}
+pub fn std_tasks_run_workers<T:Send>(n:usize,f:impl Fn(usize)->T+Sync)->Vec<T>{
+ if DETERMINISTIC.get(){(0..n).map(f).collect()}else{direct_walk::support::std_tasks_run_workers(n,f)}
 }

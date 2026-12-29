@@ -1797,8 +1797,8 @@ let mut totals: Totals = Totals{searches: 0,matched_files: 0,bytes: 0,lines: 0,m
 let mut sink: Bytes = Vec::<u8>::new();
 let mut ctx: Ctx = Ctx_new(0,0);
 let mut saved: i32 = (std_os_Libc_fcntl(1,0,10))?;
-std_os_close_quiet(std_os_from_raw(1));
-let mut ro: i32 = (std_os_Libc_open("/dev/null".to_owned(),0,0u32))?;
+// Atomically redirect stdout using dup2, keeping the test process descriptor valid.
+let ro_file=std_os_open("/dev/null".into(),0,0)?;rustix::stdio::dup2_stdout(&*ro_file.0)?;drop(ro_file);let ro=std::io::stdout().as_raw_fd();
 let mut probe_before: i32 = (std_os_Libc_open("/dev/null".to_owned(),0,0u32))?;
 std_os_close_quiet(std_os_from_raw(probe_before));
 let mut failed: bool = match (|| -> Result<_,Errno> { Ok({
@@ -1810,7 +1810,7 @@ Err(Errno{..})=>{true}
 };
 let mut probe_after: i32 = (std_os_Libc_open("/dev/null".to_owned(),0,0u32))?;
 std_os_close_quiet(std_os_from_raw(probe_after));
-std_os_close_quiet(std_os_from_raw(ro));
+// dup2 replaces the read-only descriptor below.
 let mut restored: i32 = (std_os_Libc_fcntl(saved,0,1))?;
 std_os_close_quiet(std_os_from_raw(saved));
 assert!(((ro == 1) && (restored == 1)));

@@ -373,13 +373,13 @@ PreadBufPool_give(&mut (pool),Vec::<u8>::new());
 assert!((PreadBufPool_len(&(pool)) == 0usize));
 let mut ok_buf: Bytes = Vec::<u8>::with_capacity(4096usize);
 (ok_buf).extend_from_slice(b"stale data");
-PreadBufPool_give(&mut (pool),ok_buf.clone());
+PreadBufPool_give(&mut (pool),ok_buf);
 assert!((PreadBufPool_len(&(pool)) == 1usize));
 let mut reused: Bytes = PreadBufPool_take(&mut (pool));
 assert!((((reused).len() == 0usize) && ((reused).capacity() >= 4096usize)));
 assert!((PreadBufPool_len(&(pool)) == 0usize));
 let mut huge_buf: Bytes = Vec::<u8>::with_capacity((PREAD_MAX_RECYCLE_CAP + 4096usize));
-PreadBufPool_give(&mut (pool),huge_buf.clone());
+PreadBufPool_give(&mut (pool),huge_buf);
 assert!((PreadBufPool_len(&(pool)) == 0usize));
 let mut max_items: usize = (PREAD_MAX_POOL_BYTES / PREAD_MAX_RECYCLE_CAP);
 for _ in 0usize..((max_items + 3usize)) {

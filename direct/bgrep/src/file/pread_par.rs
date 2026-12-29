@@ -45,7 +45,7 @@ let mut c: usize = (b).capacity();
 } else {
 0usize
 };
-b.clone()
+b
 }},
 Err(_)=>{Vec::<u8>::new()}
 }
@@ -59,7 +59,7 @@ return ();
 };
 (b).clear();
 (*p).total_cap += c;
-((*p).bufs).push(b.clone());
+((*p).bufs).push(b);
 }
 
 // apps/bgrep/file/pread_par.blood:33
@@ -68,7 +68,7 @@ pub fn keep_recycled_buf(mut b: Bytes) -> Bytes {
 if ((b).capacity() > PREAD_MAX_RECYCLE_CAP) {
 Vec::<u8>::new()
 } else {
-b.clone()
+b
 }
 }
 
@@ -76,9 +76,9 @@ b.clone()
 #[inline]
 pub fn split_out_buf(mut out: Bytes) -> (Bytes,Bytes) {
 if ((out).len() == 0usize) {
-(Vec::<u8>::new(),keep_recycled_buf(out.clone()))
+(Vec::<u8>::new(),keep_recycled_buf(out))
 } else {
-(out.clone(),Vec::<u8>::new())
+(out,Vec::<u8>::new())
 }
 }
 
@@ -473,7 +473,7 @@ pub first_full_end: usize,
 
 // apps/bgrep/file/pread_par.blood:311
 pub fn render_subchunks(mut sl: &[u8],mut first_line: usize,mut track_lines: bool,mut real_start: usize,mut path: &[u8],mut opts: &Options,mut engine: &Engine,mut color: bool,mut limit: Option<usize>,mut spans: bool,mut out_in: Bytes) -> RenderedPart {
-let mut out: Bytes = out_in.clone();
+let mut out: Bytes = out_in;
 (out).clear();
 let mut ml_sum: usize = 0;
 let mut mc_sum: usize = 0;
@@ -546,8 +546,8 @@ rem_total
 } else {
 (nom_len + PREAD_PEEK)
 };
-let mut buf: Bytes = reuse_buf.clone();
-let mut rout: Bytes = reuse_out.clone();
+let mut buf: Bytes = reuse_buf;
+let mut rout: Bytes = reuse_out;
 (buf).clear();
 if ((buf).capacity() < ask_first) {
 (buf).reserve(ask_first);
@@ -560,7 +560,7 @@ Ok(value)=>value,
 Err(Errno{code: code})=>{code}
 };
 if (rerr != 0) {
-return (pread_empty(job.nom_start,job.nom_start,rerr,false),keep_recycled_buf(buf.clone()),rout.clone());
+return (pread_empty(job.nom_start,job.nom_start,rerr,false),keep_recycled_buf(buf),rout.clone());
 };
 let mut local_start: usize = if job.is_first_in_wave {
 0
@@ -569,7 +569,7 @@ let mut v0: &[u8] = (buf).as_slice();
 let mut nl0: usize = std_bytes_find_byte(&(v0),0,v0.len(),NL);
 if (nl0 >= v0.len()) {
 let mut has_nul: bool = (!(job.skip_nul) && (find_nul_range(v0,0,v0.len()) < v0.len()));
-return (pread_empty(job.nom_end,job.nom_end,0,has_nul),keep_recycled_buf(buf.clone()),rout.clone());
+return (pread_empty(job.nom_end,job.nom_end,0,has_nul),keep_recycled_buf(buf),rout.clone());
 };
 (nl0 + 1)
 };
@@ -602,7 +602,7 @@ Ok(value)=>value,
 Err(Errno{code: code})=>{code}
 };
 if (ext > 0) {
-return (pread_empty(job.nom_start,job.nom_start,ext,false),keep_recycled_buf(buf.clone()),rout.clone());
+return (pread_empty(job.nom_start,job.nom_start,ext,false),keep_recycled_buf(buf),rout.clone());
 };
 if (ext < 0) {
 local_end = (buf).len();
@@ -619,7 +619,7 @@ break ;
 let mut real_start: usize = (job.nom_start + local_start);
 let mut real_end: usize = (job.nom_start + local_end);
 if (local_start >= local_end) {
-return (pread_empty(real_start,real_start,0,false),keep_recycled_buf(buf.clone()),rout.clone());
+return (pread_empty(real_start,real_start,0,false),keep_recycled_buf(buf),rout.clone());
 };
 let mut full_view: &[u8] = (buf).as_slice();
 if !(job.skip_nul) && (find_nul_range(full_view,if job.is_first_in_wave {
@@ -627,7 +627,7 @@ if !(job.skip_nul) && (find_nul_range(full_view,if job.is_first_in_wave {
 } else {
 local_start
 },local_end) < local_end) {
-return (pread_empty(real_start,real_end,0,true),keep_recycled_buf(buf.clone()),rout.clone());
+return (pread_empty(real_start,real_end,0,true),keep_recycled_buf(buf),rout.clone());
 };
 let mut slice: &[u8] = (&(full_view)[local_start..local_end]);
 let mut limit: Option<usize> = if job.limit_one {
@@ -640,9 +640,9 @@ return match (count_block(slice,&((*opts)),&((*engine)),limit)) {
 Ok(ml)=>{{
 let mut r: PreadRes = pread_empty(real_start,real_end,0,false);
 r.matched_lines = ml;
-(r.clone(),keep_recycled_buf(buf.clone()),rout.clone())
+(r.clone(),keep_recycled_buf(buf),rout.clone())
 }},
-Err(Errno{code: code})=>{(pread_empty(real_start,real_end,code,false),keep_recycled_buf(buf.clone()),rout.clone())}
+Err(Errno{code: code})=>{(pread_empty(real_start,real_end,code,false),keep_recycled_buf(buf),rout.clone())}
 };
 };
 if job.direct_human_no_ln {
@@ -650,18 +650,18 @@ if job.direct_human_no_ln {
 return match (scan_human_block(slice,path,1,&((*opts)),&((*engine)),None,rout.clone())) {
 Ok((hh,rendered))=>{{
 let (dout,kout) = split_out_buf(rendered.clone());
-(PreadRes{real_start: real_start,real_end: real_end,matched_lines: hh.matched_lines,first_full_end: hh.last_full_end,direct_out: dout.clone(),buf: Vec::<u8>::new(),scan: Scan{lines: vec![],binary: false},errno_code: 0,saw_nul: false,nl_count: 0,matches: 0,local_start: 0,local_end: 0},keep_recycled_buf(buf.clone()),kout.clone())
+(PreadRes{real_start: real_start,real_end: real_end,matched_lines: hh.matched_lines,first_full_end: hh.last_full_end,direct_out: dout.clone(),buf: Vec::<u8>::new(),scan: Scan{lines: vec![],binary: false},errno_code: 0,saw_nul: false,nl_count: 0,matches: 0,local_start: 0,local_end: 0},keep_recycled_buf(buf),kout.clone())
 }},
-Err(Errno{code: code})=>{(pread_empty(real_start,real_end,code,false),keep_recycled_buf(buf.clone()),Vec::<u8>::new())}
+Err(Errno{code: code})=>{(pread_empty(real_start,real_end,code,false),keep_recycled_buf(buf),Vec::<u8>::new())}
 };
 };
 if job.render_in_worker {
 let mut rp: RenderedPart = render_subchunks(slice,1,false,real_start,path,&((*opts)),&((*engine)),job.color,limit,job.spans,rout.clone());
 if (rp.errno_code != 0) {
-return (pread_empty(real_start,real_end,rp.errno_code,false),keep_recycled_buf(buf.clone()),keep_recycled_buf(rp.out.clone()));
+return (pread_empty(real_start,real_end,rp.errno_code,false),keep_recycled_buf(buf),keep_recycled_buf(rp.out.clone()));
 };
 let (dout,kout) = split_out_buf(rp.out.clone());
-return (PreadRes{real_start: real_start,real_end: real_end,matched_lines: rp.matched_lines,matches: rp.matches,first_full_end: rp.first_full_end,direct_out: dout.clone(),buf: Vec::<u8>::new(),scan: Scan{lines: vec![],binary: false},errno_code: 0,saw_nul: false,nl_count: 0,local_start: 0,local_end: 0},keep_recycled_buf(buf.clone()),kout.clone());
+return (PreadRes{real_start: real_start,real_end: real_end,matched_lines: rp.matched_lines,matches: rp.matches,first_full_end: rp.first_full_end,direct_out: dout.clone(),buf: Vec::<u8>::new(),scan: Scan{lines: vec![],binary: false},errno_code: 0,saw_nul: false,nl_count: 0,local_start: 0,local_end: 0},keep_recycled_buf(buf),kout.clone());
 };
 if job.keep_scan && !(job.is_context) && !(job.limit_one) {
 let mut nl_count: usize = if job.need_lines {
@@ -671,14 +671,14 @@ count_byte_avx2(slice,NL)
 };
 let mut has_one: bool = match (count_block(slice,&((*opts)),&((*engine)),Some(1))) {
 Ok(c)=>{(c > 0)},
-Err(Errno{code: code})=>{return (pread_empty(real_start,real_end,code,false),keep_recycled_buf(buf.clone()),rout.clone())}
+Err(Errno{code: code})=>{return (pread_empty(real_start,real_end,code,false),keep_recycled_buf(buf),rout.clone())}
 };
 if has_one {
 return (PreadRes{real_start: real_start,real_end: real_end,nl_count: nl_count,matched_lines: 1,direct_out: Vec::<u8>::new(),buf: buf.clone(),local_start: local_start,local_end: local_end,scan: Scan{lines: vec![],binary: false},errno_code: 0,saw_nul: false,matches: 0,first_full_end: 0},Vec::<u8>::new(),rout.clone());
 };
 let mut r: PreadRes = pread_empty(real_start,real_end,0,false);
 r.nl_count = nl_count;
-return (r.clone(),keep_recycled_buf(buf.clone()),rout.clone());
+return (r.clone(),keep_recycled_buf(buf),rout.clone());
 };
 let mut found_res: Result<Scan,i32> = match (|| -> Result<_,Errno> { Ok({
 Ok((scan_block(slice,&((*opts)),&((*engine)),limit,job.spans))?)
@@ -688,7 +688,7 @@ Err(Errno{code: code})=>{Err(code)}
 };
 let mut found: Scan = match found_res.clone() {
 Ok(f)=>{f.clone()},
-Err(code)=>{return (pread_empty(real_start,real_end,code,false),keep_recycled_buf(buf.clone()),rout.clone())}
+Err(code)=>{return (pread_empty(real_start,real_end,code,false),keep_recycled_buf(buf),rout.clone())}
 };
 let mut matched_lines: usize = (found.lines).len();
 let mut matches: usize = if job.spans {
@@ -710,13 +710,13 @@ if job.is_context && (matched_lines == 0) {
 if ((*opts).before == 0) {
 let mut r: PreadRes = pread_empty(real_start,real_end,0,false);
 r.nl_count = nl_count;
-return (r.clone(),keep_recycled_buf(buf.clone()),rout.clone());
+return (r.clone(),keep_recycled_buf(buf),rout.clone());
 };
 let (fl,tpos) = tail_lines_start(slice,(*opts).before);
 if (fl == (*opts).before) && ((job.need_lines || (tpos > 0))) && ((slice.len() - tpos) <= RENDER_SUB_CHUNK) {
 let mut tbuf: Bytes = Vec::<u8>::with_capacity((slice.len() - tpos));
 (tbuf).extend_from_slice(&((&(slice)[tpos..slice.len()])));
-return (PreadRes{real_start: real_start,real_end: real_end,nl_count: nl_count,first_full_end: tpos,direct_out: tbuf.clone(),buf: Vec::<u8>::new(),scan: Scan{lines: vec![],binary: false},errno_code: 0,saw_nul: false,matched_lines: 0,matches: 0,local_start: 0,local_end: 0},keep_recycled_buf(buf.clone()),rout.clone());
+return (PreadRes{real_start: real_start,real_end: real_end,nl_count: nl_count,first_full_end: tpos,direct_out: tbuf.clone(),buf: Vec::<u8>::new(),scan: Scan{lines: vec![],binary: false},errno_code: 0,saw_nul: false,matched_lines: 0,matches: 0,local_start: 0,local_end: 0},keep_recycled_buf(buf),rout.clone());
 };
 return (PreadRes{real_start: real_start,real_end: real_end,nl_count: nl_count,direct_out: Vec::<u8>::new(),buf: buf.clone(),local_start: local_start,local_end: local_end,scan: Scan{lines: vec![],binary: false},errno_code: 0,saw_nul: false,matched_lines: 0,matches: 0,first_full_end: 0},Vec::<u8>::new(),rout.clone());
 };
@@ -728,7 +728,7 @@ r.nl_count = nl_count;
 r.matched_lines = matched_lines;
 r.matches = matches;
 r.first_full_end = first_full_end;
-(r.clone(),keep_recycled_buf(buf.clone()),rout.clone())
+(r.clone(),keep_recycled_buf(buf),rout.clone())
 }
 }
 

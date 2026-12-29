@@ -127,7 +127,7 @@ pub struct cli_Usage{pub kind:UsageKind,pub message:String}
 pub fn cli_describe(_:String)->cli_Spec{cli_Spec}
 pub fn cli_with_version(s:cli_Spec,_:&str)->cli_Spec{s}
 fn flag_id(t:&[u8])->Option<usize>{FLAGS.iter().position(|&(_,long,short,_)|if let Some(l)=t.strip_prefix(b"--"){l==long.as_bytes()}else{!short.is_empty()&&t.get(1..)==Some(short.as_bytes())})}
-pub fn cli_next_value_words_bytes(_:cli_Spec,t:impl AsRef<[u8]>)->usize{flag_id(t.as_ref()).is_some_and(|k|FLAGS[k].3) as usize}
+pub fn cli_next_value_words_bytes(_:cli_Spec,t:impl AsRef<[u8]>)->usize{if t.as_ref()==b"--completions"{return 1}flag_id(t.as_ref()).is_some_and(|k|FLAGS[k].3) as usize}
 pub fn cli_matches_bytes(spec:cli_Spec,args:&[Bytes])->Result<cli_Matches,cli_Usage>{
  let mut hits=Vec::new();let mut words=args.iter();let mut positional=false;
  let err=|message|cli_Usage{kind:UsageKind::Error,message};

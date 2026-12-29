@@ -909,7 +909,7 @@ elapsed_since((*st).start_ns)
 };
 return Ok(FileHit{matched: false,matched_lines: 0,matches: 0,searched: (*st).base,bytes_printed: 0,elapsed_ns: elapsed_ns});
 };
-if !((*opts).quiet) && (matches!((*opts).mode,Mode::Lines)) && ((((*opts).before > 0) || (*opts).passthru)) {
+if (nul_abs < READ_BLOCK || !matches!(origin, PathOrigin::Explicit) || (*opts).passthru) && !((*opts).quiet) && (matches!((*opts).mode,Mode::Lines)) && ((((*opts).before > 0) || (*opts).passthru)) {
 let mut lim: usize = if (nul_abs <= (*st).base) {
 0
 } else if ((nul_abs - (*st).base) < ((*carry)).len()) {

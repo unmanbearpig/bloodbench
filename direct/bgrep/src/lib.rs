@@ -2021,3 +2021,5 @@ include!("walk/unsorted.rs");
 include!("walk/workers.rs");
 use support::{std_sys_command,std_sys_arg,std_sys_Process_run_status};
 #[cfg(test)]include!("verify.rs");
+#[cfg(test)]use std::os::fd::AsRawFd;
+#[cfg(test)]use support::std_tasks_run_workers;
