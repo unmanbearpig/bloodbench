@@ -6,14 +6,19 @@ words=set('as async await abstract become box const crate do dyn enum extern fal
 def ident(n):
     return '_'+n if n in words else n.replace('.','_').replace('r#','')
 def norm(t):
-    return t.replace('regex.ucd.','').replace('regex.','').replace('std.Option','Option').replace('std.Vec','Vec').replace('std.bytes.Bytes','Bytes').replace('std.Malformed','Malformed').replace('std.text.Char','BChar').replace('std.Ordering','Ordering')
+    return t.replace('std.r#test.', 'std.test.').replace('std.Result','Result').replace('std.os.Errno','Errno').replace('std.os.RawDirent','RawDirent').replace('std.sys.IoError','IoError').replace('std.sync.ChannelClosed','ChannelClosed').replace('regex.ucd.','').replace('regex.','').replace('std.Option','Option').replace('std.Vec','Vec').replace('std.bytes.Bytes','Bytes').replace('std.Malformed','Malformed').replace('std.text.Char','BChar').replace('std.Ordering','Ordering')
 def rust(t):
     t=norm(t)
     if not t:return '_'
+    if t.startswith('|[|'):return 'dyn Fn(&[u8])->bool'
+    if t.startswith('||'):return 'dyn Fn()'
+    if t.startswith('std.Result'):t=t[4:]
+    if t=='std.sync.WaitFlag':return 'WaitFlag'
     if t=='str':return 'String'
     if t.startswith('[&str;'):return t.replace('&str',"&'static str")
     if t=='&str':return "&'static str"
     if t.startswith('[') and ';' not in t:return '&['+rust(t[1:-1])+']'
+    if t=='simd<u32,4>':return 'U32x4'
     if t.startswith('simd<'):return 'Lane<'+t.split(',')[1].rstrip('>')+'>'
     t=re.sub(r'\bstr\b','String',t)
     t=re.sub(r'\bu64\b','usize',t)
@@ -43,6 +48,8 @@ class Module:
         self.items=items
         self.names={i.name:i for i in items if i.kind!='test'}
         self.variants=defaultdict(list)
+        self.pkg=items[0].ns.split('.')[0]
+        self.external={'std.sys.IoKind','std.sys.FileKind','std.path.PathFlavor','std.sync.Ordering','std.sys.OpenHow','std.os.DirPin','std.sys.CStat','std.sys.Stat'}
         self.copies=set(['bool','u64','usize','i8','u8','i16','u16','u32','i32','i64','u128','i128','f64','f32','()','&str','Ordering','BChar',''])
         for i in items:
             i.ret=norm(i.ret)
@@ -56,7 +63,7 @@ class Module:
             if i.kind=='const' and i.ret.startswith('[str;'):i.ret=i.ret.replace('[str;','[&str;')
     @lru_cache(None)
     def copy(self,t):
-        if t in self.copies or t.startswith(('simd<','[')):return True
+        if t in self.external or t in self.copies or t.startswith(('simd<','[')):return True
         if t.startswith('Option<'):return self.copy(elem(t))
         if t.startswith('('):return all(self.copy(a) for a in split(t[1:-1]))
         return False
@@ -73,6 +80,7 @@ class Module:
             if '.' in n:return n.rsplit('.',1)
             return (n,'')
         v=n[1:]
+        if ty in self.external:return ty,v
         if v in ['Some','None'] and ty.startswith('Option'):return 'Option',v
         if v in ['Ok','Err']:return 'Result',v
         if ty=='ByteMode':return ty,v
@@ -122,6 +130,7 @@ class Module:
         s,got=self.expr(x,t,place=True)
         if t=='[u8]' and got in ('str','&str'):return '('+s+').as_bytes()'
         if t=='[u8]' and got=='[u8]' and (s.startswith('b"') or s in self.vars):return s
+        if t=='str' and s in self.borrowed:return s
         if not mut and (s.startswith(('"','r"','b"','r#')) and got in ('str','&str','[u8]') and not s.endswith(')')):return s
         return ('&mut ' if mut else '&')+'('+s+')'
     def arg(self,x,t,m=''):
@@ -136,6 +145,8 @@ class Module:
         n=norm(n)
         if n in ('std.u64.MAX','std.u32.MAX','std.u16.MAX','std.u8.MAX','std.i64.MAX'):return rust(n[4:-4])+'::MAX',n[4:-4]
         if n=='UCD_SC_CONST_OK':return 'ucd_sc_const_smoke()','bool'
+        if n.startswith('std.os.') and n.split('.')[-1].isupper():return 'sys::'+n.split('.')[-1],'i32'
+        if n=='std.i64.MIN':return 'i64::MIN','i64'
         if n.startswith('std.hash.'):return n.split('.')[-1],'u64'
         if n.startswith('Ordering.'):return 'Ordering::'+n[9:],'Ordering'
         if '.' in n and n.split('.')[0] in self.names and self.names[n.split('.')[0]].kind=='const':
@@ -189,6 +200,7 @@ class Module:
         fs=(d.variants.get(v,[]) if v else d.args) if d else []
         head=ident(ty)+('::'+ident(v) if v else '')
         if v and not fs and (not args or args[0].k=='base'):return head,ty
+        if not v and pat and args and args[-1].k=='base' and not d:pass
         if not v and not args and pat and not fs:return head+'{}',ty
         fields={k:(norm(t),ds) for k,t,m,ds in fs}
         supplied=set();out=[];base=False
@@ -289,6 +301,7 @@ class Module:
                 if name.endswith('one'):return 'vec!['+arg(0,et)+']',kind
                 if name.endswith('filled'):return 'vec!['+arg(1,et)+';'+arg(0,'u64')+']',kind
                 return prefix+('::new()' if not xs else '::with_capacity('+arg(0,'u64')+')'),kind
+            if name=='std.simd.u32x4.splat':return 'U32x4::splat('+arg(0)+')','simd<u32,4>'
             if name.startswith('std.simd.'):
                 width='32' if 'x32' in name else '16';ret='simd<u8,'+width+'>'
                 meth=name.split('.')[-1]
@@ -320,11 +333,17 @@ class Module:
         if obj:
             base='('+val+')'
             sub=elem(t)
+            if self.pkg!='regex' and name in ('open_dir_at_in','open_dir_at_nofollow_in','fstatat_in','read_chunk','next_in_chunk'):
+                args=[ref(j,mut=True) if z.k=='prefix' and z.v=='mut' else ref(j) if j==0 and name!='read_chunk' else arg(j) for j,z in enumerate(xs)]
+                return base+'.'+name+'('+','.join(args)+')',want
             if name=='mode' and t=='std.bytes.ByteSet':return base+'.mode()','ByteMode'
             if name=='sort_u64':return base+'.sort_unstable()','()'
             if name in ('lookup_str','get_cloned'):return base+'.get::<str>('+ref(0,'str')+').cloned()','Option<u64>'
             if name=='contains' and t.startswith('std.Set'):return base+'.contains('+ref(0)+')','bool'
             if name=='slice_u8':return '(&'+base+'['+arg(0)+'..'+arg(1)+'])','[u8]'
+            if name=='with' and t.startswith('std.sync.Mutex'):
+                return base+'.with('+arg(0)+')',want
+            if name=='contains' and t.startswith(('Vec<','buf<','[')):return base+'.contains(&('+arg(0)+'))','bool'
             if name=='get' and not t.startswith(('std.Map','std.Set')):return base+'['+arg(0,'u64')+']'+('' if place or self.copy(sub) else '.clone()'),sub
             if name=='set' and len(xs)==2:return base+'['+arg(0,'u64')+'] = '+arg(1,sub),'()'
             if name=='slice_mut':return '{let end='+arg(1)+';&mut '+base+'['+arg(0)+'..end]}','&mut'
@@ -353,10 +372,13 @@ class Module:
                 return base+'.'+('count_ones' if name=='popcount' else name)+'()','u32'
             return base+'.'+ident(name)+'('+allargs()+')',t if name.startswith(('wrapping_','saturating_','swizzle','rotate_')) else want
         if name=='std.enc.hex_digit_upper':return 'std_enc_hex_digit_upper(('+arg(0)+') as u8)','u8'
+        if name=='std.mem.replace':return 'std::mem::replace('+ref(0,mut=True)+','+arg(1)+')',want
         if name.startswith('std.'):
             args=[]
             for j,z in enumerate(xs):
-                if z.k=='prefix' and z.v=='mut':args.append(ref(j,mut=True))
+                if name in ('std.path.join','std.path.normalize','std.sys.Fs.write','std.sys.Fs.make_dir_all','std.sys.Fs.remove_tree','std.sys.Fs.exists','std.sys.Fs.list','std.sys.Fs.read_text','std.sys.Fs.read_into','std.sys.Fs.stat','std.sys.Fs.resolve','std.sys.Fs.remove','std.sys.Fs.open','std.sys.write_text','std.sys.Env.var','std.os.DirFd.open_dir','std.text.ascii_lower_str','std.text.eq_ignore_ascii_case','std.text.split','std.sys.io_of','std.os.DirFd.open_path_bytes','std.sys.io','std.sys.arg','std.sys.command') and ((j==0 and name not in ('std.sys.io_of','std.sys.io','std.sys.arg')) or (j==1 and name in ('std.path.join','std.text.eq_ignore_ascii_case','std.sys.Fs.write','std.sys.write_text','std.sys.io','std.sys.io_of','std.sys.arg'))):
+                    args.append(ref(j,'[u8]' if name=='std.sys.Fs.write' and j==1 else 'str'))
+                elif z.k=='prefix' and z.v=='mut':args.append(ref(j,mut=True))
                 elif (j==0 and name.startswith(('std.bytes.','std.text.')) and name not in ('std.text.ascii_lower','std.text.from_scalar','std.text.lower_char','std.text.scalar_len','std.text.is_ascii_alpha','std.text.is_ascii_alnum','std.text.is_ascii_digit','std.text.is_whitespace')) or (j==1 and name in ('std.bytes.eq',)):args.append(ref(j))
                 else:args.append(arg(j))
             ty={'std.text.from_scalar':'str','std.text.ascii_lower':'u8','std.bytes.utf8_step':'Result<BChar,Malformed>','std.bytes.to_str':'Result<str,Malformed>'}.get(name,want)
@@ -497,7 +519,8 @@ class Module:
             if caught:
                 inner=a[0].a[0] if a[0].k=='prefix' else a[0]
                 er=a[1][0][0].v if a[1] else ''
-                if er=='_' or (er[:1].islower() and '.' not in er):er='Refused'
+                if er=='_' or (er[:1].islower() and '.' not in er):er='Refused' if self.pkg=='regex' else '_'
+                if er=='std.sys.IoError' and any(x.v=='std.Malformed' for x,_,_ in a[1]):er='ReadError'
                 if inner.k=='block':
                     s='(|| -> Result<_,'+rust(er)+'> { Ok('+self.expr(inner,want)[0]+') })()';t=er
                 else:
@@ -509,15 +532,23 @@ class Module:
             for pat,g,val in a[1]:
                 scope=self.vars.copy();refs=self.borrowed.copy()
                 p=self.pattern(pat,t)
-                if caught:p='Err('+p+')'
+                if caught:
+                    if er=='ReadError':p=('ReadError::Bad('+p+')' if pat.v=='std.Malformed' else 'ReadError::Io('+p+')')
+                    p='Err('+p+')'
                 if g:p+=' if '+self.expr(g,'bool')[0]
                 action=self.expr(val,want)[0]
                 arms.append(p+'=>{'+action+'}')
                 self.vars=scope;self.borrowed=refs
             return 'match '+s+' {\n'+',\n'.join(arms)+'\n}',want
-        if k=='provide':return self.expr(a[0],want)
-        if k=='defer':return 'defer!('+sub(0)+')','()'
+        if k=='provide':
+            val,t=self.expr(a[0],want)
+            if self.pkg in ('walk','bgrep'):val='{let _layers = layer('+repr(str(v)).replace("'",'"')+');'+val+'}'
+            return val,t
+        if k=='defer':return 'defer!('+sub(0,'()')+')','()'
         if k=='closure':
+            if len(a[0])>1 and a[0][0][0]=='mut':
+                n=a[0][1][0];self.var(n,'DigBank');self.borrowed.add(n)
+                return '|'+n+'|'+sub(1,v),want
             for n,t in a[0]:self.var(n,t)
             return '|'+','.join(n for n,t in a[0])+'|'+sub(1,v),want
         if k=='callback':

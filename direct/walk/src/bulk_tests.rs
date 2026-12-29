@@ -85,27 +85,27 @@ if (((ret_file & DARWIN_ATTR_FILE_ALLOCSIZE)) != 0u32) {
 if (((ret_file & DARWIN_ATTR_FILE_DATALENGTH)) != 0u32) {
 ((*buf)).push_u64_le(dlen);
 };
-mock_finish(&mut ((*buf)),start,ref_at,ret_cmn,ret_dir,ret_file,&(name));
+mock_finish(&mut ((*buf)),start,ref_at,ret_cmn,ret_dir,ret_file,name);
 }
 
 // pkg/walk/bulk_tests.blood:80
 pub fn mock_file_rec(mut buf: &mut Bytes,mut name: &str) -> () {
-mock_rec(&mut ((*buf)),&(name),MOCK_CMN,MOCK_DIR,MOCK_FILE,0u32,16777230u32,1u32,1_700_000_000i64,500_000_000i64,0x0000_81A4u32,0u32,424242usize,0u32,0usize,1u32,8192usize,4096usize);
+mock_rec(&mut ((*buf)),name,MOCK_CMN,MOCK_DIR,MOCK_FILE,0u32,16777230u32,1u32,1_700_000_000i64,500_000_000i64,0x0000_81A4u32,0u32,424242usize,0u32,0usize,1u32,8192usize,4096usize);
 }
 
 // pkg/walk/bulk_tests.blood:89
 pub fn mock_dir_rec(mut buf: &mut Bytes,mut name: &str,mut dir_alloc: usize,mut mount: u32) -> () {
-mock_rec(&mut ((*buf)),&(name),MOCK_CMN,MOCK_DIR,MOCK_FILE,0u32,16777230u32,2u32,1_700_000_100i64,0i64,0x0000_41EDu32,0u32,7usize,mount,dir_alloc,1u32,dir_alloc,96usize);
+mock_rec(&mut ((*buf)),name,MOCK_CMN,MOCK_DIR,MOCK_FILE,0u32,16777230u32,2u32,1_700_000_100i64,0i64,0x0000_41EDu32,0u32,7usize,mount,dir_alloc,1u32,dir_alloc,96usize);
 }
 
 // pkg/walk/bulk_tests.blood:98
 pub fn mock_symlink_rec(mut buf: &mut Bytes,mut name: &str,mut target_len: usize) -> () {
-mock_rec(&mut ((*buf)),&(name),MOCK_CMN,MOCK_DIR,MOCK_FILE,0u32,16777230u32,5u32,1_700_000_200i64,0i64,0x0000_A1FFu32,0u32,9usize,0u32,0usize,1u32,0usize,target_len);
+mock_rec(&mut ((*buf)),name,MOCK_CMN,MOCK_DIR,MOCK_FILE,0u32,16777230u32,5u32,1_700_000_200i64,0i64,0x0000_A1FFu32,0u32,9usize,0u32,0usize,1u32,0usize,target_len);
 }
 
 // pkg/walk/bulk_tests.blood:107
 pub fn mock_error_rec(mut buf: &mut Bytes,mut name: &str,mut err: u32) -> () {
-mock_rec(&mut ((*buf)),&(name),((DARWIN_ATTR_CMN_RETURNED_ATTRS | DARWIN_ATTR_CMN_ERROR) | DARWIN_ATTR_CMN_NAME),0u32,0u32,err,0u32,0u32,0i64,0i64,0u32,0u32,0usize,0u32,0usize,0u32,0usize,0usize);
+mock_rec(&mut ((*buf)),name,((DARWIN_ATTR_CMN_RETURNED_ATTRS | DARWIN_ATTR_CMN_ERROR) | DARWIN_ATTR_CMN_NAME),0u32,0u32,err,0u32,0u32,0i64,0i64,0u32,0u32,0usize,0u32,0usize,0u32,0usize,0usize);
 }
 
 // pkg/walk/bulk_tests.blood:114
@@ -305,7 +305,7 @@ fn test_bulk_tests_260() -> Result<(),TestError> {
 assert!((bulk_mtime_ns(1_700_000_000i64,500_000_000i64) == 1_700_000_000_500_000_000i64));
 assert!((bulk_mtime_ns(0i64,0i64) == 0i64));
 assert!((bulk_mtime_ns(i64::MAX,0i64) == i64::MAX));
-assert!((bulk_mtime_ns(std_i64::MIN,0i64) == std_i64::MIN));;
+assert!((bulk_mtime_ns(i64::MIN,0i64) == i64::MIN));;
 Ok(())
 }
 
@@ -373,14 +373,14 @@ Ok(())
 /// list_dir_bulk preserves decoded inode numbers matching the cursor path
 #[test]
 fn test_bulk_tests_321() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.os.FdAtSys,walk.DarwinBulkSys,std.os.Libc");{
 let mut root: String = (fresh("bulk-ino"))?;
 defer!({
-let _ = std_sys_Fs_remove_tree(root.to_owned())
+let _ = std_sys_Fs_remove_tree(&(root));
 });
-(std_sys_Fs_write(std_path_join(root.to_owned(),"a.bin".to_owned()),bytes("hello")))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"empty".to_owned())))?;
-let mut dir: std_os_DirFd = (std_os_DirFd_open_dir(root.to_owned()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"a.bin")),&(bytes("hello"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),"empty"))))?;
+let mut dir: std_os_DirFd = (std_os_DirFd_open_dir(&(root)))?;
 defer!(std_os_DirFd_close_quiet(dir.clone()));
 let mut cfg: RawListConfig = RawListConfig{sort_entries: true,want_meta: false,scan_ignore_dots: true,files_and_dirs_only: false,drop_hidden: false,drop_hidden_dirs: false,nul_terminate: false,filter_files: false,follow: false};
 let mut c_dent: Bytes = (RAW_DIRENT_CHUNK).zeroed();
@@ -396,7 +396,7 @@ if std_bytes_eq(&((&(c_names)[(it.off as usize)..((it.off as usize) + (it.len as
 cursor_ino = it.ino;
 };
 };
-let mut st_ino: usize = std_sys_stat_ino(((dir).fstatat_bytes(b"a.bin",std_os::AT_SYMLINK_NOFOLLOW))?);
+let mut st_ino: usize = std_sys_stat_ino(((dir).fstatat_bytes(b"a.bin",sys::AT_SYMLINK_NOFOLLOW))?);
 let mut want_ino: usize = if std_os_linux() {
 assert!(((cursor_ino != 0usize) && (cursor_ino == st_ino)));
 cursor_ino
@@ -405,40 +405,40 @@ st_ino
 } else {
 424242usize
 };
-let mut empty_dir: std_os_DirFd = (std_os_DirFd_open_dir(std_path_join(root.to_owned(),"empty".to_owned())))?;
+let mut empty_dir: std_os_DirFd = (std_os_DirFd_open_dir(&(std_path_join(&(root),"empty"))))?;
 defer!(std_os_DirFd_close_quiet(empty_dir.clone()));
 let mut b_dent: Bytes = Vec::<u8>::new();
 mock_rec(&mut (b_dent),"a.bin",MOCK_CMN,MOCK_DIR,MOCK_FILE,0u32,16777230u32,1u32,1_700_000_000i64,0i64,0x0000_81A4u32,0u32,want_ino,0u32,0usize,1u32,4096usize,5usize);
 let mut b_names: Bytes = Vec::<u8>::new();
 let mut b_items: Vec<RawDirItem> = Vec::<RawDirItem>::new();
-let mut bulk_err: Option<i32> = match (|| -> Result<_,Refused> { Ok({
+let mut bulk_err: Option<i32> = match (|| -> Result<_,Errno> { Ok({
 let _ = (list_dir_bulk(&(empty_dir),cfg,&(|_leaf|{
 true
 }),1i32,&mut (b_dent),&mut (b_names),&mut (b_items)))?;
 None
 }) })() {
 Ok(value)=>value,
-Err(std_os::Errno{code: code})=>{Some(code)}
+Err(Errno{code: code})=>{Some(code)}
 };
 if (std_os_target_os() == 1u8) {
 assert!(matches!(bulk_err,None));
 } else {
-assert!((if let Some(code) = (bulk_err) && (code == std_os::ENOSYS) {true}else{false}));
+assert!((if let Some(code) = (bulk_err) && (code == sys::ENOSYS) {true}else{false}));
 };
 assert!(((b_items).len() == 1usize));
 let mut got: RawDirItem = (b_items)[0];
 assert!(std_bytes_eq(&((&(b_names)[(got.off as usize)..((got.off as usize) + (got.len as usize))])),b"a.bin"));
 assert!(((got.ino == want_ino) && (got.ino != 0usize)));
-};;
+}};;
 Ok(())
 }
 
 // pkg/walk/bulk_tests.blood:383
-pub fn assert_bulk_result(mut res: &Result<DirMeta,std_os_Errno>) -> () {
+pub fn assert_bulk_result(mut res: &Result<DirMeta,Errno>) -> () {
 if (std_os_target_os() == 1u8) {
 assert!(matches!((*res),Ok(_)));
 } else {
-assert!((if let Err(e) = ((*res).clone()) && (e.code == std_os::ENOSYS) {true}else{false}));
+assert!((if let Err(e) = ((*res).clone()) && (e.code == sys::ENOSYS) {true}else{false}));
 };
 }
 
@@ -446,20 +446,20 @@ assert!((if let Err(e) = ((*res).clone()) && (e.code == std_os::ENOSYS) {true}el
 /// list_dir_bulk falls back to fstatat when any DARWIN_FILE_ATTRS_REQUIRED bit is missing
 #[test]
 fn test_bulk_tests_391() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.os.FdAtSys,walk.DarwinBulkSys,std.os.Libc");{
 let mut root: String = (fresh("bulk-req-file"))?;
 defer!({
-let _ = std_sys_Fs_remove_tree(root.to_owned())
+let _ = std_sys_Fs_remove_tree(&(root));
 });
-(std_sys_Fs_write(std_path_join(root.to_owned(),"a.bin".to_owned()),bytes("hello")))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"empty".to_owned())))?;
-let mut dir: std_os_DirFd = (std_os_DirFd_open_dir(root.to_owned()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"a.bin")),&(bytes("hello"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),"empty"))))?;
+let mut dir: std_os_DirFd = (std_os_DirFd_open_dir(&(root)))?;
 defer!(std_os_DirFd_close_quiet(dir.clone()));
-let mut empty_dir: std_os_DirFd = (std_os_DirFd_open_dir(std_path_join(root.to_owned(),"empty".to_owned())))?;
+let mut empty_dir: std_os_DirFd = (std_os_DirFd_open_dir(&(std_path_join(&(root),"empty"))))?;
 defer!(std_os_DirFd_close_quiet(empty_dir.clone()));
-let mut st: std_sys_CStat = ((dir).fstatat_bytes(b"a.bin",std_os::AT_SYMLINK_NOFOLLOW))?;
-let mut sm: std_sys_Stat = std_sys_stat_meta(st.clone());
-let mut blocks: i64 = std_sys_stat_blocks(st.clone());
+let mut st: std_sys_CStat = ((dir).fstatat_bytes(b"a.bin",sys::AT_SYMLINK_NOFOLLOW))?;
+let mut sm: std_sys_Stat = std_sys_stat_meta(st);
+let mut blocks: i64 = std_sys_stat_blocks(st);
 let mut want_disk: usize = if (blocks > 0i64) {
 ((blocks as usize) * 512usize)
 } else {
@@ -500,6 +500,6 @@ true
 }),1i32,&mut (ok_dent),&mut (ok_names),&mut (ok_items))));
 assert!(((ok_items).len() == 1usize));
 assert!((((((ok_items)[0]).meta).present && ((((ok_items)[0]).meta).size == 999usize)) && ((((ok_items)[0]).meta).disk == 4096usize)));
-};;
+}};;
 Ok(())
 }

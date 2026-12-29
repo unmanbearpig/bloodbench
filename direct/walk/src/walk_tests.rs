@@ -5,53 +5,53 @@ pub fn bytes(mut s: &str) -> Vec<u8> {
 }
 
 // pkg/walk/walk_tests.blood:11
-pub fn fresh(mut name: &str) -> Result<String,std_sys_IoError> {
+pub fn fresh(mut name: &str) -> Result<String,IoError> {
 Ok({let mut root: String = format!("/tmp/walk-test-{}",name);
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-(std_sys_Fs_make_dir_all(root.to_owned()))?;
+(std_sys_Fs_remove_tree(&(root)))?;
+(std_sys_Fs_make_dir_all(&(root)))?;
 root.to_owned()})
 }
 
 // pkg/walk/walk_tests.blood:20
-pub fn fresh_abs(mut name: &str) -> Result<String,std_sys_IoError> {
+pub fn fresh_abs(mut name: &str) -> Result<String,IoError> {
 Ok({let mut root: String = if (std_os_target_os() == 2u8) {
-(std_sys_Fs_make_dir_all("/tmp".to_owned()))?;
-let mut base: String = match (|| -> Result<_,Refused> { Ok({
-(std_sys_Fs_resolve("/tmp".to_owned()))?
+(std_sys_Fs_make_dir_all("/tmp"))?;
+let mut base: String = match (|| -> Result<_,IoError> { Ok({
+(std_sys_Fs_resolve("/tmp"))?
 }) })() {
 Ok(value)=>value,
-Err(std_sys::IoError)=>{"/tmp".to_owned()}
+Err(IoError{..})=>{"/tmp".to_owned()}
 };
-std_path_join(base.to_owned(),format!("walk-test-{}",name))
+std_path_join(&(base),&(format!("walk-test-{}",name)))
 } else {
 format!("/tmp/walk-test-{}",name)
 };
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-(std_sys_Fs_make_dir_all(root.to_owned()))?;
+(std_sys_Fs_remove_tree(&(root)))?;
+(std_sys_Fs_make_dir_all(&(root)))?;
 root.to_owned()})
 }
 
 // pkg/walk/walk_tests.blood:35
-pub fn fixture(mut root: &str) -> Result<(),std_sys_IoError> {
-Ok({(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"src/nested".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"build".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".hid".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".git/info".to_owned())))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),bytes("*.log\n!keep.log\nbuild/\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".ignore".to_owned()),bytes("secret.txt\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".git/info/exclude".to_owned()),bytes("scratch.txt\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"src/.gitignore".to_owned()),bytes("*.rs\n!main.rs\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"keep.log".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"a.log".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"README.md".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"scratch.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"secret.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"build/x.rs".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".hid/h.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"src/main.rs".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"src/nested/deep.rs".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"src/nested/a.log".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"src/nested/keep.log".to_owned()),bytes("x")))?;})
+pub fn fixture(mut root: &str) -> Result<(),IoError> {
+Ok({(std_sys_Fs_make_dir_all(&(std_path_join(root,"src/nested"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(root,"build"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(root,".hid"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(root,".git/info"))))?;
+(std_sys_Fs_write(&(std_path_join(root,".gitignore")),&(bytes("*.log\n!keep.log\nbuild/\n"))))?;
+(std_sys_Fs_write(&(std_path_join(root,".ignore")),&(bytes("secret.txt\n"))))?;
+(std_sys_Fs_write(&(std_path_join(root,".git/info/exclude")),&(bytes("scratch.txt\n"))))?;
+(std_sys_Fs_write(&(std_path_join(root,"src/.gitignore")),&(bytes("*.rs\n!main.rs\n"))))?;
+(std_sys_Fs_write(&(std_path_join(root,"keep.log")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(root,"a.log")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(root,"README.md")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(root,"scratch.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(root,"secret.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(root,"build/x.rs")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(root,".hid/h.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(root,"src/main.rs")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(root,"src/nested/deep.rs")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(root,"src/nested/a.log")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(root,"src/nested/keep.log")),&(bytes("x"))))?;})
 }
 
 // pkg/walk/walk_tests.blood:58
@@ -61,7 +61,7 @@ let mut out: Vec<String> = Vec::<String>::new();
 {loop {
 match Walk_next(&mut (w)) {
 Some(e)=>{{
-if let std_sys_FileKind::File = (e.kind.clone()) {
+if let std_sys_FileKind::File = (e.kind) {
 (out).push(e.rel.to_owned());
 };
 }},
@@ -69,7 +69,7 @@ None=>{break }
 };
 }};
 (out).sort_by(|a,b|{
-(a).cmp(b.to_owned())
+(a).cmp(b)
 });
 out.clone()
 }
@@ -384,12 +384,12 @@ Ok(())
 /// a walk applies nested, negated, .ignore and .git/info/exclude rules
 #[test]
 fn test_walk_tests_360() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("nested"))?;
 (fixture(&(root)))?;
 assert!(same(&(files(&(one_root(&(root))))),&(vec!["README.md".to_owned(),"keep.log".to_owned(),"src/main.rs".to_owned(),"src/nested/keep.log".to_owned()])));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -397,29 +397,29 @@ Ok(())
 /// walking a subdir inherits parent .git, .gitignore, info/exclude, .ignore and .rgignore
 #[test]
 fn test_walk_tests_369() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("ancestors"))?;
-let mut repo: String = std_path_join(root.to_owned(),"repo".to_owned());
-let mut sub: String = std_path_join(repo.to_owned(),"sub".to_owned());
-let mut deep: String = std_path_join(sub.to_owned(),"deep".to_owned());
-(std_sys_Fs_make_dir_all(std_path_join(repo.to_owned(),".git/info".to_owned())))?;
-(std_sys_Fs_make_dir_all(deep.to_owned()))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),bytes("*.outer_git\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".ignore".to_owned()),bytes("*.outer_ig\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".rgignore".to_owned()),bytes("*.outer_rg\n")))?;
-(std_sys_Fs_write(std_path_join(repo.to_owned(),".git/info/exclude".to_owned()),bytes("*.excl\n")))?;
-(std_sys_Fs_write(std_path_join(repo.to_owned(),".gitignore".to_owned()),bytes("*.[oa]\n/sub/only_sub.txt\n/only_root.txt\nsub/deep/x.txt\n!keep.o\n")))?;
-(std_sys_Fs_write(std_path_join(sub.to_owned(),".gitignore".to_owned()),bytes("*.sub_drop\n!sub_keep.a\n")))?;
+let mut repo: String = std_path_join(&(root),"repo");
+let mut sub: String = std_path_join(&(repo),"sub");
+let mut deep: String = std_path_join(&(sub),"deep");
+(std_sys_Fs_make_dir_all(&(std_path_join(&(repo),".git/info"))))?;
+(std_sys_Fs_make_dir_all(&(deep)))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(bytes("*.outer_git\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".ignore")),&(bytes("*.outer_ig\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".rgignore")),&(bytes("*.outer_rg\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(repo),".git/info/exclude")),&(bytes("*.excl\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(repo),".gitignore")),&(bytes("*.[oa]\n/sub/only_sub.txt\n/only_root.txt\nsub/deep/x.txt\n!keep.o\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(sub),".gitignore")),&(bytes("*.sub_drop\n!sub_keep.a\n"))))?;
 for f in (["a.outer_git".to_owned(),"a.outer_ig".to_owned(),"a.outer_rg".to_owned(),"a.excl".to_owned(),"drop.o".to_owned(),"keep.o".to_owned(),"drop.a".to_owned(),"sub_keep.a".to_owned(),"only_sub.txt".to_owned(),"only_root.txt".to_owned(),"drop.sub_drop".to_owned(),"ok.txt".to_owned()]).iter().cloned() {
-(std_sys_Fs_write(std_path_join(sub.to_owned(),f.to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(std_path_join(&(sub),&(f))),&(bytes("x"))))?;
 };
 for f in (["only_sub.txt".to_owned(),"x.txt".to_owned(),"ok.txt".to_owned()]).iter().cloned() {
-(std_sys_Fs_write(std_path_join(deep.to_owned(),f.to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(std_path_join(&(deep),&(f))),&(bytes("x"))))?;
 };
 let mut got: Vec<String> = files(&(one_root(&(sub))));
 assert!(same(&(got),&(vec!["a.outer_git".to_owned(),"deep/ok.txt".to_owned(),"deep/only_sub.txt".to_owned(),"keep.o".to_owned(),"ok.txt".to_owned(),"only_root.txt".to_owned(),"sub_keep.a".to_owned()])));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -427,23 +427,23 @@ Ok(())
 /// .rgignore overrides .ignore overrides .gitignore overrides info/exclude across directories
 #[test]
 fn test_walk_tests_398() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("precedence"))?;
-let mut sub: String = std_path_join(root.to_owned(),"sub".to_owned());
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".git/info".to_owned())))?;
-(std_sys_Fs_make_dir_all(sub.to_owned()))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".git/info/exclude".to_owned()),bytes("*.c\n!x.d\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),bytes("!x.c\n*.d\n*.p\n*.q\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".ignore".to_owned()),bytes("!*.p\n!*.q\n*.a\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".rgignore".to_owned()),bytes("*.p\n*.b\n")))?;
-(std_sys_Fs_write(std_path_join(sub.to_owned(),".gitignore".to_owned()),bytes("!x.a\n")))?;
-(std_sys_Fs_write(std_path_join(sub.to_owned(),".ignore".to_owned()),bytes("!x.b\n")))?;
+let mut sub: String = std_path_join(&(root),"sub");
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".git/info"))))?;
+(std_sys_Fs_make_dir_all(&(sub)))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".git/info/exclude")),&(bytes("*.c\n!x.d\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(bytes("!x.c\n*.d\n*.p\n*.q\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".ignore")),&(bytes("!*.p\n!*.q\n*.a\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".rgignore")),&(bytes("*.p\n*.b\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(sub),".gitignore")),&(bytes("!x.a\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(sub),".ignore")),&(bytes("!x.b\n"))))?;
 for f in (["x.a".to_owned(),"x.b".to_owned(),"x.c".to_owned(),"x.d".to_owned(),"x.p".to_owned(),"x.q".to_owned()]).iter().cloned() {
-(std_sys_Fs_write(std_path_join(sub.to_owned(),f.to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(std_path_join(&(sub),&(f))),&(bytes("x"))))?;
 };
 assert!(same(&(files(&(one_root(&(root))))),&(vec!["sub/x.c".to_owned(),"sub/x.q".to_owned()])));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -451,56 +451,56 @@ Ok(())
 /// .git worktree pointer files (gitdir + commondir) and nested submodules isolate properly
 #[test]
 fn test_walk_tests_420() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("worktree"))?;
-let mut main_git: String = std_path_join(root.to_owned(),"main/.git".to_owned());
-let mut wt_git: String = std_path_join(main_git.to_owned(),"worktrees/wt1".to_owned());
-let mut wt_dir: String = std_path_join(root.to_owned(),"wt1".to_owned());
-let mut wt_sub: String = std_path_join(wt_dir.to_owned(),"sub".to_owned());
-(std_sys_Fs_make_dir_all(std_path_join(main_git.to_owned(),"info".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(wt_git.to_owned(),"info".to_owned())))?;
-(std_sys_Fs_make_dir_all(wt_sub.to_owned()))?;
-(std_sys_Fs_write(std_path_join(main_git.to_owned(),"info/exclude".to_owned()),bytes("*.commexcl\n")))?;
-(std_sys_Fs_write(std_path_join(wt_git.to_owned(),"info/exclude".to_owned()),bytes("*.wtexcl\n")))?;
-(std_sys_Fs_write(std_path_join(wt_git.to_owned(),"commondir".to_owned()),bytes("../..\n")))?;
-(std_sys_Fs_write(std_path_join(wt_dir.to_owned(),".git".to_owned()),bytes(&(format!("gitdir: {}\n",wt_git)))))?;
+let mut main_git: String = std_path_join(&(root),"main/.git");
+let mut wt_git: String = std_path_join(&(main_git),"worktrees/wt1");
+let mut wt_dir: String = std_path_join(&(root),"wt1");
+let mut wt_sub: String = std_path_join(&(wt_dir),"sub");
+(std_sys_Fs_make_dir_all(&(std_path_join(&(main_git),"info"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(wt_git),"info"))))?;
+(std_sys_Fs_make_dir_all(&(wt_sub)))?;
+(std_sys_Fs_write(&(std_path_join(&(main_git),"info/exclude")),&(bytes("*.commexcl\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(wt_git),"info/exclude")),&(bytes("*.wtexcl\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(wt_git),"commondir")),&(bytes("../..\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(wt_dir),".git")),&(bytes(&(format!("gitdir: {}\n",wt_git))))))?;
 for f in (["a.commexcl".to_owned(),"b.wtexcl".to_owned(),"ok.txt".to_owned()]).iter().cloned() {
-(std_sys_Fs_write(std_path_join(wt_sub.to_owned(),f.to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(std_path_join(&(wt_sub),&(f))),&(bytes("x"))))?;
 };
 let mut w1: Walk = Walk_new(&(one_root(&(wt_dir))));
 let mut g1: Vec<String> = Vec::<String>::new();
 {loop {
 match Walk_next(&mut (w1)) {
-Some(e)=>{if let std_sys_FileKind::File = (e.kind.clone()) {
+Some(e)=>{if let std_sys_FileKind::File = (e.kind) {
 (g1).push(e.rel.to_owned());
 }},
 None=>{break }
 };
 }};
 (g1).sort_by(|a,b|{
-(a).cmp(b.to_owned())
+(a).cmp(b)
 });
 assert!(same(&(g1),&(vec!["sub/b.wtexcl".to_owned(),"sub/ok.txt".to_owned()])));
 assert!(matches!(w1.bad,None));
 assert!(same(&(files(&(one_root(&(wt_sub))))),&(vec!["b.wtexcl".to_owned(),"ok.txt".to_owned()])));
-let mut submod_git: String = std_path_join(root.to_owned(),"outer/.git/modules/mod1".to_owned());
-let mut outer: String = std_path_join(root.to_owned(),"outer".to_owned());
-let mut mod1: String = std_path_join(outer.to_owned(),"mod1".to_owned());
-(std_sys_Fs_make_dir_all(std_path_join(submod_git.to_owned(),"info".to_owned())))?;
-(std_sys_Fs_make_dir_all(mod1.to_owned()))?;
-(std_sys_Fs_write(std_path_join(outer.to_owned(),".gitignore".to_owned()),bytes("*.outer\n")))?;
-(std_sys_Fs_write(std_path_join(outer.to_owned(),".ignore".to_owned()),bytes("*.outer_ig\n")))?;
-(std_sys_Fs_write(std_path_join(mod1.to_owned(),".git".to_owned()),bytes("gitdir: ../.git/modules/mod1\n")))?;
-(std_sys_Fs_write(std_path_join(submod_git.to_owned(),"info/exclude".to_owned()),bytes("*.subexcl\n")))?;
-(std_sys_Fs_write(std_path_join(mod1.to_owned(),".gitignore".to_owned()),bytes("*.subgit\n")))?;
-(std_sys_Fs_write(std_path_join(outer.to_owned(),"top.outer".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(outer.to_owned(),"z_after.outer".to_owned()),bytes("x")))?;
+let mut submod_git: String = std_path_join(&(root),"outer/.git/modules/mod1");
+let mut outer: String = std_path_join(&(root),"outer");
+let mut mod1: String = std_path_join(&(outer),"mod1");
+(std_sys_Fs_make_dir_all(&(std_path_join(&(submod_git),"info"))))?;
+(std_sys_Fs_make_dir_all(&(mod1)))?;
+(std_sys_Fs_write(&(std_path_join(&(outer),".gitignore")),&(bytes("*.outer\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(outer),".ignore")),&(bytes("*.outer_ig\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(mod1),".git")),&(bytes("gitdir: ../.git/modules/mod1\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(submod_git),"info/exclude")),&(bytes("*.subexcl\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(mod1),".gitignore")),&(bytes("*.subgit\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(outer),"top.outer")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(outer),"z_after.outer")),&(bytes("x"))))?;
 for f in (["in.outer".to_owned(),"in.outer_ig".to_owned(),"in.subexcl".to_owned(),"in.subgit".to_owned(),"ok.txt".to_owned()]).iter().cloned() {
-(std_sys_Fs_write(std_path_join(mod1.to_owned(),f.to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(std_path_join(&(mod1),&(f))),&(bytes("x"))))?;
 };
 assert!(same(&(files(&(one_root(&(outer))))),&(vec!["mod1/in.outer".to_owned(),"mod1/ok.txt".to_owned()])));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -514,23 +514,23 @@ assert!(matches!(parse_gitconfig_excludes("[core]\n\texcludesfile = ~other/gi\n"
 assert!(matches!(parse_gitconfig_excludes("[core]\n\texcludesfile = ~/gi\n",""),None));
 assert!(matches!(parse_gitconfig_excludes("[core]\n\texcludesfile = /a\n\texcludesfile = \n","/home/user"),None));
 assert!((if let Some(p2) = (parse_gitconfig_excludes("[core] excludesfile = /abs/ignore ; note\r\n","/home/user")) && (p2 == "/abs/ignore") {true}else{false}));
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("globalig"))?;
-let mut home: String = std_path_join(root.to_owned(),"home".to_owned());
-let mut xdg: String = std_path_join(root.to_owned(),"xdg".to_owned());
-let mut repo: String = std_path_join(root.to_owned(),"repo".to_owned());
-let mut plain: String = std_path_join(root.to_owned(),"plain".to_owned());
-(std_sys_Fs_make_dir_all(std_path_join(home.to_owned(),".config/git".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(xdg.to_owned(),"git".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(repo.to_owned(),".git".to_owned())))?;
-(std_sys_Fs_make_dir_all(plain.to_owned()))?;
+let mut home: String = std_path_join(&(root),"home");
+let mut xdg: String = std_path_join(&(root),"xdg");
+let mut repo: String = std_path_join(&(root),"repo");
+let mut plain: String = std_path_join(&(root),"plain");
+(std_sys_Fs_make_dir_all(&(std_path_join(&(home),".config/git"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(xdg),"git"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(repo),".git"))))?;
+(std_sys_Fs_make_dir_all(&(plain)))?;
 assert!(matches!(resolve_global_ignore("",""),None));
-let mut want_home: String = std_path_join(home.to_owned(),".config/git/ignore".to_owned());
+let mut want_home: String = std_path_join(&(home),".config/git/ignore");
 assert!((if let Some(rh) = (resolve_global_ignore(&(home),"")) && (rh == want_home) {true}else{false}));
-let mut want_xdg: String = std_path_join(xdg.to_owned(),"git/ignore".to_owned());
+let mut want_xdg: String = std_path_join(&(xdg),"git/ignore");
 assert!((if let Some(rx) = (resolve_global_ignore(&(home),&(xdg))) && (rx == want_xdg) {true}else{false}));
-let mut custom_gi: String = std_path_join(home.to_owned(),".my_global_ignore".to_owned());
-(std_sys_Fs_write(std_path_join(home.to_owned(),".gitconfig".to_owned()),bytes("[core]\n\texcludesFile = ~/.my_global_ignore\n")))?;
+let mut custom_gi: String = std_path_join(&(home),".my_global_ignore");
+(std_sys_Fs_write(&(std_path_join(&(home),".gitconfig")),&(bytes("[core]\n\texcludesFile = ~/.my_global_ignore\n"))))?;
 assert!((if let Some(rc) = (resolve_global_ignore(&(home),&(xdg))) && (rc == custom_gi) {true}else{false}));
 let mut gi_bytes: Vec<u8> = ("*.swp\n").as_bytes().to_vec();
 (gi_bytes).push(0xffu8);
@@ -538,11 +538,11 @@ let mut gi_bytes: Vec<u8> = ("*.swp\n").as_bytes().to_vec();
 for b in (("!keep.swp\n*.bak\n").as_bytes().to_vec()).iter().cloned() {
 (gi_bytes).push(b);
 };
-(std_sys_Fs_write(custom_gi.to_owned(),gi_bytes.clone()))?;
-(std_sys_Fs_write(std_path_join(repo.to_owned(),".gitignore".to_owned()),bytes("!local.swp\n")))?;
+(std_sys_Fs_write(&(custom_gi),&(gi_bytes)))?;
+(std_sys_Fs_write(&(std_path_join(&(repo),".gitignore")),&(bytes("!local.swp\n"))))?;
 for f in (["drop.swp".to_owned(),"drop.bak".to_owned(),"keep.swp".to_owned(),"local.swp".to_owned(),"ok.txt".to_owned()]).iter().cloned() {
-(std_sys_Fs_write(std_path_join(repo.to_owned(),f.to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(plain.to_owned(),f.to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(std_path_join(&(repo),&(f))),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(plain),&(f))),&(bytes("x"))))?;
 };
 assert!(same(&(files(&(Options_new(&(vec![(repo).to_owned()]))))),&(vec!["drop.bak".to_owned(),"drop.swp".to_owned(),"keep.swp".to_owned(),"local.swp".to_owned(),"ok.txt".to_owned()])));
 let mut in_repo: Options = Options_new(&(vec![(repo).to_owned()]));
@@ -552,7 +552,7 @@ let mut out_repo: Options = Options_new(&(vec![plain.to_owned()]));
 out_repo.global_ignore = resolve_global_ignore(&(home),&(xdg));
 assert!(same(&(files(&(out_repo))),&(vec!["drop.bak".to_owned(),"drop.swp".to_owned(),"keep.swp".to_owned(),"local.swp".to_owned(),"ok.txt".to_owned()])));
 let mut missing: Options = Options_new(&(vec![repo.to_owned()]));
-missing.global_ignore = Some(std_path_join(root.to_owned(),"does_not_exist".to_owned()));
+missing.global_ignore = Some(std_path_join(&(root),"does_not_exist"));
 let mut wm: Walk = Walk_new(&(missing));
 {loop {
 if let None = (Walk_next(&mut (wm))) {
@@ -560,8 +560,8 @@ break ;
 };
 }};
 assert!(matches!(wm.bad,None));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -569,7 +569,7 @@ Ok(())
 /// hidden entries, .git and ignore files are the caller's choice
 #[test]
 fn test_walk_tests_538() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("hidden"))?;
 (fixture(&(root)))?;
 let mut plain: Options = one_root(&(root));
@@ -578,20 +578,20 @@ plain.no_ignore = true;
 plain.enter_git = true;
 let mut all: Vec<String> = files(&(plain));
 assert!(((all).len() == 15));
-assert!((all).contains(".git/info/exclude".to_owned()));
-assert!((all).contains(".hid/h.txt".to_owned()));
-assert!((all).contains("build/x.rs".to_owned()));
-assert!((all).contains("a.log".to_owned()));
+assert!((all).contains(&(".git/info/exclude".to_owned())));
+assert!((all).contains(&(".hid/h.txt".to_owned())));
+assert!((all).contains(&("build/x.rs".to_owned())));
+assert!((all).contains(&("a.log".to_owned())));
 let mut kept: Options = one_root(&(root));
 kept.hidden = true;
 let mut shown: Vec<String> = files(&(kept));
 assert!(((shown).len() == 8));
-assert!((shown).contains(".gitignore".to_owned()));
-assert!(!((shown).contains(".git/info/exclude".to_owned())));
-assert!((shown).contains(".hid/h.txt".to_owned()));
-assert!(!((shown).contains("a.log".to_owned())));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+assert!((shown).contains(&(".gitignore".to_owned())));
+assert!(!((shown).contains(&(".git/info/exclude".to_owned()))));
+assert!((shown).contains(&(".hid/h.txt".to_owned())));
+assert!(!((shown).contains(&("a.log".to_owned()))));
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -599,18 +599,18 @@ Ok(())
 /// non-UTF-8 ignore bytes record w.bad when report_non_utf8 is set and a directory named .gitignore is walked quietly
 #[test]
 fn test_walk_tests_564() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("badignore"))?;
-let mut gi: String = std_path_join(root.to_owned(),".gitignore".to_owned());
-(std_sys_Fs_make_dir_all(gi.to_owned()))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"kept.txt".to_owned()),bytes("x")))?;
+let mut gi: String = std_path_join(&(root),".gitignore");
+(std_sys_Fs_make_dir_all(&(gi)))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"kept.txt")),&(bytes("x"))))?;
 let mut opts: Options = one_root(&(root));
 opts.gitignore = GitIgnorePolicy::ForceRepo;
 let mut w: Walk = Walk_new(&(opts));
 let mut got: Vec<String> = Vec::<String>::new();
 {loop {
 match Walk_next(&mut (w)) {
-Some(e)=>{if let std_sys_FileKind::File = (e.kind.clone()) {
+Some(e)=>{if let std_sys_FileKind::File = (e.kind) {
 (got).push(e.rel.to_owned());
 }},
 None=>{break }
@@ -618,9 +618,9 @@ None=>{break }
 }};
 assert!(same(&(got),&(vec!["kept.txt".to_owned()])));
 assert!((if let None = (w.bad.clone()) && ((w.errors).len() == 0usize) {true}else{false}));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
+(std_sys_Fs_remove_tree(&(root)))?;
 let mut bad_utf8: String = (fresh("badutf8"))?;
-let mut ig: String = std_path_join(bad_utf8.to_owned(),".ignore".to_owned());
+let mut ig: String = std_path_join(&(bad_utf8),".ignore");
 let mut raw: Vec<u8> = ("*.before\n").as_bytes().to_vec();
 (raw).push(0xffu8);
 (raw).push(0xfeu8);
@@ -628,15 +628,15 @@ let mut raw: Vec<u8> = ("*.before\n").as_bytes().to_vec();
 for b in (("*.after\n").as_bytes().to_vec()).iter().cloned() {
 (raw).push(b);
 };
-(std_sys_Fs_write(ig.to_owned(),raw.clone()))?;
-(std_sys_Fs_write(std_path_join(bad_utf8.to_owned(),"x.before".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(bad_utf8.to_owned(),"x.after".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(bad_utf8.to_owned(),"ok.txt".to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(ig),&(raw)))?;
+(std_sys_Fs_write(&(std_path_join(&(bad_utf8),"x.before")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(bad_utf8),"x.after")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(bad_utf8),"ok.txt")),&(bytes("x"))))?;
 let mut w2_quiet: Walk = Walk_new(&(one_root(&(bad_utf8))));
 let mut got2_quiet: Vec<String> = Vec::<String>::new();
 {loop {
 match Walk_next(&mut (w2_quiet)) {
-Some(e)=>{if let std_sys_FileKind::File = (e.kind.clone()) {
+Some(e)=>{if let std_sys_FileKind::File = (e.kind) {
 (got2_quiet).push(e.rel.to_owned());
 }},
 None=>{break }
@@ -650,7 +650,7 @@ let mut w2: Walk = Walk_new(&(opts2));
 let mut got2: Vec<String> = Vec::<String>::new();
 {loop {
 match Walk_next(&mut (w2)) {
-Some(e)=>{if let std_sys_FileKind::File = (e.kind.clone()) {
+Some(e)=>{if let std_sys_FileKind::File = (e.kind) {
 (got2).push(e.rel.to_owned());
 }},
 None=>{break }
@@ -658,10 +658,10 @@ None=>{break }
 }};
 assert!(same(&(got2),&(vec!["ok.txt".to_owned()])));
 assert!((if let Some(p) = (w2.bad.clone()) && (p == ig) {true}else{false}));
-(std_sys_Fs_remove_tree(bad_utf8.to_owned()))?;
+(std_sys_Fs_remove_tree(&(bad_utf8)))?;
 let mut clean: String = (fresh("cleanrepo"))?;
-(std_sys_Fs_make_dir_all(std_path_join(clean.to_owned(),".git".to_owned())))?;
-(std_sys_Fs_write(std_path_join(clean.to_owned(),"ok.txt".to_owned()),bytes("x")))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(clean),".git"))))?;
+(std_sys_Fs_write(&(std_path_join(&(clean),"ok.txt")),&(bytes("x"))))?;
 let mut w3: Walk = Walk_new(&(one_root(&(clean))));
 {loop {
 if let None = (Walk_next(&mut (w3))) {
@@ -669,8 +669,8 @@ break ;
 };
 }};
 assert!(matches!(w3.bad,None));
-(std_sys_Fs_remove_tree(clean.to_owned()))?;
-};;
+(std_sys_Fs_remove_tree(&(clean)))?;
+}};;
 Ok(())
 }
 
@@ -678,15 +678,15 @@ Ok(())
 /// an explicit file root is one entry at depth zero
 #[test]
 fn test_walk_tests_635() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("fileroot"))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"one.txt".to_owned()),bytes("x")))?;
-let mut w: Walk = Walk_new(&(one_root(&(std_path_join(root.to_owned(),"one.txt".to_owned())))));
+(std_sys_Fs_write(&(std_path_join(&(root),"one.txt")),&(bytes("x"))))?;
+let mut w: Walk = Walk_new(&(one_root(&(std_path_join(&(root),"one.txt")))));
 let mut first: Option<Entry> = Walk_next(&mut (w));
-assert!(matches!(first,Some(Entry{depth: 0,name: "one.txt",kind: std_sys_FileKind::File,..})));
+assert!(matches!(first,Some(Entry{depth: 0,name:ref field,kind: std_sys_FileKind::File,..}) if field=="one.txt"));
 assert!(matches!(Walk_next(&mut (w)),None));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -695,19 +695,19 @@ Ok(())
 #[test]
 fn test_walk_tests_647() -> Result<(),TestError> {
 assert!((MAX_DEPTH == 4096usize));
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root70: String = (fresh_abs("deep70"))?;
 let mut d70: String = root70.to_owned();
 for i in 0..70usize {
 d70 = format!("{}/d",d70);
 (std_sys_Fs_create_dir(d70.to_owned()))?;
-(std_sys_Fs_write(format!("{}/f{}.txt",d70,i),bytes("x")))?;
+(std_sys_Fs_write(&(format!("{}/f{}.txt",d70,i)),&(bytes("x"))))?;
 };
 let mut w70: Walk = Walk_new(&(one_root(&(root70))));
 let mut count70: usize = 0usize;
 {loop {
 match Walk_next(&mut (w70)) {
-Some(e)=>{if let std_sys_FileKind::File = (e.kind.clone()) {
+Some(e)=>{if let std_sys_FileKind::File = (e.kind) {
 count70 = (count70 + 1usize);
 }},
 None=>{break }
@@ -715,19 +715,19 @@ None=>{break }
 }};
 assert!((count70 == 70usize));
 assert!(matches!(w70.bad,None));
-(std_sys_Fs_remove_tree(root70.to_owned()))?;
+(std_sys_Fs_remove_tree(&(root70)))?;
 let mut root: String = (fresh_abs("deep"))?;
 let mut dir: String = root.to_owned();
 for _ in 0..300usize {
 dir = format!("{}/d",dir);
 (std_sys_Fs_create_dir(dir.to_owned()))?;
-(std_sys_Fs_write(format!("{}/f",dir),bytes("x")))?;
+(std_sys_Fs_write(&(format!("{}/f",dir)),&(bytes("x"))))?;
 };
 let mut wmax: Walk = Walk_new(&(one_root(&(root))));
 let mut count: usize = 0usize;
 {loop {
 match Walk_next(&mut (wmax)) {
-Some(e)=>{if let std_sys_FileKind::File = (e.kind.clone()) {
+Some(e)=>{if let std_sys_FileKind::File = (e.kind) {
 count = (count + 1usize);
 }},
 None=>{break }
@@ -744,8 +744,8 @@ break ;
 };
 }};
 assert!(matches!(wb.bad,None));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -753,14 +753,14 @@ Ok(())
 /// opts.sorted = false skips per-dir sorting while yielding the exact same files
 #[test]
 fn test_walk_tests_699() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("unsorted"))?;
 (fixture(&(root)))?;
 let mut u: Options = one_root(&(root));
 u.sorted = false;
 assert!(same(&(files(&(u))),&(vec!["README.md".to_owned(),"keep.log".to_owned(),"src/main.rs".to_owned(),"src/nested/keep.log".to_owned()])));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -768,15 +768,15 @@ Ok(())
 /// excludes honor trailing-slash dir_only and leading-slash root anchors
 #[test]
 fn test_walk_tests_710() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("exclude"))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"keep".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"drop".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"nested/drop".to_owned())))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"keep/a.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"keep/drop".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"drop/b.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"nested/drop/c.txt".to_owned()),bytes("x")))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),"keep"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),"drop"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),"nested/drop"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"keep/a.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"keep/drop")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"drop/b.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"nested/drop/c.txt")),&(bytes("x"))))?;
 let mut shut: Options = one_root(&(root));
 (shut.excludes).push(Glob_parse("drop/"));
 assert!(same(&(files(&(shut))),&(vec!["keep/a.txt".to_owned(),"keep/drop".to_owned()])));
@@ -787,8 +787,8 @@ let mut reopened: Options = one_root(&(root));
 (reopened.excludes).push(Glob_parse("drop/"));
 (reopened.excludes).push(Glob_parse("!drop"));
 assert!(same(&(files(&(reopened))),&(vec!["drop/b.txt".to_owned(),"keep/a.txt".to_owned(),"keep/drop".to_owned(),"nested/drop/c.txt".to_owned()])));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -796,20 +796,20 @@ Ok(())
 /// a repository's .gitignore waits when the caller says it is not one
 #[test]
 fn test_walk_tests_734() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("repo"))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),bytes("*.log\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"a.log".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"keep.txt".to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(bytes("*.log\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"a.log")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"keep.txt")),&(bytes("x"))))?;
 let mut outside: Options = one_root(&(root));
 outside.gitignore = GitIgnorePolicy::Never;
 assert!(same(&(files(&(outside))),&(vec!["a.log".to_owned(),"keep.txt".to_owned()])));
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".git".to_owned())))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".git"))))?;
 let mut inside: Options = one_root(&(root));
 inside.gitignore = GitIgnorePolicy::RepoOnly;
 assert!(same(&(files(&(inside))),&(vec!["keep.txt".to_owned()])));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -817,25 +817,25 @@ Ok(())
 /// yielding a directory defers listing its children until the next pull
 #[test]
 fn test_walk_tests_751() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("lazy"))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"sub".to_owned())))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),"sub"))))?;
 let mut bad_ig: Vec<u8> = bytes("*.skip\n");
 (bad_ig).push(0xffu8);
-(std_sys_Fs_write(std_path_join(root.to_owned(),"sub/.ignore".to_owned()),bad_ig.clone()))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"sub/a.txt".to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"sub/.ignore")),&(bad_ig)))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"sub/a.txt")),&(bytes("x"))))?;
 let mut opts: Options = one_root(&(root));
 opts.gitignore = GitIgnorePolicy::Always;
 opts.ignore.report_non_utf8 = true;
 let mut w: Walk = Walk_new(&(opts));
 let mut first: Option<Entry> = Walk_next(&mut (w));
-assert!(matches!(first,Some(Entry{name: "sub",kind: std_sys_FileKind::Dir,..})));
+assert!(matches!(first,Some(Entry{name:ref field,kind: std_sys_FileKind::Dir,..}) if field=="sub"));
 assert!(matches!(w.bad,None));
 let mut second: Option<Entry> = Walk_next(&mut (w));
-assert!(matches!(second,Some(Entry{rel: "sub/a.txt",..})));
+assert!(matches!(second,Some(Entry{rel:ref field,..}) if field=="sub/a.txt"));
 assert!(matches!(w.bad,Some(_)));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -843,39 +843,39 @@ Ok(())
 /// nested .git inside a non-repo root enables .gitignore only for that subtree and handles bad .git files
 #[test]
 fn test_walk_tests_776() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("nested_nonrepo"))?;
-let mut proj: String = std_path_join(root.to_owned(),"proj".to_owned());
-let mut sib: String = std_path_join(root.to_owned(),"sib".to_owned());
-let mut badg: String = std_path_join(root.to_owned(),"badg".to_owned());
-(std_sys_Fs_make_dir_all(std_path_join(proj.to_owned(),".git".to_owned())))?;
-(std_sys_Fs_make_dir_all(sib.to_owned()))?;
-(std_sys_Fs_make_dir_all(badg.to_owned()))?;
-(std_sys_Fs_write(std_path_join(proj.to_owned(),".gitignore".to_owned()),bytes("*.tmp\n")))?;
-(std_sys_Fs_write(std_path_join(sib.to_owned(),".gitignore".to_owned()),bytes("*.tmp\n")))?;
-(std_sys_Fs_write(std_path_join(badg.to_owned(),".git".to_owned()),bytes("not a gitdir pointer\n")))?;
-(std_sys_Fs_write(std_path_join(badg.to_owned(),".gitignore".to_owned()),bytes("*.tmp\n")))?;
+let mut proj: String = std_path_join(&(root),"proj");
+let mut sib: String = std_path_join(&(root),"sib");
+let mut badg: String = std_path_join(&(root),"badg");
+(std_sys_Fs_make_dir_all(&(std_path_join(&(proj),".git"))))?;
+(std_sys_Fs_make_dir_all(&(sib)))?;
+(std_sys_Fs_make_dir_all(&(badg)))?;
+(std_sys_Fs_write(&(std_path_join(&(proj),".gitignore")),&(bytes("*.tmp\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(sib),".gitignore")),&(bytes("*.tmp\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(badg),".git")),&(bytes("not a gitdir pointer\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(badg),".gitignore")),&(bytes("*.tmp\n"))))?;
 for d in ([proj.to_owned(),sib.to_owned(),badg.to_owned()]).iter().cloned() {
-(std_sys_Fs_write(std_path_join(d.to_owned(),"drop.tmp".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(d.to_owned(),"keep.txt".to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(std_path_join(&(d),"drop.tmp")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(d),"keep.txt")),&(bytes("x"))))?;
 };
 let mut w: Walk = Walk_new(&(one_root(&(root))));
 let mut got: Vec<String> = Vec::<String>::new();
 {loop {
 match Walk_next(&mut (w)) {
-Some(e)=>{if let std_sys_FileKind::File = (e.kind.clone()) {
+Some(e)=>{if let std_sys_FileKind::File = (e.kind) {
 (got).push(e.rel.to_owned());
 }},
 None=>{break }
 };
 }};
 (got).sort_by(|a,b|{
-(a).cmp(b.to_owned())
+(a).cmp(b)
 });
 assert!(same(&(got),&(vec!["badg/keep.txt".to_owned(),"proj/keep.txt".to_owned(),"sib/drop.tmp".to_owned(),"sib/keep.txt".to_owned()])));
 assert!(matches!(w.bad,None));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -883,22 +883,22 @@ Ok(())
 /// multi-root walk rewinds repo status and ancestor ignore rules between roots
 #[test]
 fn test_walk_tests_808() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("multiroot"))?;
-let mut repo_sub: String = std_path_join(root.to_owned(),"repo/sub".to_owned());
-let mut plain: String = std_path_join(root.to_owned(),"plain".to_owned());
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"repo/.git".to_owned())))?;
-(std_sys_Fs_make_dir_all(repo_sub.to_owned()))?;
-(std_sys_Fs_make_dir_all(plain.to_owned()))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"repo/.gitignore".to_owned()),bytes("*.log\n")))?;
-(std_sys_Fs_write(std_path_join(plain.to_owned(),".gitignore".to_owned()),bytes("*.log\n")))?;
-(std_sys_Fs_write(std_path_join(repo_sub.to_owned(),"a.log".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(repo_sub.to_owned(),"ok.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(plain.to_owned(),"b.log".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(plain.to_owned(),"ok2.txt".to_owned()),bytes("x")))?;
+let mut repo_sub: String = std_path_join(&(root),"repo/sub");
+let mut plain: String = std_path_join(&(root),"plain");
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),"repo/.git"))))?;
+(std_sys_Fs_make_dir_all(&(repo_sub)))?;
+(std_sys_Fs_make_dir_all(&(plain)))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"repo/.gitignore")),&(bytes("*.log\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(plain),".gitignore")),&(bytes("*.log\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(repo_sub),"a.log")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(repo_sub),"ok.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(plain),"b.log")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(plain),"ok2.txt")),&(bytes("x"))))?;
 assert!(same(&(files(&(Options_new(&(vec![repo_sub.to_owned(),plain.to_owned()]))))),&(vec!["b.log".to_owned(),"ok.txt".to_owned(),"ok2.txt".to_owned()])));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -955,7 +955,7 @@ let mut hit: bool = if ((*ig).is_ancestor)[r.base] {
 if r.anchored {
 match_ancestor_anchored((r.pattern).as_bytes(),base,(rel).as_bytes(),case_mode)
 } else {
-glob_at_plain((r.pattern).as_bytes(),0,(rel).as_bytes(),leaf_start(&(rel),0),case_mode)
+glob_at_plain((r.pattern).as_bytes(),0,(rel).as_bytes(),leaf_start(rel,0),case_mode)
 }
 } else {
 let mut sub: usize = ref_base_sub(base,(rel).as_bytes(),fold);
@@ -965,7 +965,7 @@ continue;
 let mut start: usize = if r.anchored {
 sub
 } else {
-leaf_start(&(rel),sub)
+leaf_start(rel,sub)
 };
 glob_at_plain((r.pattern).as_bytes(),0,(rel).as_bytes(),start,case_mode)
 };
@@ -1024,13 +1024,13 @@ let mut m_src: (usize,usize) = Ignore_mark(&(ig));
 Ignore_add_tiered(&mut (ig),"src/inner",BaseKind::UnderRoot,"*.inner\n!main.rs\n*.rs\nlib.rs\n!*.dup\n",Tier::Gitignore);
 total = (total + check_parity(&(ig),&((paths).as_slice())));
 Ignore_rewind(&mut (ig),m_src);
-assert!(!((ig.ext).contains_str("inner".to_owned())));
+assert!(!((ig.ext).contains_key(&"inner".to_owned())));
 total = (total + check_parity(&(ig),&((paths).as_slice())));
 let mut prev_floor: usize = Ignore_enter_repo(&mut (ig));
 Ignore_add_tiered(&mut (ig),"src/submod",BaseKind::UnderRoot,"*.submod\n!keep.submod\n",Tier::Gitignore);
 total = (total + check_parity(&(ig),&((paths).as_slice())));
 Ignore_rewind(&mut (ig),m_src);
-assert!((!((ig.ext).contains_str("submod".to_owned())) && !((ig.exact).contains_str("keep.submod".to_owned()))));
+assert!((!((ig.ext).contains_key(&"submod".to_owned())) && !((ig.exact).contains_key(&"keep.submod".to_owned()))));
 Ignore_restore_repo(&mut (ig),prev_floor);
 Ignore_rewind(&mut (ig),m_root);
 total = (total + check_parity(&(ig),&((paths).as_slice())));
@@ -1047,38 +1047,38 @@ Ok(())
 /// non-UTF-8 byte in .gitignore/.ignore/.rgignore/gitconfig skips only the bad line
 #[test]
 fn test_walk_tests_969() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("latin1_ignore"))?;
-let mut repo: String = std_path_join(root.to_owned(),"repo".to_owned());
-let mut home: String = std_path_join(root.to_owned(),"home".to_owned());
-(std_sys_Fs_make_dir_all(std_path_join(repo.to_owned(),".git/info".to_owned())))?;
-(std_sys_Fs_make_dir_all(home.to_owned()))?;
+let mut repo: String = std_path_join(&(root),"repo");
+let mut home: String = std_path_join(&(root),"home");
+(std_sys_Fs_make_dir_all(&(std_path_join(&(repo),".git/info"))))?;
+(std_sys_Fs_make_dir_all(&(home)))?;
 let mut gi: Vec<u8> = ("caf").as_bytes().to_vec();
 (gi).push(0xe9u8);
 for b in ((".txt\n*.tmp").as_bytes().to_vec()).iter().cloned() {
 (gi).push(b);
 };
-(std_sys_Fs_write(std_path_join(repo.to_owned(),".gitignore".to_owned()),gi.clone()))?;
+(std_sys_Fs_write(&(std_path_join(&(repo),".gitignore")),&(gi)))?;
 let mut ig_b: Vec<u8> = ("*.log\r\nbad").as_bytes().to_vec();
 (ig_b).push(0xe9u8);
 for b in (("\r\n!keep.log\r\n").as_bytes().to_vec()).iter().cloned() {
 (ig_b).push(b);
 };
-(std_sys_Fs_write(std_path_join(repo.to_owned(),".ignore".to_owned()),ig_b.clone()))?;
+(std_sys_Fs_write(&(std_path_join(&(repo),".ignore")),&(ig_b)))?;
 let mut rg_b: Vec<u8> = ("*.rg\nbad").as_bytes().to_vec();
 (rg_b).push(0xe9u8);
-(std_sys_Fs_write(std_path_join(repo.to_owned(),".rgignore".to_owned()),rg_b.clone()))?;
-let mut custom_gi: String = std_path_join(home.to_owned(),".gignore".to_owned());
-(std_sys_Fs_write(custom_gi.to_owned(),bytes("*.glob\n")))?;
+(std_sys_Fs_write(&(std_path_join(&(repo),".rgignore")),&(rg_b)))?;
+let mut custom_gi: String = std_path_join(&(home),".gignore");
+(std_sys_Fs_write(&(custom_gi),&(bytes("*.glob\n"))))?;
 let mut cfg_b: Vec<u8> = ("[user]\n\tname = Ren").as_bytes().to_vec();
 (cfg_b).push(0xe9u8);
 for b in (("\n[core]\n\texcludesFile = ~/.gignore\n").as_bytes().to_vec()).iter().cloned() {
 (cfg_b).push(b);
 };
-(std_sys_Fs_write(std_path_join(home.to_owned(),".gitconfig".to_owned()),cfg_b.clone()))?;
+(std_sys_Fs_write(&(std_path_join(&(home),".gitconfig")),&(cfg_b)))?;
 assert!((if let Some(gpath) = (resolve_global_ignore(&(home),"")) && (gpath == custom_gi) {true}else{false}));
 for f in (["drop.tmp".to_owned(),"drop.log".to_owned(),"keep.log".to_owned(),"drop.rg".to_owned(),"drop.glob".to_owned(),"ok.txt".to_owned()]).iter().cloned() {
-(std_sys_Fs_write(std_path_join(repo.to_owned(),f.to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(std_path_join(&(repo),&(f))),&(bytes("x"))))?;
 };
 let mut opts: Options = one_root(&(repo));
 opts.global_ignore = resolve_global_ignore(&(home),"");
@@ -1087,24 +1087,24 @@ let mut w: Walk = Walk_new(&(opts));
 let mut got: Vec<String> = Vec::<String>::new();
 {loop {
 match Walk_next(&mut (w)) {
-Some(e)=>{if let std_sys_FileKind::File = (e.kind.clone()) {
+Some(e)=>{if let std_sys_FileKind::File = (e.kind) {
 (got).push(e.rel.to_owned());
 }},
 None=>{break }
 };
 }};
 (got).sort_by(|a,b|{
-(a).cmp(b.to_owned())
+(a).cmp(b)
 });
 assert!(same(&(got),&(vec!["keep.log".to_owned(),"ok.txt".to_owned()])));
 assert!(((w.errors).len() == 3usize));
 assert!(((Walk_all_errors(&(w))).len() == 3usize));
 assert!((if let Some(first) = (w.bad.clone()) && (first == (w.errors)[0]) {true}else{false}));
-assert!(((w.errors)[0] == std_path_join(repo.to_owned(),".gitignore".to_owned())));
-assert!(((w.errors)[1] == std_path_join(repo.to_owned(),".ignore".to_owned())));
-assert!(((w.errors)[2] == std_path_join(repo.to_owned(),".rgignore".to_owned())));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+assert!(((w.errors)[0] == std_path_join(&(repo),".gitignore")));
+assert!(((w.errors)[1] == std_path_join(&(repo),".ignore")));
+assert!(((w.errors)[2] == std_path_join(&(repo),".rgignore")));
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -1112,23 +1112,23 @@ Ok(())
 /// Walk.errors and Walk.all_errors preserve every unreadable path in encounter order while keeping Walk.bad as first
 #[test]
 fn test_walk_tests_1030() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("multi_errors"))?;
-let mut miss1: String = std_path_join(root.to_owned(),"missing_one".to_owned());
-let mut good: String = std_path_join(root.to_owned(),"good".to_owned());
-let mut miss2: String = std_path_join(root.to_owned(),"missing_two".to_owned());
-let mut sub_a: String = std_path_join(good.to_owned(),"a".to_owned());
-let mut sub_b: String = std_path_join(good.to_owned(),"b".to_owned());
-(std_sys_Fs_make_dir_all((sub_a).to_owned()))?;
-(std_sys_Fs_make_dir_all((sub_b).to_owned()))?;
+let mut miss1: String = std_path_join(&(root),"missing_one");
+let mut good: String = std_path_join(&(root),"good");
+let mut miss2: String = std_path_join(&(root),"missing_two");
+let mut sub_a: String = std_path_join(&(good),"a");
+let mut sub_b: String = std_path_join(&(good),"b");
+(std_sys_Fs_make_dir_all(&((sub_a).to_owned())))?;
+(std_sys_Fs_make_dir_all(&((sub_b).to_owned())))?;
 let mut bad_gi: Vec<u8> = bytes("*.skip\n");
 (bad_gi).push(0xffu8);
 let mut bad_ig: Vec<u8> = bytes("*.skip\n");
 (bad_ig).push(0xfeu8);
-(std_sys_Fs_write(std_path_join(sub_a.to_owned(),".gitignore".to_owned()),bad_gi.clone()))?;
-(std_sys_Fs_write(std_path_join(sub_b.to_owned(),".ignore".to_owned()),bad_ig.clone()))?;
-(std_sys_Fs_write(std_path_join(sub_a.to_owned(),"ok_a.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(sub_b.to_owned(),"ok_b.txt".to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(std_path_join(&(sub_a),".gitignore")),&(bad_gi)))?;
+(std_sys_Fs_write(&(std_path_join(&(sub_b),".ignore")),&(bad_ig)))?;
+(std_sys_Fs_write(&(std_path_join(&(sub_a),"ok_a.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(sub_b),"ok_b.txt")),&(bytes("x"))))?;
 let mut opts: Options = Options_new(&(vec![(miss1).to_owned(),(good).to_owned(),(miss2).to_owned()]));
 opts.gitignore = GitIgnorePolicy::Always;
 opts.ignore.report_non_utf8 = true;
@@ -1136,26 +1136,26 @@ let mut w: Walk = Walk_new(&(opts));
 let mut got: Vec<String> = Vec::<String>::new();
 {loop {
 match Walk_next(&mut (w)) {
-Some(e)=>{if let std_sys_FileKind::File = (e.kind.clone()) {
+Some(e)=>{if let std_sys_FileKind::File = (e.kind) {
 (got).push(e.rel.to_owned());
 }},
 None=>{break }
 };
 }};
 (got).sort_by(|a,b|{
-(a).cmp(b.to_owned())
+(a).cmp(b)
 });
 assert!(same(&(got),&(vec!["a/ok_a.txt".to_owned(),"b/ok_b.txt".to_owned()])));
 assert!((if let Some(first) = (w.bad.clone()) && (first == miss1) {true}else{false}));
 let mut errs: &[String] = Walk_all_errors(&(w));
 assert!((errs.len() == 4usize));
 assert!(((errs)[0] == miss1));
-assert!(((errs)[1] == std_path_join(sub_a.to_owned(),".gitignore".to_owned())));
-assert!(((errs)[2] == std_path_join(sub_b.to_owned(),".ignore".to_owned())));
+assert!(((errs)[1] == std_path_join(&(sub_a),".gitignore")));
+assert!(((errs)[2] == std_path_join(&(sub_b),".ignore")));
 assert!(((errs)[3] == miss2));
 assert!(((w.errors).len() == 4usize));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -1166,11 +1166,11 @@ EntryKind::Dir
 } else {
 EntryKind::File
 };
-let mut want: Option<bool> = verdict_linear(&((*ig)),&(rel),is_dir);
-if !(same_verdict(Ignore_verdict(&((*ig)),&(rel),kind),want)) {
+let mut want: Option<bool> = verdict_linear(&((*ig)),rel,is_dir);
+if !(same_verdict(Ignore_verdict(&((*ig)),rel,kind),want)) {
 return false;
 };
-let mut leaf: usize = leaf_start(&(rel),0usize);
+let mut leaf: usize = leaf_start(rel,0usize);
 let mut scratch: EntryScratch = EntryScratch_new();
 if (leaf == 0usize) {
 same_verdict(ignore_verdict_entry(&((*ig)),("").as_bytes(),(rel).as_bytes(),kind,&mut (scratch)),want)
@@ -1278,31 +1278,31 @@ assert!(matches!(Ignore_verdict(&(ig_star),"top.txt",EntryKind::File),Some(true)
 assert!(matches!(Ignore_verdict(&(ig_star),"sub/nested.txt",EntryKind::File),None));
 assert!(split_parity_ok(&(ig_star),"top.txt",false));
 assert!(split_parity_ok(&(ig_star),"sub/nested.txt",false));
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("anchored_globstar"))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".git".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"sub/deep".to_owned())))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),bytes("/**\n!sub/\n!sub/deep/\n!keep.txt\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"drop.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"keep.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"sub/drop2.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"sub/deep/keep.txt".to_owned()),bytes("x")))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".git"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),"sub/deep"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(bytes("/**\n!sub/\n!sub/deep/\n!keep.txt\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"drop.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"keep.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"sub/drop2.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"sub/deep/keep.txt")),&(bytes("x"))))?;
 let mut w: Walk = Walk_new(&(one_root(&(root))));
 let mut got: Vec<String> = Vec::<String>::new();
 {loop {
 match Walk_next(&mut (w)) {
-Some(e)=>{if let std_sys_FileKind::File = (e.kind.clone()) {
+Some(e)=>{if let std_sys_FileKind::File = (e.kind) {
 (got).push(e.rel.to_owned());
 }},
 None=>{break }
 };
 }};
 (got).sort_by(|a,b|{
-(a).cmp(b.to_owned())
+(a).cmp(b)
 });
-(std_sys_Fs_remove_tree(root.to_owned()))?;
+(std_sys_Fs_remove_tree(&(root)))?;
 assert!(same(&(got),&(vec!["keep.txt".to_owned(),"sub/deep/keep.txt".to_owned()])));
-};;
+}};;
 Ok(())
 }
 
@@ -1325,53 +1325,53 @@ Ok(())
 /// negated excludes (positive -g) override hidden and ignore rules while honoring rule order
 #[test]
 fn test_walk_tests_1260() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("posglob"))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".git".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".hidden".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"sub/ignored_dir".to_owned())))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),bytes("skip.log\nignored_dir/\n.foo.txt\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"a.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".foo.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".hidden/h.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"sub/b.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"sub/skip.log".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"sub/ignored_dir/c.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".git/config".to_owned()),bytes("x")))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".git"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".hidden"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),"sub/ignored_dir"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(bytes("skip.log\nignored_dir/\n.foo.txt\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"a.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".foo.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".hidden/h.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"sub/b.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"sub/skip.log")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"sub/ignored_dir/c.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".git/config")),&(bytes("x"))))?;
 let mut g_gi: Options = one_root(&(root));
 (g_gi.excludes).push(Glob_parse("!.gitignore"));
 let mut got_gi: Vec<String> = files(&(g_gi));
-assert!((got_gi).contains(".gitignore".to_owned()));
-assert!(!((got_gi).contains(".hidden/h.txt".to_owned())));
-assert!(!((got_gi).contains(".git/config".to_owned())));
-assert!(!((got_gi).contains("sub/skip.log".to_owned())));
+assert!((got_gi).contains(&(".gitignore".to_owned())));
+assert!(!((got_gi).contains(&(".hidden/h.txt".to_owned()))));
+assert!(!((got_gi).contains(&(".git/config".to_owned()))));
+assert!(!((got_gi).contains(&("sub/skip.log".to_owned()))));
 let mut g_log: Options = one_root(&(root));
 (g_log.excludes).push(Glob_parse("!*.log"));
-assert!((files(&(g_log))).contains("sub/skip.log".to_owned()));
+assert!((files(&(g_log))).contains(&("sub/skip.log".to_owned())));
 let mut g_txt: Options = one_root(&(root));
 (g_txt.excludes).push(Glob_parse("!*.txt"));
-assert!((files(&(g_txt))).contains(".foo.txt".to_owned()));
+assert!((files(&(g_txt))).contains(&(".foo.txt".to_owned())));
 let mut drop_last: Options = one_root(&(root));
 (drop_last.excludes).push(Glob_parse("!*.log"));
 (drop_last.excludes).push(Glob_parse("skip.log"));
-assert!(!((files(&(drop_last))).contains("sub/skip.log".to_owned())));
+assert!(!((files(&(drop_last))).contains(&("sub/skip.log".to_owned()))));
 let mut keep_last: Options = one_root(&(root));
 (keep_last.excludes).push(Glob_parse("skip.log"));
 (keep_last.excludes).push(Glob_parse("!*.log"));
-assert!((files(&(keep_last))).contains("sub/skip.log".to_owned()));
+assert!((files(&(keep_last))).contains(&("sub/skip.log".to_owned())));
 let mut no_dir: Options = one_root(&(root));
 (no_dir.excludes).push(Glob_parse("!c.txt"));
-assert!(!((files(&(no_dir))).contains("sub/ignored_dir/c.txt".to_owned())));
+assert!(!((files(&(no_dir))).contains(&("sub/ignored_dir/c.txt".to_owned()))));
 let mut with_dir: Options = one_root(&(root));
 (with_dir.excludes).push(Glob_parse("!ignored_dir/"));
 (with_dir.excludes).push(Glob_parse("!c.txt"));
-assert!((files(&(with_dir))).contains("sub/ignored_dir/c.txt".to_owned()));
+assert!((files(&(with_dir))).contains(&("sub/ignored_dir/c.txt".to_owned())));
 let mut star: Options = one_root(&(root));
 (star.excludes).push(Glob_parse("!*"));
-assert!(!((files(&(star))).contains(".git/config".to_owned())));
-assert!((files(&(star))).contains(".hidden/h.txt".to_owned()));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+assert!(!((files(&(star))).contains(&(".git/config".to_owned()))));
+assert!((files(&(star))).contains(&(".hidden/h.txt".to_owned())));
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -1379,32 +1379,32 @@ Ok(())
 /// opts.sorted = false respects virtual MemFs and never reads host filesystem
 #[test]
 fn test_walk_tests_1326() -> Result<(),TestError> {
-let mut host_root: String = {
+let mut host_root: String = {let _layers = layer("std.sys.SystemFs");{
 let mut r: String = (fresh("memfs-isolation"))?;
-(std_sys_Fs_write(std_path_join(r.to_owned(),"host-secret.txt".to_owned()),bytes("host")))?;
+(std_sys_Fs_write(&(std_path_join(&(r),"host-secret.txt")),&(bytes("host"))))?;
 r.to_owned()
-};
+}};
 defer!({
-{
-let _ = std_sys_Fs_remove_tree(host_root.to_owned())
-}
+{let _layers = layer("std.sys.SystemFs");{
+let _ = std_sys_Fs_remove_tree(&(host_root));
+}};
 });
-{
+{let _layers = layer("std.sys.MemFs");{
 let mut vroot: String = "/virtual-unsorted".to_owned();
-(std_sys_Fs_make_dir_all(std_path_join(vroot.to_owned(),"sub".to_owned())))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),"z.txt".to_owned()),bytes("v")))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),"a.txt".to_owned()),bytes("v")))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),"sub/m.txt".to_owned()),bytes("v")))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),".ignore".to_owned()),bytes("drop.txt\n")))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),"drop.txt".to_owned()),bytes("v")))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(vroot),"sub"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),"z.txt")),&(bytes("v"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),"a.txt")),&(bytes("v"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),"sub/m.txt")),&(bytes("v"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),".ignore")),&(bytes("drop.txt\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),"drop.txt")),&(bytes("v"))))?;
 let mut vu: Options = one_root(&(vroot));
 vu.sorted = false;
 assert!(same(&(files(&(vu))),&(vec!["a.txt".to_owned(),"sub/m.txt".to_owned(),"z.txt".to_owned()])));
-(std_sys_Fs_make_dir_all(host_root.to_owned()))?;
+(std_sys_Fs_make_dir_all(&(host_root)))?;
 let mut hu: Options = one_root(&(host_root));
 hu.sorted = false;
 assert!(((files(&(hu))).len() == 0usize));
-};;
+}};;
 Ok(())
 }
 
@@ -1412,25 +1412,25 @@ Ok(())
 /// opts.sorted = true sorts MemFs listings before dot-file scan and yields sorted order
 #[test]
 fn test_walk_tests_1357() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.MemFs");{
 let mut vroot: String = "/virtual-sorted-dots".to_owned();
-(std_sys_Fs_make_dir_all(std_path_join(vroot.to_owned(),"zzz".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(vroot.to_owned(),"aaa".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(vroot.to_owned(),".git".to_owned())))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),"z.txt".to_owned()),bytes("v")))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),"a.txt".to_owned()),bytes("v")))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),"!bang.txt".to_owned()),bytes("v")))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),"skip.log".to_owned()),bytes("v")))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),"drop.ig".to_owned()),bytes("v")))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),"drop.rg".to_owned()),bytes("v")))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),".gitignore".to_owned()),bytes("*.log\n")))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),".ignore".to_owned()),bytes("drop.ig\n")))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),".rgignore".to_owned()),bytes("drop.rg\n")))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),"aaa/z.txt".to_owned()),bytes("v")))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),"aaa/a.txt".to_owned()),bytes("v")))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),"aaa/skip.log".to_owned()),bytes("v")))?;
-(std_sys_Fs_write(std_path_join(vroot.to_owned(),"zzz/b.txt".to_owned()),bytes("v")))?;
-let mut raw: Vec<std_sys_DirEntry> = (std_sys_Fs_list(vroot.to_owned()))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(vroot),"zzz"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(vroot),"aaa"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(vroot),".git"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),"z.txt")),&(bytes("v"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),"a.txt")),&(bytes("v"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),"!bang.txt")),&(bytes("v"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),"skip.log")),&(bytes("v"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),"drop.ig")),&(bytes("v"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),"drop.rg")),&(bytes("v"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),".gitignore")),&(bytes("*.log\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),".ignore")),&(bytes("drop.ig\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),".rgignore")),&(bytes("drop.rg\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),"aaa/z.txt")),&(bytes("v"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),"aaa/a.txt")),&(bytes("v"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),"aaa/skip.log")),&(bytes("v"))))?;
+(std_sys_Fs_write(&(std_path_join(&(vroot),"zzz/b.txt")),&(bytes("v"))))?;
+let mut raw: Vec<std_sys_DirEntry> = (std_sys_Fs_list(&(vroot)))?;
 let mut aaa_idx: usize = (raw).len();
 let mut gi_idx: usize = (raw).len();
 for i in 0..(raw).len() {
@@ -1452,7 +1452,7 @@ None=>{break }
 };
 }};
 assert!(same(&(got),&(vec!["!bang.txt".to_owned(),"a.txt".to_owned(),"aaa".to_owned(),"aaa/a.txt".to_owned(),"aaa/z.txt".to_owned(),"z.txt".to_owned(),"zzz".to_owned(),"zzz/b.txt".to_owned()])));
-};;
+}};;
 Ok(())
 }
 
@@ -1548,20 +1548,20 @@ let mut short_bom: [u8;2] = [0xEFu8,0xBBu8];
 let mut ig_short: Ignore = Ignore_empty();
 Ignore_add_bytes_tiered(&mut (ig_short),"",BaseKind::UnderRoot,&(short_bom),Tier::Gitignore);
 assert!(((ig_short.rules).len() == 0usize));
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("b2_walk_bom"))?;
 defer!({
-let _ = std_sys_Fs_remove_tree(root.to_owned())
+let _ = std_sys_Fs_remove_tree(&(root));
 });
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".git".to_owned())))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),[0xEFu8,0xBBu8,0xBFu8,b'*',b'.',b'l',b'o',b'g',b'\n']))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".ignore".to_owned()),[0xEFu8,0xBBu8,0xBFu8,b'*',b'.',b'i',b'g',b'n',b'\n']))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".rgignore".to_owned()),[0xEFu8,0xBBu8,0xBFu8,b'*',b'.',b'r',b'g',b'\n']))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".git"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&([0xEFu8,0xBBu8,0xBFu8,b'*',b'.',b'l',b'o',b'g',b'\n'])))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".ignore")),&([0xEFu8,0xBBu8,0xBFu8,b'*',b'.',b'i',b'g',b'n',b'\n'])))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".rgignore")),&([0xEFu8,0xBBu8,0xBFu8,b'*',b'.',b'r',b'g',b'\n'])))?;
 for f in (["a.log".to_owned(),"b.ign".to_owned(),"c.rg".to_owned(),"keep.txt".to_owned()]).iter().cloned() {
-(std_sys_Fs_write(std_path_join(root.to_owned(),f.to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(std_path_join(&(root),&(f))),&(bytes("x"))))?;
 };
 assert!(same(&(files(&(one_root(&(root))))),&(vec!["keep.txt".to_owned()])));
-};;
+}};;
 Ok(())
 }
 
@@ -1698,7 +1698,7 @@ Ok(())
 
 // pkg/walk/walk_tests.blood:1653
 pub fn walk_ext_brace_zero_alloc(mut pat: &str,mut text: &str,mut fold: bool) -> bool {
-glob_at(&(pat),0usize,&(text),0usize,if fold {
+glob_at(pat,0usize,text,0usize,if fold {
 CaseMode::Insensitive
 } else {
 CaseMode::Sensitive
@@ -1954,9 +1954,9 @@ Ok(())
 }
 
 // pkg/walk/walk_tests.blood:1910
-pub fn build_symlink_loop_memfs() -> std_r#test_MemFs {
-let mut fs: std_r#test_MemFs = std_test_MemFs_new();
-match (|| -> Result<_,Refused> { Ok({
+pub fn build_symlink_loop_memfs() -> std_test_MemFs {
+let mut fs: std_test_MemFs = std_test_MemFs_new();
+match (|| -> Result<_,IoError> { Ok({
 (std_test_MemFs_make_dir_all(&mut (fs),"/repo/sub".to_owned()))?;
 (std_test_MemFs_write(&mut (fs),"/repo/real.txt".to_owned(),[111u8,107u8]))?;
 (std_test_MemFs_write(&mut (fs),"/repo/sub/leaf.txt".to_owned(),[120u8]))?;
@@ -1969,7 +1969,7 @@ match (|| -> Result<_,Refused> { Ok({
 fs.clone()
 }) })() {
 Ok(value)=>value,
-Err(std_sys::IoError)=>{std_test_MemFs_new()}
+Err(IoError{..})=>{std_test_MemFs_new()}
 }
 }
 
@@ -1977,22 +1977,22 @@ Err(std_sys::IoError)=>{std_test_MemFs_new()}
 /// hostile symlink loops in tree, .git, and explicit root terminate cleanly without looping
 #[test]
 fn test_walk_tests_2031() -> Result<(),TestError> {
-{
+{let _layers = layer("SymlinkLoopFs");{
 let mut w: Walk = Walk_new(&(Options_new(&(vec!["/repo".to_owned(),"/loop_root".to_owned()]))));
 let mut seen: Vec<String> = Vec::<String>::new();
 let mut symlinks: usize = 0usize;
 while let Some(e) = (Walk_next(&mut (w))) {
 (seen).push((e.rel).to_owned());
-if let std_sys_FileKind::Symlink = (e.kind.clone()) {
+if let std_sys_FileKind::Symlink = (e.kind) {
 symlinks = (symlinks + 1usize);
 };
 assert!(((seen).len() < 32usize));
 };
-assert!((((seen).contains("real.txt".to_owned()) && (seen).contains("sub".to_owned())) && (seen).contains("sub/leaf.txt".to_owned())));
-assert!(((((seen).contains("sub/back".to_owned()) && (seen).contains("self".to_owned())) && (seen).contains("a".to_owned())) && (seen).contains("b".to_owned())));
+assert!((((seen).contains(&("real.txt".to_owned())) && (seen).contains(&("sub".to_owned()))) && (seen).contains(&("sub/leaf.txt".to_owned()))));
+assert!(((((seen).contains(&("sub/back".to_owned())) && (seen).contains(&("self".to_owned()))) && (seen).contains(&("a".to_owned()))) && (seen).contains(&("b".to_owned()))));
 assert!((symlinks == 4usize));
 assert!(matches!((w.bad.clone()).as_deref(),Some("/loop_root")));
-};;
+}};;
 Ok(())
 }
 
@@ -2017,27 +2017,27 @@ assert!(!(Ignore_ignored(&(ig),"keep.tmp",EntryKind::File)));
 assert!(!(Ignore_ignored(&(ig),"normal.rs",EntryKind::File)));
 assert!(Ignore_ignored(&(ig),"[unclosed",EntryKind::File));
 assert!(!(Ignore_ignored(&(ig),"m",EntryKind::File)));
-{
-(std_sys_Fs_make_dir_all("/hroot/.gitignore".to_owned()))?;
-(std_sys_Fs_write("/hroot/good.txt".to_owned(),[49u8]))?;
+{let _layers = layer("std.sys.MemFs");{
+(std_sys_Fs_make_dir_all("/hroot/.gitignore"))?;
+(std_sys_Fs_write("/hroot/good.txt",&([49u8])))?;
 let mut opts: Options = Options_new(&(vec!["/bad\0root".to_owned(),"/hroot".to_owned()]));
 opts.gitignore = GitIgnorePolicy::Always;
 let mut w: Walk = Walk_new(&(opts));
 let mut files: Vec<String> = Vec::<String>::new();
 while let Some(e) = (Walk_next(&mut (w))) {
-if let std_sys_FileKind::File = (e.kind.clone()) {
+if let std_sys_FileKind::File = (e.kind) {
 (files).push((e.rel).to_owned());
 };
 };
 assert!((((files).len() == 1usize) && ((files)[0usize] == "good.txt")));
 assert!(((w.errors).len() == 1usize));
 assert!(((w.errors)[0usize] == "/bad\0root"));
-};
-{
+}};
+{let _layers = layer("std.sys.SystemFs");{
 let mut w_sys: Walk = Walk_new(&(Options_new(&(vec!["/tmp/walk-bad\0root".to_owned()]))));
 assert!(matches!(Walk_next(&mut (w_sys)),None));
 assert!(matches!((w_sys.bad.clone()).as_deref(),Some("/tmp/walk-bad\0root")));
-};
+}};
 assert!((lossy_path_bytes(b"plain/utf8") == "plain/utf8"));
 let mut bad_seq: Bytes = Vec::<u8>::new();
 (bad_seq).extend_from_slice(("a").as_bytes());
@@ -2097,16 +2097,16 @@ EntryScratch_reset(&mut (sc));
 assert!(!(RootIgnore_is_ignored_entry(&(rig),&(dig),b"",b"keep.custom",EntryKind::File,&mut (sc))));
 EntryScratch_reset(&mut (sc));
 assert!(!(RootIgnore_is_ignored_entry(&(rig),&(dig),b"",b"other.txt",EntryKind::File,&mut (sc))));
-{
-(std_sys_Fs_make_dir_all("/ci/sub".to_owned()))?;
-(std_sys_Fs_write("/ci/TOP.TXT".to_owned(),[49u8]))?;
-(std_sys_Fs_write("/ci/sub/mid.txt".to_owned(),[49u8]))?;
-(std_sys_Fs_write("/ci/sub/other.dat".to_owned(),[49u8]))?;
+{let _layers = layer("std.sys.MemFs");{
+(std_sys_Fs_make_dir_all("/ci/sub"))?;
+(std_sys_Fs_write("/ci/TOP.TXT",&([49u8])))?;
+(std_sys_Fs_write("/ci/sub/mid.txt",&([49u8])))?;
+(std_sys_Fs_write("/ci/sub/other.dat",&([49u8])))?;
 let mut wo: Options = Options_new(&(vec!["/ci".to_owned()]));
 wo.excludes = vec![Glob_parse_case_insensitive("*.DAT")];
 let mut found: Vec<String> = files(&(wo));
 assert!(same(&(found),&(vec!["TOP.TXT".to_owned(),"sub/mid.txt".to_owned()])));
-};;
+}};;
 Ok(())
 }
 
@@ -2224,32 +2224,32 @@ EntryScratch_reset(&mut (sc));
 assert!(allowed_entry(&((allow_list).as_slice()),b"sub",b"foo",EntryKind::File,&mut (sc)));
 EntryScratch_reset(&mut (sc));
 assert!(!(allowed_entry(&((allow_list).as_slice()),b"sub",b"bar",EntryKind::File,&mut (sc))));
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("brace_dir_only"))?;
 defer!({
-let _ = std_sys_Fs_remove_tree(root.to_owned())
+let _ = std_sys_Fs_remove_tree(&(root));
 });
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".git".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"foo".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"sub".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"target".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"skipd".to_owned())))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),bytes("{foo/,bar}\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".ignore".to_owned()),bytes("{target/,dist/}\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"foo/inside.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"sub/foo".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"bar".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"sub/bar".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"target/bin.o".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"sub/target".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"skipd/drop.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"sub/skipd".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"skipf".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"keep.txt".to_owned()),bytes("x")))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".git"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),"foo"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),"sub"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),"target"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),"skipd"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(bytes("{foo/,bar}\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".ignore")),&(bytes("{target/,dist/}\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"foo/inside.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"sub/foo")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"bar")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"sub/bar")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"target/bin.o")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"sub/target")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"skipd/drop.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"sub/skipd")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"skipf")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"keep.txt")),&(bytes("x"))))?;
 let mut wo: Options = one_root(&(root));
 wo.excludes = vec![Glob_parse("{skipd/,skipf}")];
 assert!(same(&(files(&(wo))),&(vec!["keep.txt".to_owned(),"sub/foo".to_owned(),"sub/skipd".to_owned(),"sub/target".to_owned()])));
-};;
+}};;
 Ok(())
 }
 
@@ -2274,30 +2274,30 @@ Ok(())
 /// ignore negations re-include hidden dot-entries exactly like ripgrep (hidden filter vs whitelist)
 #[test]
 fn test_walk_tests_2327() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("hidden_neg"))?;
 defer!({
-let _ = std_sys_Fs_remove_tree(root.to_owned())
+let _ = std_sys_Fs_remove_tree(&(root));
 });
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".git".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".hdir".to_owned())))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"visible.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".env".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".env.example".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".other_hidden".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".hdir/inside.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),bytes("*.env\n!.env.example\n")))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".git"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".hdir"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"visible.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".env")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".env.example")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".other_hidden")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".hdir/inside.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(bytes("*.env\n!.env.example\n"))))?;
 assert!(same(&(files(&(one_root(&(root))))),&(vec![".env.example".to_owned(),"visible.txt".to_owned()])));
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),bytes("!.gitignore\n!.hdir/\n")))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(bytes("!.gitignore\n!.hdir/\n"))))?;
 assert!(same(&(files(&(one_root(&(root))))),&(vec![".gitignore".to_owned(),".hdir/inside.txt".to_owned(),"visible.txt".to_owned()])));
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),bytes("!.hdir/inside.txt\n")))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(bytes("!.hdir/inside.txt\n"))))?;
 assert!(same(&(files(&(one_root(&(root))))),&(vec!["visible.txt".to_owned()])));
-(std_sys_Fs_write(std_path_join(root.to_owned(),".git/KEYFILE".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),bytes("# key\n")))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".git/KEYFILE")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(bytes("# key\n"))))?;
 assert!(same(&(files(&(one_root(&(root))))),&(vec!["visible.txt".to_owned()])));
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),bytes("!.git/\n")))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(bytes("!.git/\n"))))?;
 assert!(same(&(files(&(one_root(&(root))))),&(vec![".git/KEYFILE".to_owned(),"visible.txt".to_owned()])));
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),bytes("*.env\n!.env.example\n")))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(bytes("*.env\n!.env.example\n"))))?;
 let mut ni: Options = one_root(&(root));
 ni.no_ignore = true;
 assert!(same(&(files(&(ni))),&(vec!["visible.txt".to_owned()])));
@@ -2306,16 +2306,16 @@ hid.hidden = true;
 assert!(same(&(files(&(hid))),&(vec![".env.example".to_owned(),".gitignore".to_owned(),".hdir/inside.txt".to_owned(),".other_hidden".to_owned(),"visible.txt".to_owned()])));
 let mut plain: String = (fresh("hidden_neg_ignore"))?;
 defer!({
-let _ = std_sys_Fs_remove_tree(plain.to_owned())
+let _ = std_sys_Fs_remove_tree(&(plain));
 });
-(std_sys_Fs_write(std_path_join(plain.to_owned(),"visible.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(plain.to_owned(),".env.example".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(plain.to_owned(),".ignore".to_owned()),bytes("!.env.example\n")))?;
+(std_sys_Fs_write(&(std_path_join(&(plain),"visible.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(plain),".env.example")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(plain),".ignore")),&(bytes("!.env.example\n"))))?;
 assert!(same(&(files(&(one_root(&(plain))))),&(vec![".env.example".to_owned(),"visible.txt".to_owned()])));
-(std_sys_Fs_write(std_path_join(plain.to_owned(),".ignore".to_owned()),bytes("")))?;
-(std_sys_Fs_write(std_path_join(plain.to_owned(),".rgignore".to_owned()),bytes("!.env.example\n")))?;
+(std_sys_Fs_write(&(std_path_join(&(plain),".ignore")),&(bytes(""))))?;
+(std_sys_Fs_write(&(std_path_join(&(plain),".rgignore")),&(bytes("!.env.example\n"))))?;
 assert!(same(&(files(&(one_root(&(plain))))),&(vec![".env.example".to_owned(),"visible.txt".to_owned()])));
-};;
+}};;
 Ok(())
 }
 
@@ -2323,22 +2323,22 @@ Ok(())
 /// A14-P1-4: .git whitelisted by both Options.excludes and .gitignore !.git/ stays monotonically included
 #[test]
 fn test_walk_tests_2383() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("a14_p1_4_git_mono"))?;
 defer!({
-let _ = std_sys_Fs_remove_tree(root.to_owned())
+let _ = std_sys_Fs_remove_tree(&(root));
 });
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".git/refs".to_owned())))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".git/HEAD".to_owned()),bytes("ref: refs/heads/main\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".git/refs/main".to_owned()),bytes("deadbeef\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"src.txt".to_owned()),bytes("ok\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),bytes("!.git/\n")))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".git/refs"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".git/HEAD")),&(bytes("ref: refs/heads/main\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".git/refs/main")),&(bytes("deadbeef\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"src.txt")),&(bytes("ok\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(bytes("!.git/\n"))))?;
 let mut o1: Options = one_root(&(root));
 assert!(same(&(files(&(o1))),&(vec![".git/HEAD".to_owned(),".git/refs/main".to_owned(),"src.txt".to_owned()])));
 let mut o2: Options = one_root(&(root));
 o2.excludes = vec![Glob_parse("!.git/"),Glob_parse("!.git/**")];
 assert!(same(&(files(&(o2))),&(vec![".git/HEAD".to_owned(),".git/refs/main".to_owned(),"src.txt".to_owned()])));
-};;
+}};;
 Ok(())
 }
 
@@ -2381,89 +2381,89 @@ walk_test_env_map(&([("HOME".to_owned(),"/home/alice".to_owned()),("USERPROFILE"
 /// Windows backslash separators, drive prefixes, UNC, verbatim paths, POSIX literal safety, and USERPROFILE
 #[test]
 fn test_walk_tests_2449() -> Result<(),TestError> {
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"a\\b",&(std_path_PathFlavor::Posix))),b"a\\b"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"/dir/a\\b",&(std_path_PathFlavor::Posix))),b"a\\b"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo",&(std_path_PathFlavor::Posix))),b"C:foo"));
-let mut px_norm: Bytes = normalize_raw_path_in(b"/tmp/a\\b/./c",&(std_path_PathFlavor::Posix));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"a\\b",std_path_PathFlavor::Posix)),b"a\\b"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"/dir/a\\b",std_path_PathFlavor::Posix)),b"a\\b"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo",std_path_PathFlavor::Posix)),b"C:foo"));
+let mut px_norm: Bytes = normalize_raw_path_in(b"/tmp/a\\b/./c",std_path_PathFlavor::Posix);
 assert!(std_bytes_eq(&((px_norm).as_slice()),b"/tmp/a\\b/c"));
-let mut px_join: Bytes = join_path_bytes_in(b"/dir",b"C:foo",&(std_path_PathFlavor::Posix));
+let mut px_join: Bytes = join_path_bytes_in(b"/dir",b"C:foo",std_path_PathFlavor::Posix);
 assert!(std_bytes_eq(&((px_join).as_slice()),b"/dir/C:foo"));
-let mut wj1: Bytes = join_path_bytes_in(b"C:\\dir",b"sub",&(std_path_PathFlavor::Windows));
+let mut wj1: Bytes = join_path_bytes_in(b"C:\\dir",b"sub",std_path_PathFlavor::Windows);
 assert!(std_bytes_eq(&((wj1).as_slice()),b"C:\\dir\\sub"));
-let mut wj2: Bytes = join_path_bytes_in(b"C:\\",b"sub",&(std_path_PathFlavor::Windows));
+let mut wj2: Bytes = join_path_bytes_in(b"C:\\",b"sub",std_path_PathFlavor::Windows);
 assert!(std_bytes_eq(&((wj2).as_slice()),b"C:\\sub"));
-let mut wj3: Bytes = join_path_bytes_in(b"C:",b"foo",&(std_path_PathFlavor::Windows));
+let mut wj3: Bytes = join_path_bytes_in(b"C:",b"foo",std_path_PathFlavor::Windows);
 assert!(std_bytes_eq(&((wj3).as_slice()),b"C:foo"));
-let mut wj4: Bytes = join_path_bytes_in(b"C:foo",b"bar",&(std_path_PathFlavor::Windows));
+let mut wj4: Bytes = join_path_bytes_in(b"C:foo",b"bar",std_path_PathFlavor::Windows);
 assert!(std_bytes_eq(&((wj4).as_slice()),b"C:foo\\bar"));
-let mut wj5: Bytes = join_path_bytes_in(b"\\\\?\\C:\\dir",b"sub",&(std_path_PathFlavor::Windows));
+let mut wj5: Bytes = join_path_bytes_in(b"\\\\?\\C:\\dir",b"sub",std_path_PathFlavor::Windows);
 assert!(std_bytes_eq(&((wj5).as_slice()),b"\\\\?\\C:\\dir\\sub"));
-let mut wj6: Bytes = join_path_bytes_in(b"/hroot",b".gitignore",&(std_path_PathFlavor::Windows));
+let mut wj6: Bytes = join_path_bytes_in(b"/hroot",b".gitignore",std_path_PathFlavor::Windows);
 assert!(std_bytes_eq(&((wj6).as_slice()),b"/hroot/.gitignore"));
-let mut wj7: Bytes = join_path_bytes_in(b"foo/bar",b"baz",&(std_path_PathFlavor::Windows));
+let mut wj7: Bytes = join_path_bytes_in(b"foo/bar",b"baz",std_path_PathFlavor::Windows);
 assert!(std_bytes_eq(&((wj7).as_slice()),b"foo/bar/baz"));
-let mut wj8: Bytes = join_path_bytes_in(b"foo\\bar",b"baz",&(std_path_PathFlavor::Windows));
+let mut wj8: Bytes = join_path_bytes_in(b"foo\\bar",b"baz",std_path_PathFlavor::Windows);
 assert!(std_bytes_eq(&((wj8).as_slice()),b"foo\\bar\\baz"));
-let mut wj9: Bytes = join_path_bytes_in(b"\\\\server\\share",b"sub",&(std_path_PathFlavor::Windows));
+let mut wj9: Bytes = join_path_bytes_in(b"\\\\server\\share",b"sub",std_path_PathFlavor::Windows);
 assert!(std_bytes_eq(&((wj9).as_slice()),b"\\\\server\\share\\sub"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:\\Users\\Alice\\file.txt",&(std_path_PathFlavor::Windows))),b"file.txt"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:\\Users\\Alice\\",&(std_path_PathFlavor::Windows))),b"Alice"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:\\",&(std_path_PathFlavor::Windows))),b"C:\\"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:\\\\",&(std_path_PathFlavor::Windows))),b"C:\\"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"a\\b\\c",&(std_path_PathFlavor::Windows))),b"c"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"\\\\?\\C:\\Users\\Alice\\file.txt",&(std_path_PathFlavor::Windows))),b"file.txt"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"\\\\server\\share",&(std_path_PathFlavor::Windows))),b"\\\\server\\share"));
-let mut n1: Bytes = normalize_raw_path_in(b"C:\\Users\\Alice\\..\\Bob\\.\\repo\\",&(std_path_PathFlavor::Windows));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:\\Users\\Alice\\file.txt",std_path_PathFlavor::Windows)),b"file.txt"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:\\Users\\Alice\\",std_path_PathFlavor::Windows)),b"Alice"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:\\",std_path_PathFlavor::Windows)),b"C:\\"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:\\\\",std_path_PathFlavor::Windows)),b"C:\\"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"a\\b\\c",std_path_PathFlavor::Windows)),b"c"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"\\\\?\\C:\\Users\\Alice\\file.txt",std_path_PathFlavor::Windows)),b"file.txt"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"\\\\server\\share",std_path_PathFlavor::Windows)),b"\\\\server\\share"));
+let mut n1: Bytes = normalize_raw_path_in(b"C:\\Users\\Alice\\..\\Bob\\.\\repo\\",std_path_PathFlavor::Windows);
 assert!(std_bytes_eq(&((n1).as_slice()),b"C:/Users/Bob/repo"));
-let mut n2: Bytes = normalize_raw_path_in(b"C:\\..\\..\\foo",&(std_path_PathFlavor::Windows));
+let mut n2: Bytes = normalize_raw_path_in(b"C:\\..\\..\\foo",std_path_PathFlavor::Windows);
 assert!(std_bytes_eq(&((n2).as_slice()),b"C:/foo"));
-let mut n3: Bytes = normalize_raw_path_in(b"C:\\",&(std_path_PathFlavor::Windows));
+let mut n3: Bytes = normalize_raw_path_in(b"C:\\",std_path_PathFlavor::Windows);
 assert!(std_bytes_eq(&((n3).as_slice()),b"C:/"));
-let mut n4: Bytes = normalize_raw_path_in(b"a\\b\\..\\c",&(std_path_PathFlavor::Windows));
+let mut n4: Bytes = normalize_raw_path_in(b"a\\b\\..\\c",std_path_PathFlavor::Windows);
 assert!(std_bytes_eq(&((n4).as_slice()),b"a/c"));
-let mut n5: Bytes = normalize_raw_path_in(b"\\\\server\\share\\a\\..\\b",&(std_path_PathFlavor::Windows));
+let mut n5: Bytes = normalize_raw_path_in(b"\\\\server\\share\\a\\..\\b",std_path_PathFlavor::Windows);
 assert!(std_bytes_eq(&((n5).as_slice()),b"//server/share/b"));
-let mut n6: Bytes = normalize_raw_path_in(b"//server/share/../../b",&(std_path_PathFlavor::Windows));
+let mut n6: Bytes = normalize_raw_path_in(b"//server/share/../../b",std_path_PathFlavor::Windows);
 assert!(std_bytes_eq(&((n6).as_slice()),b"//server/share/b"));
-let mut n7: Bytes = normalize_raw_path_in(b"\\\\?\\C:\\Users\\Alice\\repo",&(std_path_PathFlavor::Windows));
+let mut n7: Bytes = normalize_raw_path_in(b"\\\\?\\C:\\Users\\Alice\\repo",std_path_PathFlavor::Windows);
 assert!(std_bytes_eq(&((n7).as_slice()),b"\\\\?\\C:\\Users\\Alice\\repo"));
-let mut ancs_fwd: Vec<RawAncestor> = collect_ancestors_bytes_in(b"C:/Users/Alice/repo",&(std_path_PathFlavor::Windows));
+let mut ancs_fwd: Vec<RawAncestor> = collect_ancestors_bytes_in(b"C:/Users/Alice/repo",std_path_PathFlavor::Windows);
 assert!(((ancs_fwd).len() == 2usize));
 assert!(std_bytes_eq(&((((ancs_fwd)[0usize]).dir).as_slice()),b"C:/Users/Alice"));
 assert!(std_bytes_eq(&((((ancs_fwd)[0usize]).prefix).as_slice()),b"repo"));
 assert!(std_bytes_eq(&((((ancs_fwd)[1usize]).dir).as_slice()),b"C:/Users"));
 assert!(std_bytes_eq(&((((ancs_fwd)[1usize]).prefix).as_slice()),b"Alice/repo"));
-let mut ancs_bs: Vec<RawAncestor> = collect_ancestors_bytes_in(b"C:\\Users\\Alice\\repo",&(std_path_PathFlavor::Windows));
+let mut ancs_bs: Vec<RawAncestor> = collect_ancestors_bytes_in(b"C:\\Users\\Alice\\repo",std_path_PathFlavor::Windows);
 assert!(((ancs_bs).len() == 2usize));
 assert!(std_bytes_eq(&((((ancs_bs)[0usize]).dir).as_slice()),b"C:\\Users\\Alice"));
 assert!(std_bytes_eq(&((((ancs_bs)[1usize]).dir).as_slice()),b"C:\\Users"));
-assert!(((collect_ancestors_bytes_in(b"C:/repo",&(std_path_PathFlavor::Windows))).len() == 0usize));
-assert!(((collect_ancestors_bytes_in(b"C:/",&(std_path_PathFlavor::Windows))).len() == 0usize));
-let mut ancs_unc: Vec<RawAncestor> = collect_ancestors_bytes_in(b"\\\\server\\share\\repo\\sub",&(std_path_PathFlavor::Windows));
+assert!(((collect_ancestors_bytes_in(b"C:/repo",std_path_PathFlavor::Windows)).len() == 0usize));
+assert!(((collect_ancestors_bytes_in(b"C:/",std_path_PathFlavor::Windows)).len() == 0usize));
+let mut ancs_unc: Vec<RawAncestor> = collect_ancestors_bytes_in(b"\\\\server\\share\\repo\\sub",std_path_PathFlavor::Windows);
 assert!(((ancs_unc).len() == 2usize));
 assert!(std_bytes_eq(&((((ancs_unc)[0usize]).dir).as_slice()),b"\\\\server\\share\\repo"));
 assert!(std_bytes_eq(&((((ancs_unc)[1usize]).dir).as_slice()),b"\\\\server\\share"));
-assert!(((collect_ancestors_bytes_in(b"\\\\server\\share",&(std_path_PathFlavor::Windows))).len() == 0usize));
-let mut ancs_unc_fwd: Vec<RawAncestor> = collect_ancestors_bytes_in(b"//server/share/repo/sub",&(std_path_PathFlavor::Windows));
+assert!(((collect_ancestors_bytes_in(b"\\\\server\\share",std_path_PathFlavor::Windows)).len() == 0usize));
+let mut ancs_unc_fwd: Vec<RawAncestor> = collect_ancestors_bytes_in(b"//server/share/repo/sub",std_path_PathFlavor::Windows);
 assert!(((ancs_unc_fwd).len() == 2usize));
 assert!(std_bytes_eq(&((((ancs_unc_fwd)[0usize]).dir).as_slice()),b"//server/share/repo"));
 assert!(std_bytes_eq(&((((ancs_unc_fwd)[1usize]).dir).as_slice()),b"//server/share"));
-let mut ancs_verb: Vec<RawAncestor> = collect_ancestors_bytes_in(b"\\\\?\\C:\\Users\\Alice\\repo",&(std_path_PathFlavor::Windows));
+let mut ancs_verb: Vec<RawAncestor> = collect_ancestors_bytes_in(b"\\\\?\\C:\\Users\\Alice\\repo",std_path_PathFlavor::Windows);
 assert!(((ancs_verb).len() == 2usize));
 assert!(std_bytes_eq(&((((ancs_verb)[0usize]).dir).as_slice()),b"\\\\?\\C:\\Users\\Alice"));
 assert!(std_bytes_eq(&((((ancs_verb)[1usize]).dir).as_slice()),b"\\\\?\\C:\\Users"));
-let mut gd: Bytes = resolve_rel_dir_bytes_in(b"D:\\wt","D:\\repo\\.git\\worktrees\\wt",&(std_path_PathFlavor::Windows));
+let mut gd: Bytes = resolve_rel_dir_bytes_in(b"D:\\wt","D:\\repo\\.git\\worktrees\\wt",std_path_PathFlavor::Windows);
 assert!(std_bytes_eq(&((gd).as_slice()),b"D:/repo/.git/worktrees/wt"));
-assert!((if let Some(ex) = (expand_tilde_in("~\\.gitignore","C:/Users/Alice",&(std_path_PathFlavor::Windows))) && (ex == "C:/Users/Alice/.gitignore") {true}else{false}));
-assert!(matches!(expand_tilde_in("~\\.gitignore","/home/alice",&(std_path_PathFlavor::Posix)),None));
-{
-{
+assert!((if let Some(ex) = (expand_tilde_in("~\\.gitignore","C:/Users/Alice",std_path_PathFlavor::Windows)) && (ex == "C:/Users/Alice/.gitignore") {true}else{false}));
+assert!(matches!(expand_tilde_in("~\\.gitignore","/home/alice",std_path_PathFlavor::Posix),None));
+{let _layers = layer("std.sys.SystemFs");{
+{let _layers = layer("WalkUserProfileEnv");{
 assert!((if let Some(p1) = (resolve_global_ignore_env()) && (p1 == "C:/Users/Alice/.config/git/ignore") {true}else{false}));
-};
-{
+}};
+{let _layers = layer("WalkHomeBeatsProfileEnv");{
 assert!((if let Some(p2) = (resolve_global_ignore_env()) && (p2 == "/home/alice/.config/git/ignore") {true}else{false}));
-};
-};;
+}};
+}};;
 Ok(())
 }
 
@@ -2474,41 +2474,41 @@ fn test_walk_tests_2557() -> Result<(),TestError> {
 let mut win: std_path_PathFlavor = std_path_PathFlavor::Windows;
 let mut posix: std_path_PathFlavor = std_path_PathFlavor::Posix;
 let mut r_drv: DirJob = DirJob_root("C:\\",1usize,0usize,false);
-let mut c_drv: DirJob = DirJob_child_in(&(win),&(r_drv),1u32,0u32,("Users").as_bytes(),1usize,0usize,false);
+let mut c_drv: DirJob = DirJob_child_in(win,&(r_drv),1u32,0u32,("Users").as_bytes(),1usize,0usize,false);
 assert!(std_bytes_eq(&((&(c_drv.path_cstr)[0usize..DirJob_full_len(&(c_drv))])),b"C:\\Users"));
-let mut gc_drv: DirJob = DirJob_child_in(&(win),&(c_drv),2u32,0u32,("demo").as_bytes(),1usize,0usize,false);
+let mut gc_drv: DirJob = DirJob_child_in(win,&(c_drv),2u32,0u32,("demo").as_bytes(),1usize,0usize,false);
 assert!(std_bytes_eq(&((&(gc_drv.path_cstr)[0usize..DirJob_full_len(&(gc_drv))])),b"C:\\Users\\demo"));
 assert!(std_bytes_eq(&((&(gc_drv.path_cstr)[(gc_drv.rel_off as usize)..DirJob_full_len(&(gc_drv))])),b"Users\\demo"));
-let mut jp_posix: Bytes = join_path_cstr_in(&(posix),&(new_cstr("/tmp/dir")),b"sub");
+let mut jp_posix: Bytes = join_path_cstr_in(posix,&(new_cstr("/tmp/dir")),b"sub");
 assert!(std_bytes_eq(&((jp_posix).as_slice()),b"/tmp/dir/sub\0"));
-let mut jp_posix_s: Bytes = join_path_cstr_in(&(posix),&(new_cstr("/tmp/dir/")),b"sub");
+let mut jp_posix_s: Bytes = join_path_cstr_in(posix,&(new_cstr("/tmp/dir/")),b"sub");
 assert!(std_bytes_eq(&((jp_posix_s).as_slice()),b"/tmp/dir/sub\0"));
-let mut jp_win: Bytes = join_path_cstr_in(&(win),&(new_cstr("C:\\dir")),b"sub");
+let mut jp_win: Bytes = join_path_cstr_in(win,&(new_cstr("C:\\dir")),b"sub");
 assert!(std_bytes_eq(&((jp_win).as_slice()),b"C:\\dir\\sub\0"));
-let mut jp_win_s: Bytes = join_path_cstr_in(&(win),&(new_cstr("C:\\dir\\")),b"sub");
+let mut jp_win_s: Bytes = join_path_cstr_in(win,&(new_cstr("C:\\dir\\")),b"sub");
 assert!(std_bytes_eq(&((jp_win_s).as_slice()),b"C:\\dir\\sub\0"));
-let mut jp_win_f: Bytes = join_path_cstr_in(&(win),&(new_cstr("C:/dir/")),b"sub");
+let mut jp_win_f: Bytes = join_path_cstr_in(win,&(new_cstr("C:/dir/")),b"sub");
 assert!(std_bytes_eq(&((jp_win_f).as_slice()),b"C:/dir/sub\0"));
-let mut jp_win_bare: Bytes = join_path_cstr_in(&(win),&(new_cstr("C:")),b"sub");
+let mut jp_win_bare: Bytes = join_path_cstr_in(win,&(new_cstr("C:")),b"sub");
 assert!(std_bytes_eq(&((jp_win_bare).as_slice()),b"C:sub\0"));
-let mut jp_win_empty: Bytes = join_path_cstr_in(&(win),&(new_cstr("")),b"sub");
+let mut jp_win_empty: Bytes = join_path_cstr_in(win,&(new_cstr("")),b"sub");
 assert!(std_bytes_eq(&((jp_win_empty).as_slice()),b"sub\0"));
 let mut r_unc: DirJob = DirJob_root("\\\\server\\share\\",1usize,0usize,false);
-let mut c_unc: DirJob = DirJob_child_in(&(win),&(r_unc),1u32,0u32,("logs").as_bytes(),1usize,0usize,false);
+let mut c_unc: DirJob = DirJob_child_in(win,&(r_unc),1u32,0u32,("logs").as_bytes(),1usize,0usize,false);
 assert!(std_bytes_eq(&((&(c_unc.path_cstr)[0usize..DirJob_full_len(&(c_unc))])),b"\\\\server\\share\\logs"));
 let mut r_rel: DirJob = DirJob_root("C:",1usize,0usize,false);
-let mut c_rel: DirJob = DirJob_child_in(&(win),&(r_rel),1u32,0u32,("work").as_bytes(),1usize,0usize,false);
+let mut c_rel: DirJob = DirJob_child_in(win,&(r_rel),1u32,0u32,("work").as_bytes(),1usize,0usize,false);
 assert!(std_bytes_eq(&((&(c_rel.path_cstr)[0usize..DirJob_full_len(&(c_rel))])),b"C:work"));
 let mut r_posix: DirJob = DirJob_root("/usr",1usize,0usize,false);
-let mut c_posix: DirJob = DirJob_child_in(&(posix),&(r_posix),1u32,0u32,("bin").as_bytes(),1usize,0usize,false);
+let mut c_posix: DirJob = DirJob_child_in(posix,&(r_posix),1u32,0u32,("bin").as_bytes(),1usize,0usize,false);
 assert!(std_bytes_eq(&((&(c_posix.path_cstr)[0usize..DirJob_full_len(&(c_posix))])),b"/usr/bin"));
 let mut globs: Vec<Glob> = vec![Glob_parse("sub/nested/*.tmp"),Glob_parse("sub/{a,b}/*.log")];
 let mut scratch: Bytes = Vec::<u8>::new();
-assert!(excluded_bytes_in(&(win),&(globs),b"sub\\nested",b"x.tmp",EntryKind::File,&mut (scratch)));
-assert!(!(excluded_bytes_in(&(win),&(globs),b"sub\\other",b"x.tmp",EntryKind::File,&mut (scratch))));
-assert!(excluded_bytes_in(&(win),&(globs),b"sub\\a",b"app.log",EntryKind::File,&mut (scratch)));
-assert!(!(excluded_bytes_in(&(posix),&(globs),b"sub\\nested",b"x.tmp",EntryKind::File,&mut (scratch))));
-assert!(excluded_bytes_in(&(posix),&(globs),b"sub/nested",b"x.tmp",EntryKind::File,&mut (scratch)));;
+assert!(excluded_bytes_in(win,&(globs),b"sub\\nested",b"x.tmp",EntryKind::File,&mut (scratch)));
+assert!(!(excluded_bytes_in(win,&(globs),b"sub\\other",b"x.tmp",EntryKind::File,&mut (scratch))));
+assert!(excluded_bytes_in(win,&(globs),b"sub\\a",b"app.log",EntryKind::File,&mut (scratch)));
+assert!(!(excluded_bytes_in(posix,&(globs),b"sub\\nested",b"x.tmp",EntryKind::File,&mut (scratch))));
+assert!(excluded_bytes_in(posix,&(globs),b"sub/nested",b"x.tmp",EntryKind::File,&mut (scratch)));;
 Ok(())
 }
 
@@ -2518,45 +2518,45 @@ Ok(())
 fn test_walk_tests_2607() -> Result<(),TestError> {
 let mut win: std_path_PathFlavor = std_path_PathFlavor::Windows;
 let mut posix: std_path_PathFlavor = std_path_PathFlavor::Posix;
-assert!((base_sub_parent_in(&(win),b"src",b"src\\nested",CaseMode::Sensitive) == 4usize));
-assert!((base_sub_parent_in(&(win),b"src\\nested",b"src\\nested\\deep",CaseMode::Sensitive) == 11usize));
-assert!((base_sub_parent_in(&(win),b"src/nested",b"src\\nested",CaseMode::Sensitive) == 11usize));
-assert!((base_sub_parent_in(&(posix),b"src",b"src\\nested",CaseMode::Sensitive) == NO_SUB));
-assert!((base_sub_parent_in(&(posix),b"src",b"src/nested",CaseMode::Sensitive) == 4usize));
-assert!((base_sub_parent_in(&(win),b"src",b"SRC\\nested",CaseMode::Insensitive) == 4usize));
-assert!((base_sub_parent_in(&(posix),b"Sub",b"sub/nested",CaseMode::Insensitive) == 4usize));
-assert!((base_sub_parent_in(&(posix),b"Sub",b"sub/nested",CaseMode::Sensitive) == NO_SUB));
+assert!((base_sub_parent_in(win,b"src",b"src\\nested",CaseMode::Sensitive) == 4usize));
+assert!((base_sub_parent_in(win,b"src\\nested",b"src\\nested\\deep",CaseMode::Sensitive) == 11usize));
+assert!((base_sub_parent_in(win,b"src/nested",b"src\\nested",CaseMode::Sensitive) == 11usize));
+assert!((base_sub_parent_in(posix,b"src",b"src\\nested",CaseMode::Sensitive) == NO_SUB));
+assert!((base_sub_parent_in(posix,b"src",b"src/nested",CaseMode::Sensitive) == 4usize));
+assert!((base_sub_parent_in(win,b"src",b"SRC\\nested",CaseMode::Insensitive) == 4usize));
+assert!((base_sub_parent_in(posix,b"Sub",b"sub/nested",CaseMode::Insensitive) == 4usize));
+assert!((base_sub_parent_in(posix,b"Sub",b"sub/nested",CaseMode::Sensitive) == NO_SUB));
 let mut ig: Ignore = Ignore_empty();
 Ignore_add(&mut (ig),"","build/out/**\n");
 Ignore_add(&mut (ig),"src","*.rs\n!keep.rs\nnested/deep/**\nsub/*.log\n");
 Ignore_add(&mut (ig),"src\\mod","*.tmp\n");
 let mut es: EntryScratch = EntryScratch_new();
 EntryScratch_reset(&mut (es));
-assert!(matches!(ignore_verdict_entry_in(&(win),&(ig),b"src\\nested",b"deep.rs",EntryKind::File,&mut (es)),Some(true)));
+assert!(matches!(ignore_verdict_entry_in(win,&(ig),b"src\\nested",b"deep.rs",EntryKind::File,&mut (es)),Some(true)));
 EntryScratch_reset(&mut (es));
-assert!(matches!(ignore_verdict_entry_in(&(win),&(ig),b"src\\nested",b"keep.rs",EntryKind::File,&mut (es)),Some(false)));
+assert!(matches!(ignore_verdict_entry_in(win,&(ig),b"src\\nested",b"keep.rs",EntryKind::File,&mut (es)),Some(false)));
 EntryScratch_reset(&mut (es));
-assert!(matches!(ignore_verdict_entry_in(&(win),&(ig),b"src\\nested\\deep",b"file.txt",EntryKind::File,&mut (es)),Some(true)));
+assert!(matches!(ignore_verdict_entry_in(win,&(ig),b"src\\nested\\deep",b"file.txt",EntryKind::File,&mut (es)),Some(true)));
 EntryScratch_reset(&mut (es));
-assert!(matches!(ignore_verdict_entry_in(&(win),&(ig),b"src\\nested\\deep\\inner",b"file.txt",EntryKind::File,&mut (es)),Some(true)));
+assert!(matches!(ignore_verdict_entry_in(win,&(ig),b"src\\nested\\deep\\inner",b"file.txt",EntryKind::File,&mut (es)),Some(true)));
 EntryScratch_reset(&mut (es));
-assert!(matches!(ignore_verdict_entry_in(&(win),&(ig),b"build\\out",b"a.bin",EntryKind::File,&mut (es)),Some(true)));
+assert!(matches!(ignore_verdict_entry_in(win,&(ig),b"build\\out",b"a.bin",EntryKind::File,&mut (es)),Some(true)));
 EntryScratch_reset(&mut (es));
-assert!(matches!(ignore_verdict_entry_in(&(win),&(ig),b"build\\out\\x",b"a.bin",EntryKind::File,&mut (es)),Some(true)));
+assert!(matches!(ignore_verdict_entry_in(win,&(ig),b"build\\out\\x",b"a.bin",EntryKind::File,&mut (es)),Some(true)));
 EntryScratch_reset(&mut (es));
-assert!(matches!(ignore_verdict_entry_in(&(win),&(ig),b"src\\sub",b"app.log",EntryKind::File,&mut (es)),Some(true)));
+assert!(matches!(ignore_verdict_entry_in(win,&(ig),b"src\\sub",b"app.log",EntryKind::File,&mut (es)),Some(true)));
 EntryScratch_reset(&mut (es));
-assert!(matches!(ignore_verdict_entry_in(&(win),&(ig),b"src\\mod\\leaf",b"x.tmp",EntryKind::File,&mut (es)),Some(true)));
+assert!(matches!(ignore_verdict_entry_in(win,&(ig),b"src\\mod\\leaf",b"x.tmp",EntryKind::File,&mut (es)),Some(true)));
 EntryScratch_reset(&mut (es));
-assert!(matches!(ignore_verdict_entry_in(&(posix),&(ig),b"src\\nested",b"deep.rs",EntryKind::File,&mut (es)),None));
+assert!(matches!(ignore_verdict_entry_in(posix,&(ig),b"src\\nested",b"deep.rs",EntryKind::File,&mut (es)),None));
 EntryScratch_reset(&mut (es));
-assert!(matches!(ignore_verdict_entry_in(&(posix),&(ig),b"src\\nested\\deep",b"file.txt",EntryKind::File,&mut (es)),None));
+assert!(matches!(ignore_verdict_entry_in(posix,&(ig),b"src\\nested\\deep",b"file.txt",EntryKind::File,&mut (es)),None));
 EntryScratch_reset(&mut (es));
-assert!(matches!(ignore_verdict_entry_in(&(posix),&(ig),b"build\\out",b"a.bin",EntryKind::File,&mut (es)),None));
+assert!(matches!(ignore_verdict_entry_in(posix,&(ig),b"build\\out",b"a.bin",EntryKind::File,&mut (es)),None));
 EntryScratch_reset(&mut (es));
-assert!(matches!(ignore_verdict_entry_in(&(posix),&(ig),b"src/nested",b"deep.rs",EntryKind::File,&mut (es)),Some(true)));
+assert!(matches!(ignore_verdict_entry_in(posix,&(ig),b"src/nested",b"deep.rs",EntryKind::File,&mut (es)),Some(true)));
 EntryScratch_reset(&mut (es));
-assert!(matches!(ignore_verdict_entry_in(&(posix),&(ig),b"src/nested/deep",b"file.txt",EntryKind::File,&mut (es)),Some(true)));
+assert!(matches!(ignore_verdict_entry_in(posix,&(ig),b"src/nested/deep",b"file.txt",EntryKind::File,&mut (es)),Some(true)));
 let mut igm: Ignore = Ignore_empty();
 Ignore_add(&mut (igm),"","**/cache/**\n**/a/b/**\n**///**\n!**/cache/keep\n*~\npre*suf\n*q*\n");
 Ignore_add(&mut (igm),"sub","**/deep/**\n");
@@ -2572,9 +2572,9 @@ assert!(matches!(Ignore_verdict(&(igm),"foo~",EntryKind::File),Some(true)));
 assert!(matches!(Ignore_verdict(&(igm),"pre_1_suf",EntryKind::File),Some(true)));
 assert!(matches!(Ignore_verdict(&(igm),"aqb",EntryKind::File),Some(true)));
 EntryScratch_reset(&mut (es));
-assert!(matches!(ignore_verdict_entry_in(&(win),&(igm),b"p\\a\\b",b"c",EntryKind::File,&mut (es)),Some(true)));
+assert!(matches!(ignore_verdict_entry_in(win,&(igm),b"p\\a\\b",b"c",EntryKind::File,&mut (es)),Some(true)));
 EntryScratch_reset(&mut (es));
-assert!(matches!(ignore_verdict_entry_in(&(posix),&(igm),b"p\\a\\b",b"c",EntryKind::File,&mut (es)),None));
+assert!(matches!(ignore_verdict_entry_in(posix,&(igm),b"p\\a\\b",b"c",EntryKind::File,&mut (es)),None));
 let mut ig_anc: Ignore = Ignore_empty();
 Ignore_add_tiered(&mut (ig_anc),"anc/cache",BaseKind::Ancestor,"**/cache/**\n",Tier::Gitignore);
 assert!(matches!(Ignore_verdict(&(ig_anc),"leaf.txt",EntryKind::File),Some(true)));
@@ -2665,31 +2665,31 @@ Ok(())
 /// a directory named .ignore, .gitignore or .rgignore is walked quietly as plain directories
 #[test]
 fn test_walk_tests_2770() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("ignoredirs"))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".git".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".ignore".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".gitignore".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".rgignore".to_owned())))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".ignore/kept.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"ok.txt".to_owned()),bytes("x")))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".git"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".ignore"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".gitignore"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".rgignore"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".ignore/kept.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"ok.txt")),&(bytes("x"))))?;
 let mut opts: Options = one_root(&(root));
 opts.hidden = true;
 let mut w: Walk = Walk_new(&(opts));
 let mut got: Vec<String> = Vec::<String>::new();
 {loop {
 match Walk_next(&mut (w)) {
-Some(e)=>{if let std_sys_FileKind::File = (e.kind.clone()) {
+Some(e)=>{if let std_sys_FileKind::File = (e.kind) {
 (got).push(e.rel.to_owned());
 }},
 None=>{break }
 };
 }};
-assert!((got).contains(".ignore/kept.txt".to_owned()));
-assert!((got).contains("ok.txt".to_owned()));
+assert!((got).contains(&(".ignore/kept.txt".to_owned())));
+assert!((got).contains(&("ok.txt".to_owned())));
 assert!((if let None = (w.bad.clone()) && ((w.errors).len() == 0usize) {true}else{false}));
-(std_sys_Fs_remove_tree(root.to_owned()))?;
-};;
+(std_sys_Fs_remove_tree(&(root)))?;
+}};;
 Ok(())
 }
 
@@ -2697,7 +2697,7 @@ Ok(())
 pub fn count_prefix(mut rels: &Vec<String>,mut prefix: &str) -> usize {
 let mut n: usize = 0usize;
 for r in ((*rels)).iter().cloned() {
-if (r).starts_with(&(prefix)) {
+if (r).starts_with(prefix) {
 n += 1usize;
 };
 };
@@ -2708,30 +2708,30 @@ n
 /// granular ignore options drop exactly one source each: dot files, global, .git/info/exclude
 #[test]
 fn test_walk_tests_2805() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("granular_ignore"))?;
 defer!({
-let _ = std_sys_Fs_remove_tree(root.to_owned())
+let _ = std_sys_Fs_remove_tree(&(root));
 });
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".git/info".to_owned())))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),bytes("git.txt\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".git/info/exclude".to_owned()),bytes("excluded.txt\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".ignore".to_owned()),bytes("dotignore.txt\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".rgignore".to_owned()),bytes("rgignore.txt\n")))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".git/info"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(bytes("git.txt\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".git/info/exclude")),&(bytes("excluded.txt\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".ignore")),&(bytes("dotignore.txt\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".rgignore")),&(bytes("rgignore.txt\n"))))?;
 let mut global: String = format!("{}-global",root);
 defer!({
-let _ = match (|| -> Result<_,Refused> { Ok({
-(std_sys_Fs_remove(global.to_owned()))?;
+let _ = match (|| -> Result<_,IoError> { Ok({
+(std_sys_Fs_remove(&(global)))?;
 true
 }) })() {
 Ok(value)=>value,
-Err(std_sys::IoError)=>{false}
+Err(IoError{..})=>{false}
 };
-()
+();
 });
-(std_sys_Fs_write(global.to_owned(),bytes("global.txt\n")))?;
+(std_sys_Fs_write(&(global),&(bytes("global.txt\n"))))?;
 for n in (["git.txt".to_owned(),"excluded.txt".to_owned(),"dotignore.txt".to_owned(),"rgignore.txt".to_owned(),"global.txt".to_owned(),"keep.txt".to_owned()]).iter().cloned() {
-(std_sys_Fs_write(std_path_join(root.to_owned(),n.to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(std_path_join(&(root),&(n))),&(bytes("x"))))?;
 };
 let mut base: Options = one_root(&(root));
 base.global_ignore = Some((global).to_owned());
@@ -2751,17 +2751,17 @@ no_dot_all.ignore.no_ignore_global = true;
 assert!(same(&(files(&(no_dot_all))),&(vec!["dotignore.txt".to_owned(),"excluded.txt".to_owned(),"global.txt".to_owned(),"keep.txt".to_owned(),"rgignore.txt".to_owned()])));
 let mut loose: String = (fresh("granular_require_git"))?;
 defer!({
-let _ = std_sys_Fs_remove_tree(loose.to_owned())
+let _ = std_sys_Fs_remove_tree(&(loose));
 });
-(std_sys_Fs_write(std_path_join(loose.to_owned(),".gitignore".to_owned()),bytes("loose.txt\n")))?;
-(std_sys_Fs_write(std_path_join(loose.to_owned(),"loose.txt".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(loose.to_owned(),"keep.txt".to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(std_path_join(&(loose),".gitignore")),&(bytes("loose.txt\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(loose),"loose.txt")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(loose),"keep.txt")),&(bytes("x"))))?;
 let mut no_git: Options = one_root(&(loose));
 no_git.gitignore = GitIgnorePolicy::Always;
 assert!(same(&(files(&(no_git))),&(vec!["keep.txt".to_owned()])));
 let mut require_git: Options = one_root(&(loose));
 assert!(same(&(files(&(require_git))),&(vec!["keep.txt".to_owned(),"loose.txt".to_owned()])));
-};;
+}};;
 Ok(())
 }
 
@@ -2769,22 +2769,22 @@ Ok(())
 /// ignore_file_case_insensitive folds every ignore rule while the default stays case-sensitive
 #[test]
 fn test_walk_tests_2859() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("fold_ignore"))?;
 defer!({
-let _ = std_sys_Fs_remove_tree(root.to_owned())
+let _ = std_sys_Fs_remove_tree(&(root));
 });
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".git".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"sub".to_owned())))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),bytes("*.TXT\nSub/*.LOG\n")))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".git"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),"sub"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(bytes("*.TXT\nSub/*.LOG\n"))))?;
 for n in (["lower.txt".to_owned(),"upper.TXT".to_owned(),"keep.md".to_owned(),"sub/a.log".to_owned(),"sub/B.LOG".to_owned()]).iter().cloned() {
-(std_sys_Fs_write(std_path_join(root.to_owned(),n.to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(std_path_join(&(root),&(n))),&(bytes("x"))))?;
 };
 assert!(same(&(files(&(one_root(&(root))))),&(vec!["keep.md".to_owned(),"lower.txt".to_owned(),"sub/B.LOG".to_owned(),"sub/a.log".to_owned()])));
 let mut folded: Options = one_root(&(root));
 folded.ignore.ignore_file_case_insensitive = true;
 assert!(same(&(files(&(folded))),&(vec!["keep.md".to_owned()])));
-};;
+}};;
 Ok(())
 }
 
@@ -2792,20 +2792,20 @@ Ok(())
 /// ignore_file_case_insensitive never rewrites entry paths: case survives a folded rule scan
 #[test]
 fn test_walk_tests_2880() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("fold_rel_case"))?;
 defer!({
-let _ = std_sys_Fs_remove_tree(root.to_owned())
+let _ = std_sys_Fs_remove_tree(&(root));
 });
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".git".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"Sub".to_owned())))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),bytes("other/foo.txt\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"Sub/Keep.MD".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"Sub/other.txt".to_owned()),bytes("x")))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".git"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),"Sub"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(bytes("other/foo.txt\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"Sub/Keep.MD")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"Sub/other.txt")),&(bytes("x"))))?;
 let mut folded: Options = one_root(&(root));
 folded.ignore.ignore_file_case_insensitive = true;
 assert!(same(&(files(&(folded))),&(vec!["Sub/Keep.MD".to_owned(),"Sub/other.txt".to_owned()])));
-};;
+}};;
 Ok(())
 }
 
@@ -2894,29 +2894,29 @@ Ok(())
 /// ignore_file_case_insensitive folds .git/info/exclude and the global gitignore through Walk
 #[test]
 fn test_walk_tests_2996() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs");{
 let mut root: String = (fresh("fold_exclude"))?;
 defer!({
-let _ = std_sys_Fs_remove_tree(root.to_owned())
+let _ = std_sys_Fs_remove_tree(&(root));
 });
 let mut global: String = (fresh("fold_global_ignore"))?;
 defer!({
-let _ = std_sys_Fs_remove_tree(global.to_owned())
+let _ = std_sys_Fs_remove_tree(&(global));
 });
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".git/info".to_owned())))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".git/info/exclude".to_owned()),bytes("BUILD.LOG\n")))?;
-(std_sys_Fs_write(std_path_join(global.to_owned(),"ignore".to_owned()),bytes("GLOBAL.TMP\n")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"build.log".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"global.tmp".to_owned()),bytes("x")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"keep.txt".to_owned()),bytes("x")))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".git/info"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".git/info/exclude")),&(bytes("BUILD.LOG\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(global),"ignore")),&(bytes("GLOBAL.TMP\n"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"build.log")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"global.tmp")),&(bytes("x"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"keep.txt")),&(bytes("x"))))?;
 let mut plain: Options = one_root(&(root));
-plain.global_ignore = Some(std_path_join(global.to_owned(),"ignore".to_owned()));
+plain.global_ignore = Some(std_path_join(&(global),"ignore"));
 assert!(same(&(files(&(plain))),&(vec!["build.log".to_owned(),"global.tmp".to_owned(),"keep.txt".to_owned()])));
 let mut folded: Options = one_root(&(root));
-folded.global_ignore = Some(std_path_join(global.to_owned(),"ignore".to_owned()));
+folded.global_ignore = Some(std_path_join(&(global),"ignore"));
 folded.ignore.ignore_file_case_insensitive = true;
 assert!(same(&(files(&(folded))),&(vec!["keep.txt".to_owned()])));
-};;
+}};;
 Ok(())
 }
 
@@ -2924,8 +2924,8 @@ Ok(())
 /// an explicit non-regular root operand is yielded, matching rg --files /dev/null
 #[test]
 fn test_walk_tests_3021() -> Result<(),TestError> {
-{
-let mut present: bool = (std_sys_Fs_exists("/dev/null".to_owned()))?;
+{let _layers = layer("std.sys.SystemFs");{
+let mut present: bool = (std_sys_Fs_exists("/dev/null"))?;
 if !(present) {
 return Ok(());
 };
@@ -2941,7 +2941,7 @@ None=>{break }
 };
 }};
 assert!((seen == 1usize));
-};;
+}};;
 Ok(())
 }
 
@@ -2949,15 +2949,15 @@ Ok(())
 /// Darwin's bulk listing names every entry from the kernel record and keeps S_IFMT whole
 #[test]
 fn test_walk_tests_3041() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.os.FdAtSys,walk.DarwinBulkSys,std.os.Libc");{
 let mut root: String = (fresh("bulk-meta"))?;
 defer!({
-let _ = std_sys_Fs_remove_tree(root.to_owned())
+let _ = std_sys_Fs_remove_tree(&(root));
 });
-(std_sys_Fs_write(std_path_join(root.to_owned(),"a.bin".to_owned()),bytes("12345")))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),"sub".to_owned())))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"sub/inner.txt".to_owned()),bytes("x")))?;
-let mut dir: std_os_DirFd = (std_os_DirFd_open_dir(root.to_owned()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"a.bin")),&(bytes("12345"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),"sub"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"sub/inner.txt")),&(bytes("x"))))?;
+let mut dir: std_os_DirFd = (std_os_DirFd_open_dir(&(root)))?;
 defer!(std_os_DirFd_close_quiet(dir.clone()));
 let mut cfg: RawListConfig = RawListConfig{sort_entries: true,want_meta: true,scan_ignore_dots: true,files_and_dirs_only: false,drop_hidden: false,drop_hidden_dirs: false,nul_terminate: false,filter_files: false,follow: false};
 let mut names: Bytes = Vec::<u8>::new();
@@ -2987,7 +2987,7 @@ assert!((it.meta.present && (((it.meta.mode & 0xF000u16)) == 0x4000u16)));
 };
 };
 assert!((saw_file && saw_dir));
-};;
+}};;
 Ok(())
 }
 
@@ -3017,9 +3017,9 @@ Ok(())
 }
 
 // pkg/walk/walk_tests.blood:3108
-pub fn build_hidden_tag_memfs() -> std_r#test_MemFs {
-match (|| -> Result<_,Refused> { Ok({
-let mut fs: std_r#test_MemFs = std_test_MemFs_new();
+pub fn build_hidden_tag_memfs() -> std_test_MemFs {
+match (|| -> Result<_,IoError> { Ok({
+let mut fs: std_test_MemFs = std_test_MemFs_new();
 (std_test_MemFs_make_dir_all(&mut (fs),"/repo/.git".to_owned()))?;
 (std_test_MemFs_make_dir_all(&mut (fs),"/repo/hdir".to_owned()))?;
 (std_test_MemFs_write(&mut (fs),"/repo/.gitignore".to_owned(),bytes("*.log\n")))?;
@@ -3030,7 +3030,7 @@ let mut fs: std_r#test_MemFs = std_test_MemFs_new();
 fs.clone()
 }) })() {
 Ok(value)=>value,
-Err(std_sys::IoError)=>{std_test_MemFs_new()}
+Err(IoError{..})=>{std_test_MemFs_new()}
 }
 }
 
@@ -3038,7 +3038,7 @@ Err(std_sys::IoError)=>{std_test_MemFs_new()}
 /// Walk honors DirEntry.hidden (hides by default, shows with hidden=true while respecting .gitignore, keeps explicit root)
 #[test]
 fn test_walk_tests_3187() -> Result<(),TestError> {
-{
+{let _layers = layer("HiddenTagFs");{
 assert!(same(&(files(&(one_root("/repo")))),&(vec!["plain.txt".to_owned()])));
 let mut no_ig: Options = one_root("/repo");
 no_ig.no_ignore = true;
@@ -3051,7 +3051,7 @@ with_hi.hidden = true;
 with_hi.no_ignore = true;
 assert!(same(&(files(&(with_hi))),&(vec![".gitignore".to_owned(),"hdir/inside.txt".to_owned(),"ign_secret.log".to_owned(),"plain.txt".to_owned(),"secret.txt".to_owned()])));
 assert!(same(&(files(&(one_root("/repo/hdir")))),&(vec!["inside.txt".to_owned()])));
-};;
+}};;
 Ok(())
 }
 
@@ -3084,16 +3084,16 @@ fn test_walk_tests_3231() -> Result<(),TestError> {
 if (std_os_target_os() == 2u8) {
 return Ok(());
 };
-{
-let mut td: std_r#test_TempDir = (std_test_TempDir_with_prefix("walk-ignore-hostile".to_owned()))?;
+{let _layers = layer("std.sys.SystemFs,std.sys.SystemEnv,std.sys.SystemProcess,std.os.Libc,DarwinBulkSys");{
+let mut td: std_test_TempDir = (std_test_TempDir_with_prefix("walk-ignore-hostile".to_owned()))?;
 defer!(std_test_TempDir_close_quiet(td.clone()));
 let mut root: String = std_test_TempDir_path(td.clone());
-let mut fifo_dir: String = std_path_join(root.to_owned(),"fifo_case".to_owned());
-(std_sys_Fs_make_dir_all((fifo_dir).to_owned()))?;
-(std_sys_write_text(std_path_join(fifo_dir.to_owned(),"keep.c".to_owned()),"int a;\n".to_owned()))?;
+let mut fifo_dir: String = std_path_join(&(root),"fifo_case");
+(std_sys_Fs_make_dir_all(&((fifo_dir).to_owned())))?;
+(std_sys_write_text(&(std_path_join(&(fifo_dir),"keep.c")),"int a;\n"))?;
 for name in ([".gitignore".to_owned(),".ignore".to_owned(),".rgignore".to_owned(),".fdignore".to_owned()]).iter().cloned() {
-let mut cmd = std_sys_command("mkfifo".to_owned());
-std_sys_arg(&mut (cmd),std_path_join(fifo_dir.to_owned(),name.to_owned()));
+let mut cmd = std_sys_command("mkfifo");
+std_sys_arg(&mut (cmd),&(std_path_join(&(fifo_dir),&(name))));
 let _ = (std_sys_Process_run(cmd))?;
 };
 let mut wo_fifo: Options = one_root(&((fifo_dir).to_owned()));
@@ -3103,22 +3103,22 @@ let mut rw_fifo: RawWalk = RawWalk_new(&(RawOptions{roots: vec![raw_bytes_from_s
 let mut got_fifo: Vec<String> = vec![];
 {loop {
 match RawWalk_next(&mut (rw_fifo)) {
-Some(e)=>{if let std_sys_FileKind::File = (e.kind.clone()) {
+Some(e)=>{if let std_sys_FileKind::File = (e.kind) {
 (got_fifo).push(lossy_path_bytes(&((e.rel).as_slice())));
 }},
 None=>{break }
 };
 }};
 assert!(same(&(got_fifo),&(vec!["keep.c".to_owned()])));
-assert!(matches!(read_ignore_file_fs(&(std_path_join(fifo_dir.to_owned(),".gitignore".to_owned()))),IgnoreRead::Skipped));
-assert!(matches!((read_ignore_path_bytes(&(std_path_join(fifo_dir.to_owned(),".gitignore".to_owned()))))?,None));
-let mut zero_dir: String = std_path_join(root.to_owned(),"zero_case".to_owned());
-(std_sys_Fs_make_dir_all((zero_dir).to_owned()))?;
-(std_sys_write_text(std_path_join(zero_dir.to_owned(),"keep.c".to_owned()),"int b;\n".to_owned()))?;
-let mut ln_zero = std_sys_command("ln".to_owned());
-std_sys_arg(&mut (ln_zero),"-s".to_owned());
-std_sys_arg(&mut (ln_zero),"/dev/zero".to_owned());
-std_sys_arg(&mut (ln_zero),std_path_join(zero_dir.to_owned(),".gitignore".to_owned()));
+assert!(matches!(read_ignore_file_fs(&(std_path_join(&(fifo_dir),".gitignore"))),IgnoreRead::Skipped));
+assert!(matches!((read_ignore_path_bytes((std_path_join(&(fifo_dir),".gitignore")).as_bytes()))?,None));
+let mut zero_dir: String = std_path_join(&(root),"zero_case");
+(std_sys_Fs_make_dir_all(&((zero_dir).to_owned())))?;
+(std_sys_write_text(&(std_path_join(&(zero_dir),"keep.c")),"int b;\n"))?;
+let mut ln_zero = std_sys_command("ln");
+std_sys_arg(&mut (ln_zero),"-s");
+std_sys_arg(&mut (ln_zero),"/dev/zero");
+std_sys_arg(&mut (ln_zero),&(std_path_join(&(zero_dir),".gitignore")));
 let _ = (std_sys_Process_run(ln_zero))?;
 let mut wo_zero: Options = one_root(&((zero_dir).to_owned()));
 wo_zero.gitignore = GitIgnorePolicy::Always;
@@ -3127,23 +3127,23 @@ let mut rw_zero: RawWalk = RawWalk_new(&(RawOptions{roots: vec![raw_bytes_from_s
 let mut got_zero: Vec<String> = vec![];
 {loop {
 match RawWalk_next(&mut (rw_zero)) {
-Some(e)=>{if let std_sys_FileKind::File = (e.kind.clone()) {
+Some(e)=>{if let std_sys_FileKind::File = (e.kind) {
 (got_zero).push(lossy_path_bytes(&((e.rel).as_slice())));
 }},
 None=>{break }
 };
 }};
 assert!(same(&(got_zero),&(vec!["keep.c".to_owned()])));
-assert!(matches!(read_ignore_file_fs(&(std_path_join(zero_dir.to_owned(),".gitignore".to_owned()))),IgnoreRead::Skipped));
-assert!(matches!((read_ignore_path_bytes(&(std_path_join(zero_dir.to_owned(),".gitignore".to_owned()))))?,None));
-let mut big_dir: String = std_path_join(root.to_owned(),"big_case".to_owned());
-(std_sys_Fs_make_dir_all((big_dir).to_owned()))?;
-(std_sys_write_text(std_path_join(big_dir.to_owned(),"keep.c".to_owned()),"int c;\n".to_owned()))?;
-let mut big_ig: String = std_path_join(big_dir.to_owned(),".gitignore".to_owned());
+assert!(matches!(read_ignore_file_fs(&(std_path_join(&(zero_dir),".gitignore"))),IgnoreRead::Skipped));
+assert!(matches!((read_ignore_path_bytes((std_path_join(&(zero_dir),".gitignore")).as_bytes()))?,None));
+let mut big_dir: String = std_path_join(&(root),"big_case");
+(std_sys_Fs_make_dir_all(&((big_dir).to_owned())))?;
+(std_sys_write_text(&(std_path_join(&(big_dir),"keep.c")),"int c;\n"))?;
+let mut big_ig: String = std_path_join(&(big_dir),".gitignore");
 {
-let mut bfd: std_os_Fd = (std_sys_Fs_open((big_ig).to_owned(),std_sys_OpenHow::Truncate))?;
+let mut bfd: std_os_Fd = (std_sys_Fs_open(&((big_ig).to_owned()),std_sys_OpenHow::Truncate))?;
 defer!({
-let _ = std_sys_Fs_close(bfd.clone())
+let _ = std_sys_Fs_close(bfd.clone());
 });
 (std_sys_Fs_truncate(bfd.clone(),(MAX_IGNORE_FILE_BYTES + 4096usize)))?;
 };
@@ -3152,16 +3152,16 @@ assert!(matches!((read_ignore_path_bytes((big_ig).as_bytes()))?,None));
 let mut wo_big: Options = one_root(&(big_dir));
 wo_big.gitignore = GitIgnorePolicy::Always;
 assert!(same(&(files(&(wo_big))),&(vec!["keep.c".to_owned()])));
-let mut sym_dir: String = std_path_join(root.to_owned(),"sym_case".to_owned());
-(std_sys_Fs_make_dir_all((sym_dir).to_owned()))?;
-let mut shared_ig: String = std_path_join(root.to_owned(),"shared.gitignore".to_owned());
-(std_sys_write_text((shared_ig).to_owned(),"*.log\n".to_owned()))?;
-(std_sys_write_text(std_path_join(sym_dir.to_owned(),"keep.c".to_owned()),"int d;\n".to_owned()))?;
-(std_sys_write_text(std_path_join(sym_dir.to_owned(),"drop.log".to_owned()),"skip\n".to_owned()))?;
-let mut ln_ok = std_sys_command("ln".to_owned());
-std_sys_arg(&mut (ln_ok),"-s".to_owned());
-std_sys_arg(&mut (ln_ok),shared_ig.to_owned());
-std_sys_arg(&mut (ln_ok),std_path_join(sym_dir.to_owned(),".gitignore".to_owned()));
+let mut sym_dir: String = std_path_join(&(root),"sym_case");
+(std_sys_Fs_make_dir_all(&((sym_dir).to_owned())))?;
+let mut shared_ig: String = std_path_join(&(root),"shared.gitignore");
+(std_sys_write_text(&((shared_ig).to_owned()),"*.log\n"))?;
+(std_sys_write_text(&(std_path_join(&(sym_dir),"keep.c")),"int d;\n"))?;
+(std_sys_write_text(&(std_path_join(&(sym_dir),"drop.log")),"skip\n"))?;
+let mut ln_ok = std_sys_command("ln");
+std_sys_arg(&mut (ln_ok),"-s");
+std_sys_arg(&mut (ln_ok),&(shared_ig));
+std_sys_arg(&mut (ln_ok),&(std_path_join(&(sym_dir),".gitignore")));
 let _ = (std_sys_Process_run(ln_ok))?;
 let mut wo_sym: Options = one_root(&((sym_dir).to_owned()));
 wo_sym.gitignore = GitIgnorePolicy::Always;
@@ -3170,14 +3170,14 @@ let mut rw_sym: RawWalk = RawWalk_new(&(RawOptions{roots: vec![raw_bytes_from_st
 let mut got_sym: Vec<String> = vec![];
 {loop {
 match RawWalk_next(&mut (rw_sym)) {
-Some(e)=>{if let std_sys_FileKind::File = (e.kind.clone()) {
+Some(e)=>{if let std_sys_FileKind::File = (e.kind) {
 (got_sym).push(lossy_path_bytes(&((e.rel).as_slice())));
 }},
 None=>{break }
 };
 }};
 assert!(same(&(got_sym),&(vec!["keep.c".to_owned()])));
-};;
+}};;
 Ok(())
 }
 
@@ -3226,7 +3226,7 @@ Ok(())
 pub fn collect_raw_files(mut w: &mut RawWalk) -> Vec<String> {
 let mut out: Vec<String> = vec![];
 while let Some(e) = (RawWalk_next(&mut ((*w)))) {
-if let std_sys_FileKind::File = (e.kind.clone()) {
+if let std_sys_FileKind::File = (e.kind) {
 (out).push(lossy_path_bytes(&((e.rel).as_slice())));
 };
 };
@@ -3239,14 +3239,14 @@ out.clone()
 fn test_walk_tests_3378() -> Result<(),TestError> {
 let mut default_cfg = WalkCfg{hidden: false,no_ignore: false,max_depth: None,enter_git: false,tool: ToolIgnore::Rgignore};
 assert!(matches!(default_cfg.tool,ToolIgnore::Rgignore));
-{
+{let _layers = layer("std.sys.SystemFs,std.sys.SystemEnv,std.os.Libc,DarwinBulkSys");{
 let mut td = (std_test_TempDir_with_prefix("walk-tool-cfg".to_owned()))?;
-defer!(std_test_TempDir_close_quiet(td));
-let mut root = std_test_TempDir_path(td);
-(std_sys_write_text(std_path_join(root,".gitignore".to_owned()),"*.log\n".to_owned()))?;
-(std_sys_write_text(std_path_join(root,"a.log".to_owned()),"x".to_owned()))?;
-(std_sys_write_text(std_path_join(root,".hidden.log".to_owned()),"x".to_owned()))?;
-(std_sys_write_text(std_path_join(root,"keep.txt".to_owned()),"x".to_owned()))?;
+defer!(std_test_TempDir_close_quiet(td.clone()));
+let mut root = std_test_TempDir_path(td.clone());
+(std_sys_write_text(&(std_path_join(&(root),".gitignore")),"*.log\n"))?;
+(std_sys_write_text(&(std_path_join(&(root),"a.log")),"x"))?;
+(std_sys_write_text(&(std_path_join(&(root),".hidden.log")),"x"))?;
+(std_sys_write_text(&(std_path_join(&(root),"keep.txt")),"x"))?;
 let mut rg_opts = RawOptions{roots: vec![raw_bytes_from_str(&(root))],gitignore: GitIgnorePolicy::Always,excludes: vec![Glob_parse("!*.log")],sorted: true,hidden: false,no_ignore: false,max_depth: None,enter_git: false,global_ignore: None,tool: ToolIgnore::Rgignore,ignore: IgnoreOptions_default(),one_file_system: false};
 let mut rw_rg = RawWalk_new(&(rg_opts));
 assert!(same(&(collect_raw_files(&mut (rw_rg))),&(vec![".hidden.log".to_owned(),"a.log".to_owned(),"keep.txt".to_owned()])));
@@ -3256,7 +3256,7 @@ assert!(same(&(collect_raw_files(&mut (rw_fd))),&(vec!["keep.txt".to_owned()])))
 let mut rw_mut = RawWalk_new(&(RawOptions{roots: vec![raw_bytes_from_str(&(root))],gitignore: GitIgnorePolicy::Always,excludes: vec![Glob_parse("!*.log")],sorted: true,hidden: false,no_ignore: false,max_depth: None,enter_git: false,global_ignore: None,tool: ToolIgnore::Rgignore,ignore: IgnoreOptions_default(),one_file_system: false}));
 rw_mut.opts.tool = ToolIgnore::FdIgnore;
 assert!(same(&(collect_raw_files(&mut (rw_mut))),&(vec!["keep.txt".to_owned()])));
-};;
+}};;
 Ok(())
 }
 
@@ -3303,7 +3303,7 @@ out.clone()
 // pkg/walk/walk_tests.blood:3459
 pub fn dig_with_git_rule(mut pat: &str) -> DirIgnore {
 let mut ig: Ignore = Ignore_empty();
-Ignore_add_tiered(&mut (ig),"",BaseKind::UnderRoot,&(pat),Tier::Gitignore);
+Ignore_add_tiered(&mut (ig),"",BaseKind::UnderRoot,pat,Tier::Gitignore);
 DirIgnore{in_repo: true,hide_root_git: false,ig_slot: vec![ig.clone()]}
 }
 
@@ -3311,7 +3311,7 @@ DirIgnore{in_repo: true,hide_root_git: false,ig_slot: vec![ig.clone()]}
 pub fn close_active_opt(mut act_opt: Option<ActiveDirJob>) -> Option<DirJob> {
 match act_opt.clone() {
 Some(act)=>{{
-let ActiveDirJob{job: job,parent_dir: parent_dir} = act.clone();
+let ActiveDirJob{job: mut job,parent_dir: parent_dir} = act.clone();
 if let Some(d) = (parent_dir.clone()) {
 std_os_DirFd_close_quiet(d.clone());
 };
@@ -3447,22 +3447,22 @@ Ok(())
 /// extend_dir_ignore_with_tool_options reports change and isolates raw-only outer git rules across rollback
 #[test]
 fn test_walk_tests_3609() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.sys.SystemEnv,std.os.Libc");{
 let mut td = (std_test_TempDir_with_prefix("walk-raw-floor-dig".to_owned()))?;
-defer!(std_test_TempDir_close_quiet(td));
-let mut root: String = std_test_TempDir_path(td);
-let mut dir_a: String = std_path_join(root.to_owned(),"a".to_owned());
-let mut dir_sub: String = std_path_join(dir_a.to_owned(),"sub".to_owned());
-(std_sys_Fs_make_dir_all(std_path_join(dir_sub.to_owned(),".git".to_owned())))?;
+defer!(std_test_TempDir_close_quiet(td.clone()));
+let mut root: String = std_test_TempDir_path(td.clone());
+let mut dir_a: String = std_path_join(&(root),"a");
+let mut dir_sub: String = std_path_join(&(dir_a),"sub");
+(std_sys_Fs_make_dir_all(&(std_path_join(&(dir_sub),".git"))))?;
 let mut raw_gi: Vec<u8> = ("caf").as_bytes().to_vec();
 (raw_gi).push(0xe9u8);
 for b in ((".tmp\n").as_bytes().to_vec()).iter().cloned() {
 (raw_gi).push(b);
 };
-(std_sys_Fs_write(std_path_join(dir_a.to_owned(),".gitignore".to_owned()),raw_gi.clone()))?;
-let mut fd_a: std_os_DirFd = (std_os_DirFd_open_dir(dir_a.to_owned()))?;
+(std_sys_Fs_write(&(std_path_join(&(dir_a),".gitignore")),&(raw_gi)))?;
+let mut fd_a: std_os_DirFd = (std_os_DirFd_open_dir(&(dir_a)))?;
 defer!(std_os_DirFd_close_quiet(fd_a.clone()));
-let mut fd_sub: std_os_DirFd = (std_os_DirFd_open_dir(dir_sub.to_owned()))?;
+let mut fd_sub: std_os_DirFd = (std_os_DirFd_open_dir(&(dir_sub)))?;
 defer!(std_os_DirFd_close_quiet(fd_sub.clone()));
 let mut root_ig: RootIgnore = RootIgnore_empty();
 let mut dig: DirIgnore = DirIgnore_root(true);
@@ -3480,7 +3480,7 @@ assert!(matches!(RootIgnore_entry_verdict(&(root_ig),&(dig),b"a/sub",&((cafe).as
 DirIgnore_rollback(&mut (dig),cp);
 EntryScratch_reset(&mut (sc));
 assert!(matches!(RootIgnore_entry_verdict(&(root_ig),&(dig),b"a",&((cafe).as_slice()),EntryKind::File,&mut (sc)),Some(true)));
-};;
+}};;
 Ok(())
 }
 
@@ -3488,7 +3488,7 @@ Ok(())
 /// std.tasks.run_workers handles zero, one, concurrent ordering, past-MAX_WORKERS indexing, and error cancellation
 #[test]
 fn test_walk_tests_3658() -> Result<(),TestError> {
-{
+{let _layers = layer("std.tasks.Tasks=std.tasks.PoolTasks");{
 let mut calls = std_sync_Atomic_new(0usize);
 let mut empty: Vec<usize> = std_tasks_run_workers(0usize,|wi|{
 let _ = (calls).fetch_add(1usize,std_sync_Ordering::AcqRel);
@@ -3517,31 +3517,31 @@ assert!(((got_entered == 4usize) && ((outs).len() == 4usize)));
 assert!((((((outs)[0usize] == 3usize) && ((outs)[1usize] == 13usize)) && ((outs)[2usize] == 23usize)) && ((outs)[3usize] == 33usize)));
 let mut cancelled = std_sync_Atomic_new(false);
 let mut fail_flag = std_sync_WaitFlag_new();
-let mut results: Vec<std_Result<usize,usize>> = std_tasks_run_workers(4usize,|wi|{
+let mut results: Vec<Result<usize,usize>> = std_tasks_run_workers(4usize,|wi|{
 if (wi == 2usize) {
 (cancelled).store(true,std_sync_Ordering::Release);
 (fail_flag).notify_all();
-std_Result::Err{error: 402usize}
+Err(402usize)
 } else if (wi == 3usize) {
 if !((cancelled).load(std_sync_Ordering::Acquire)) {
 let _ = (fail_flag).wait_timeout(2_000_000_000usize);
 };
 if (cancelled).load(std_sync_Ordering::Acquire) {
-std_Result::Err{error: 999usize}
+Err(999usize)
 } else {
-std_Result::Ok{value: 3usize}
+Ok(3usize)
 }
 } else {
-std_Result::Ok{value: (wi + 100usize)}
+Ok((wi + 100usize))
 }
 });
 let mut was_cancelled: bool = std_sync_Atomic_into_inner(cancelled);
 std_sync_WaitFlag_close(fail_flag);
 assert!((was_cancelled && ((results).len() == 4usize)));
-assert!(matches!((results)[0usize],std_Result::Ok{value: 100usize}));
-assert!(matches!((results)[1usize],std_Result::Ok{value: 101usize}));
-assert!(matches!((results)[2usize],std_Result::Err{error: 402usize}));
-assert!(matches!((results)[3usize],std_Result::Err{error: 999usize}));
+assert!(matches!((results)[0usize],Ok(100usize)));
+assert!(matches!((results)[1usize],Ok(101usize)));
+assert!(matches!((results)[2usize],Err(402usize)));
+assert!(matches!((results)[3usize],Err(999usize)));
 let mut want: usize = (MAX_WORKERS + 5usize);
 let mut wide: Vec<usize> = std_tasks_run_workers(want,|wi|{
 ((wi * 2usize) + 1usize)
@@ -3550,7 +3550,7 @@ assert!(((wide).len() == want));
 for i in 0usize..want {
 assert!(((wide)[i] == ((i * 2usize) + 1usize)));
 };
-};;
+}};;
 Ok(())
 }
 
@@ -3558,7 +3558,7 @@ Ok(())
 pub fn take_active_dir_info(mut act_opt: Option<ActiveDirJob>) -> Option<(DirJob,bool)> {
 match act_opt.clone() {
 Some(act)=>{{
-let ActiveDirJob{job: job,parent_dir: parent_dir} = act.clone();
+let ActiveDirJob{job: mut job,parent_dir: parent_dir} = act.clone();
 let mut had_dir: bool = match parent_dir.clone() {
 Some(d)=>{{
 std_os_DirFd_close_quiet(d.clone());
@@ -3576,12 +3576,12 @@ None=>{None}
 /// StealWorker handles pin budget, detach on donation, broadcast, and finish_failed_dir
 #[test]
 fn test_walk_tests_3741() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.sys.SystemEnv,std.os.Libc");{
 let mut td = (std_test_TempDir_with_prefix("walk-steal-unit".to_owned()))?;
-defer!(std_test_TempDir_close_quiet(td));
-let mut root: String = std_test_TempDir_path(td);
+defer!(std_test_TempDir_close_quiet(td.clone()));
+let mut root: String = std_test_TempDir_path(td.clone());
 let mut rjob: DirJob = DirJob_root(&(root),1usize,0usize,false);
-let mut fd_a: std_os_DirFd = (std_os_DirFd_open_dir(root.to_owned()))?;
+let mut fd_a: std_os_DirFd = (std_os_DirFd_open_dir(&(root)))?;
 let mut seeds1: Vec<DirJob> = vec![DirJob_root(&(root),1usize,0usize,false)];
 let mut sh1 = StealShared_new(&mut (seeds1),10u32,1usize,0usize);
 let mut w1: StealWorker = StealWorker_new(1u32);
@@ -3597,12 +3597,12 @@ let (stop_a,next_a) = StealWorker_dispatch_children(&mut (w1),&(sh1),2u32,fd_a.c
 assert!(((!(stop_a) && ((w1.pins).pinned_count() == 1u32)) && ((sh1.1).load(std_sync_Ordering::Acquire) == 3usize)));
 let mut info_a: Option<(DirJob,bool)> = take_active_dir_info(next_a.clone());
 assert!(matches!(info_a,Some(_)));
-if let Some((self_a,had_dir_a)) = (info_a.clone()) {
-assert!((if !(had_dir_a) && let Some(_) = (self_a.parent_pin.clone()) {true}else{false}));
+if let Some((mut self_a,had_dir_a)) = (info_a.clone()) {
+assert!((if !(had_dir_a) && let Some(_) = (self_a.parent_pin) {true}else{false}));
 detach_job_pin(&mut (self_a),&(w1.pins));
-assert!((if let None = (self_a.parent_pin.clone()) && ((w1.pins).pinned_count() == 1u32) {true}else{false}));
+assert!((if let None = (self_a.parent_pin) && ((w1.pins).pinned_count() == 1u32) {true}else{false}));
 };
-let mut saw_inline: bool = match (std_os_DirFd_open_dir(root.to_owned())) {
+let mut saw_inline: bool = match (std_os_DirFd_open_dir(&(root))) {
 Ok(fd_b)=>{{
 let mut kids_b: Vec<DirJob> = vec![DirJob_child(&(rjob),20u32,0u32,b"b0",1usize,0usize,false),DirJob_child(&(rjob),21u32,1u32,b"b1",1usize,0usize,false)];
 let (stop_b,next_b) = StealWorker_dispatch_children(&mut (w1),&(sh1),2u32,fd_b,&mut (kids_b));
@@ -3620,7 +3620,7 @@ Err(_)=>{false}
 };
 assert!(saw_inline);
 let mut before_one: usize = (sh1.1).load(std_sync_Ordering::Acquire);
-let mut saw_one: bool = match (std_os_DirFd_open_dir(root.to_owned())) {
+let mut saw_one: bool = match (std_os_DirFd_open_dir(&(root))) {
 Ok(fd_one)=>{{
 let mut kids_one: Vec<DirJob> = vec![DirJob_child(&(rjob),22u32,0u32,b"only",1usize,0usize,false)];
 let (stop_one,next_one) = StealWorker_dispatch_children(&mut (w1),&(sh1),2u32,fd_one,&mut (kids_one));
@@ -3638,7 +3638,7 @@ assert!(matches!(((left1)[i]).parent_pin,None));
 let _ = std_sync_Atomic_into_inner(waited1);
 let (ftk1,rem1) = StealShared_finish(sh1.clone());
 assert!(((ftk1 == 13u32) && ((rem1).len() == 0usize)));
-let mut fd_top: std_os_DirFd = (std_os_DirFd_open_dir(root.to_owned()))?;
+let mut fd_top: std_os_DirFd = (std_os_DirFd_open_dir(&(root)))?;
 let mut seeds2: Vec<DirJob> = vec![DirJob_root(&(root),1usize,0usize,false)];
 let mut sh2 = StealShared_new(&mut (seeds2),1u32,4usize,0usize);
 let mut w2: StealWorker = StealWorker_new(1u32);
@@ -3649,7 +3649,7 @@ let mut kids_top: Vec<DirJob> = vec![DirJob_child(&(rjob),1u32,0u32,b"t0",1usize
 let (stop_top,next_top) = StealWorker_dispatch_children(&mut (w2),&(sh2),0u32,fd_top.clone(),&mut (kids_top));
 assert!((!(stop_top) && ((sh2.0).len() == 2usize)));
 let _ = close_active_opt(next_top.clone());
-let mut kept_d: Option<ActiveDirJob> = match (std_os_DirFd_open_dir(root.to_owned())) {
+let mut kept_d: Option<ActiveDirJob> = match (std_os_DirFd_open_dir(&(root))) {
 Ok(fd_deep)=>{{
 let mut kids_deep: Vec<DirJob> = vec![DirJob_child(&(rjob),4u32,0u32,b"d0",1usize,0usize,false),DirJob_child(&(rjob),5u32,1u32,b"d1",1usize,0usize,false),DirJob_child(&(rjob),6u32,2u32,b"d2",1usize,0usize,false)];
 let (_stop_d,next_d) = StealWorker_dispatch_children(&mut (w2),&(sh2),2u32,fd_deep,&mut (kids_deep));
@@ -3669,7 +3669,7 @@ assert!((((left2).len() == 2usize) && ((rem2).len() == 3usize)));
 for i in 0usize..(rem2).len() {
 assert!(matches!(((rem2)[i]).parent_pin,None));
 };
-let mut fd_leaf1: std_os_DirFd = (std_os_DirFd_open_dir(root.to_owned()))?;
+let mut fd_leaf1: std_os_DirFd = (std_os_DirFd_open_dir(&(root)))?;
 let mut seeds3: Vec<DirJob> = vec![DirJob_root(&(root),1usize,0usize,false),DirJob_root(&(root),1usize,0usize,false),DirJob_root(&(root),1usize,0usize,false)];
 let mut sh3 = StealShared_new(&mut (seeds3),1u32,2usize,0usize);
 let mut w3: StealWorker = StealWorker_new(0u32);
@@ -3683,7 +3683,7 @@ assert!(StealWorker_finish_failed_dir(&(sh3)));
 assert!(((sh3.0).is_closed() && ((sh3.1).load(std_sync_Ordering::Acquire) == 0usize)));
 let _ = StealWorker_close(w3.clone(),None);
 let _ = StealShared_finish(sh3.clone());
-};;
+}};;
 Ok(())
 }
 
@@ -3691,12 +3691,12 @@ Ok(())
 /// StealWorker deadline drains active and local pinned jobs and closes shared channel
 #[test]
 fn test_walk_tests_3879() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.sys.SystemEnv,std.os.Libc");{
 let mut td = (std_test_TempDir_with_prefix("walk-steal-deadline".to_owned()))?;
-defer!(std_test_TempDir_close_quiet(td));
-let mut root: String = std_test_TempDir_path(td);
+defer!(std_test_TempDir_close_quiet(td.clone()));
+let mut root: String = std_test_TempDir_path(td.clone());
 let mut rjob: DirJob = DirJob_root(&(root),1usize,0usize,false);
-let mut fd: std_os_DirFd = (std_os_DirFd_open_dir(root.to_owned()))?;
+let mut fd: std_os_DirFd = (std_os_DirFd_open_dir(&(root)))?;
 let mut seeds: Vec<DirJob> = vec![DirJob_root(&(root),1usize,0usize,false),DirJob_root(&(root),1usize,0usize,false)];
 let mut sh = StealShared_new(&mut (seeds),1u32,2usize,1usize);
 let mut w: StealWorker = StealWorker_new(1u32);
@@ -3712,7 +3712,7 @@ assert!((std_sync_Atomic_into_inner(waited) == 0usize));
 assert!(((w.pins).pinned_count() == 0u32));
 assert!((sh.0).is_closed());
 assert!(((sh.1).load(std_sync_Ordering::Acquire) == 1usize));
-let mut saw_late: bool = match (std_os_DirFd_open_dir(root.to_owned())) {
+let mut saw_late: bool = match (std_os_DirFd_open_dir(&(root))) {
 Ok(fd_late)=>{{
 let mut kids_late: Vec<DirJob> = vec![DirJob_child(&(rjob),4u32,0u32,b"l0",1usize,0usize,false),DirJob_child(&(rjob),5u32,1u32,b"l1",1usize,0usize,false)];
 let (_stop_l,active_l) = StealWorker_dispatch_children(&mut (w),&(sh),0u32,fd_late,&mut (kids_late));
@@ -3727,7 +3727,7 @@ assert!((((leftover).len() == 4usize) && ((chan_rem).len() == 2usize)));
 for i in 0usize..(leftover).len() {
 assert!(matches!(((leftover)[i]).parent_pin,None));
 };
-};;
+}};;
 Ok(())
 }
 
@@ -3741,7 +3741,7 @@ match StealWorker_next_job(&mut (w),&((*sh)),cur.clone(),&(||{
 let _ = ((*waits)).fetch_add(1usize,std_sync_Ordering::AcqRel);
 })) {
 Some(act)=>{{
-let ActiveDirJob{job: job,parent_dir: parent_dir} = act.clone();
+let ActiveDirJob{job: mut job,parent_dir: parent_dir} = act.clone();
 if let Some(pd) = (parent_dir.clone()) {
 std_os_DirFd_close_quiet(pd.clone());
 };
@@ -3750,11 +3750,11 @@ let mut bit: usize = (1usize << (job.ticket as usize));
 let _ = ((*mask)).fetch_or(bit,std_sync_Ordering::AcqRel);
 let _ = ((*visits)).fetch_add(1usize,std_sync_Ordering::AcqRel);
 local_n += 1usize;
-let mut opened: Option<std_os_DirFd> = match (|| -> Result<_,Refused> { Ok({
-Some((std_os_DirFd_open_dir(root.to_owned()))?)
+let mut opened: Option<std_os_DirFd> = match (|| -> Result<_,Errno> { Ok({
+Some((std_os_DirFd_open_dir(root))?)
 }) })() {
 Ok(value)=>value,
-Err(std_os::Errno)=>{None}
+Err(Errno{..})=>{None}
 };
 match opened.clone() {
 Some(d)=>{{
@@ -3793,35 +3793,33 @@ local_n
 /// StealWorker concurrent two-worker steal visits every ticket once
 #[test]
 fn test_walk_tests_3987() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.sys.SystemEnv,std.os.Libc,std.tasks.Tasks=std.tasks.PoolTasks");{
 let mut td = (std_test_TempDir_with_prefix("walk-steal-par".to_owned()))?;
-defer!(std_test_TempDir_close_quiet(td));
-let mut root: String = std_test_TempDir_path(td);
+defer!(std_test_TempDir_close_quiet(td.clone()));
+let mut root: String = std_test_TempDir_path(td.clone());
 let mut seeds: Vec<DirJob> = vec![DirJob_root(&(root),1usize,0usize,false)];
 let mut sh = StealShared_new(&mut (seeds),1u32,2usize,0usize);
 let mut mask = std_sync_Atomic_new(0usize);
 let mut visits = std_sync_Atomic_new(0usize);
 let mut waits = std_sync_Atomic_new(0usize);
-let mut counts: (usize,usize) = scope;
-{
-let mut t1 = fork;
-{
-run_steal_test_worker(&(root),&(sh),&(mask),&(visits),&(waits));
-};
+let mut counts: (usize,usize) = std::thread::scope(|scope|{
+let t1=scope.spawn(||{
+run_steal_test_worker(&(root),&(sh),&(mask),&(visits),&(waits))
+});
 let mut c0: usize = run_steal_test_worker(&(root),&(sh),&(mask),&(visits),&(waits));
-let mut c1: usize = match std_tasks_Task_join(t1) {
+let mut c1: usize = match t1.join() {
 Ok(v)=>{v},
 Err(_)=>{0usize}
 };
-(c0,c1);
-};
+(c0,c1)
+});
 let mut got_mask: usize = std_sync_Atomic_into_inner(mask);
 let mut got_visits: usize = std_sync_Atomic_into_inner(visits);
 let mut got_waits: usize = std_sync_Atomic_into_inner(waits);
 let (ftk,rem) = StealShared_finish(sh.clone());
 assert!((((got_mask == 0x7fusize) && (got_visits == 7usize)) && ((counts.0 + counts.1) == 7usize)));
 assert!((((got_waits >= 2usize) && (ftk == 7u32)) && ((rem).len() == 0usize)));
-};;
+}};;
 Ok(())
 }
 
@@ -3879,7 +3877,7 @@ assert!(((dig_slot_idx(h2) == dig_slot_idx(h1)) && (dig_gen(h2) != dig_gen(h1)))
 retain_dig(&(mx),h1,10usize);
 assert!((publish_and_release_dig(&(mx),dig_with_git_rule("*.drop\n"),0usize,h2) == 0usize));
 assert!(!(DirIgnore_has_rules(&(resolve_dig(&(mx),h2)))));
-{
+{let _layers = layer("std.tasks.Tasks=std.tasks.PoolTasks");{
 let mut shared_id: usize = publish_dig(&(mx),dig_with_git_rule("*.shared\n"),4usize);
 let mut ok_counts: Vec<usize> = std_tasks_run_workers(4usize,|_wi|{
 let mut lsc: EntryScratch = EntryScratch_new();
@@ -3907,29 +3905,29 @@ hits
 for i in 0usize..4usize {
 assert!(((ok_counts)[i] == 33usize));
 };
-};
+}};
 let mut final_bank: DigBank = std_sync_Mutex_into_inner(mx.clone());
 assert!(((DigBank_live_slots(&(final_bank)) == 0usize) && ((final_bank.slots).len() == (final_bank.free_slots).len())));;
 Ok(())
 }
 
 // pkg/walk/walk_tests.blood:4104
-pub fn write_always_anc_fixture(mut root: &str) -> Result<(),std_sys_IoError> {
-Ok({let mut parent: String = std_path_join(root.to_owned(),"parent".to_owned());
-let mut sub: String = std_path_join(parent.to_owned(),"sub".to_owned());
-(std_sys_Fs_make_dir_all(sub.to_owned()))?;
-(std_sys_write_text(std_path_join(root.to_owned(),".gitignore".to_owned()),"*.outer\n*.log\n".to_owned()))?;
-(std_sys_write_text(std_path_join(parent.to_owned(),".gitignore".to_owned()),"*.tmp\n!keep.log\n".to_owned()))?;
-(std_sys_write_text(std_path_join(sub.to_owned(),"x.tmp".to_owned()),"x".to_owned()))?;
-(std_sys_write_text(std_path_join(sub.to_owned(),"keep.log".to_owned()),"x".to_owned()))?;
-(std_sys_write_text(std_path_join(sub.to_owned(),"drop.outer".to_owned()),"x".to_owned()))?;
-(std_sys_write_text(std_path_join(sub.to_owned(),"ok.txt".to_owned()),"x".to_owned()))?;
-let mut repo_dir: String = std_path_join(root.to_owned(),"repo".to_owned());
-let mut repo_sub: String = std_path_join(repo_dir.to_owned(),"sub".to_owned());
-(std_sys_Fs_make_dir_all(std_path_join(repo_dir.to_owned(),".git".to_owned())))?;
-(std_sys_Fs_make_dir_all(repo_sub.to_owned()))?;
-(std_sys_write_text(std_path_join(repo_dir.to_owned(),"top.outer".to_owned()),"x".to_owned()))?;
-(std_sys_write_text(std_path_join(repo_sub.to_owned(),"sub.outer".to_owned()),"x".to_owned()))?;})
+pub fn write_always_anc_fixture(mut root: &str) -> Result<(),IoError> {
+Ok({let mut parent: String = std_path_join(root,"parent");
+let mut sub: String = std_path_join(&(parent),"sub");
+(std_sys_Fs_make_dir_all(&(sub)))?;
+(std_sys_write_text(&(std_path_join(root,".gitignore")),"*.outer\n*.log\n"))?;
+(std_sys_write_text(&(std_path_join(&(parent),".gitignore")),"*.tmp\n!keep.log\n"))?;
+(std_sys_write_text(&(std_path_join(&(sub),"x.tmp")),"x"))?;
+(std_sys_write_text(&(std_path_join(&(sub),"keep.log")),"x"))?;
+(std_sys_write_text(&(std_path_join(&(sub),"drop.outer")),"x"))?;
+(std_sys_write_text(&(std_path_join(&(sub),"ok.txt")),"x"))?;
+let mut repo_dir: String = std_path_join(root,"repo");
+let mut repo_sub: String = std_path_join(&(repo_dir),"sub");
+(std_sys_Fs_make_dir_all(&(std_path_join(&(repo_dir),".git"))))?;
+(std_sys_Fs_make_dir_all(&(repo_sub)))?;
+(std_sys_write_text(&(std_path_join(&(repo_dir),"top.outer")),"x"))?;
+(std_sys_write_text(&(std_path_join(&(repo_sub),"sub.outer")),"x"))?;})
 }
 
 // pkg/walk/walk_tests.blood:4123
@@ -3959,29 +3957,29 @@ fn test_walk_tests_4142() -> Result<(),TestError> {
 let mut all_files: Vec<String> = vec!["drop.outer".to_owned(),"keep.log".to_owned(),"ok.txt".to_owned(),"x.tmp".to_owned()];
 let mut kept_files: Vec<String> = vec!["keep.log".to_owned(),"ok.txt".to_owned()];
 let mut empty_ancs: Vec<RawAncestor> = vec![];
-let (root_repo,root_jobs) = plan_root_ignores(b"/",&(empty_ancs),&(None),&(None),GitIgnorePolicy::Always,ToolIgnore::Rgignore,IgnoreOptions_default());
+let (root_repo,root_jobs) = plan_root_ignores(b"/",&(empty_ancs),None,None,GitIgnorePolicy::Always,ToolIgnore::Rgignore,IgnoreOptions_default());
 assert!((root_repo && ((root_jobs).len() == 0usize)));
 let mut git_only: IgnoreOptions = IgnoreOptions{no_ignore_dot: true,no_ignore_exclude: true,no_ignore_global: false,no_ignore_files: false,ignore_file_case_insensitive: false,no_ignore_parent: false,report_non_utf8: false};
-let mut sub_ancs: Vec<RawAncestor> = collect_ancestors_bytes_in(b"/outer/parent/sub",&(std_path_PathFlavor::Posix));
+let mut sub_ancs: Vec<RawAncestor> = collect_ancestors_bytes_in(b"/outer/parent/sub",std_path_PathFlavor::Posix);
 assert!(((sub_ancs).len() == 2usize));
-let (always_repo,always_jobs) = plan_root_ignores(b"/outer/parent/sub",&(sub_ancs),&(None),&(None),GitIgnorePolicy::Always,ToolIgnore::Rgignore,IgnoreOptions{no_ignore_dot: true,no_ignore_global: false,no_ignore_exclude: false,no_ignore_files: false,ignore_file_case_insensitive: false,no_ignore_parent: false,report_non_utf8: false});
+let (always_repo,always_jobs) = plan_root_ignores(b"/outer/parent/sub",&(sub_ancs),None,None,GitIgnorePolicy::Always,ToolIgnore::Rgignore,IgnoreOptions{no_ignore_dot: true,no_ignore_global: false,no_ignore_exclude: false,no_ignore_files: false,ignore_file_case_insensitive: false,no_ignore_parent: false,report_non_utf8: false});
 assert!(always_repo);
 assert!(same(&(root_ignore_job_tags(&(always_jobs))),&(vec!["/outer/.gitignore|parent/sub".to_owned(),"/outer/parent/.gitignore|sub".to_owned()])));
-let (ro_repo,ro_jobs) = plan_root_ignores(b"/outer/parent/sub",&(sub_ancs),&(None),&(None),GitIgnorePolicy::RepoOnly,ToolIgnore::Rgignore,git_only);
+let (ro_repo,ro_jobs) = plan_root_ignores(b"/outer/parent/sub",&(sub_ancs),None,None,GitIgnorePolicy::RepoOnly,ToolIgnore::Rgignore,git_only);
 assert!((!(ro_repo) && ((ro_jobs).len() == 0usize)));
-let (np_repo,np_jobs) = plan_root_ignores(b"/outer/parent/sub",&(sub_ancs),&(None),&(None),GitIgnorePolicy::Always,ToolIgnore::Rgignore,IgnoreOptions{no_ignore_parent: true,no_ignore_dot: false,no_ignore_global: false,no_ignore_exclude: false,no_ignore_files: false,ignore_file_case_insensitive: false,report_non_utf8: false});
+let (np_repo,np_jobs) = plan_root_ignores(b"/outer/parent/sub",&(sub_ancs),None,None,GitIgnorePolicy::Always,ToolIgnore::Rgignore,IgnoreOptions{no_ignore_parent: true,no_ignore_dot: false,no_ignore_global: false,no_ignore_exclude: false,no_ignore_files: false,ignore_file_case_insensitive: false,report_non_utf8: false});
 assert!((np_repo && ((np_jobs).len() == 0usize)));
-let (anc_repo,anc_jobs) = plan_root_ignores(b"/outer/parent/sub",&(sub_ancs),&(None),&(Some((0usize,std_sys_FileKind::Dir))),GitIgnorePolicy::Always,ToolIgnore::Rgignore,git_only);
+let (anc_repo,anc_jobs) = plan_root_ignores(b"/outer/parent/sub",&(sub_ancs),None,Some((0usize,std_sys_FileKind::Dir)),GitIgnorePolicy::Always,ToolIgnore::Rgignore,git_only);
 assert!((anc_repo && same(&(root_ignore_job_tags(&(anc_jobs))),&(vec!["/outer/parent/.gitignore|sub".to_owned()]))));
-let mut ancs: Vec<RawAncestor> = collect_ancestors_bytes_in(b"/outer/repo",&(std_path_PathFlavor::Posix));
-let (local_repo,local_jobs) = plan_root_ignores(b"/outer/repo",&(ancs),&(Some(std_sys_FileKind::Dir)),&(Some((0usize,std_sys_FileKind::Dir))),GitIgnorePolicy::Always,ToolIgnore::Rgignore,git_only);
+let mut ancs: Vec<RawAncestor> = collect_ancestors_bytes_in(b"/outer/repo",std_path_PathFlavor::Posix);
+let (local_repo,local_jobs) = plan_root_ignores(b"/outer/repo",&(ancs),Some(std_sys_FileKind::Dir),Some((0usize,std_sys_FileKind::Dir)),GitIgnorePolicy::Always,ToolIgnore::Rgignore,git_only);
 assert!((local_repo && ((local_jobs).len() == 0usize)));
-{
+{let _layers = layer("std.sys.MemFs");{
 let mut root: String = "/walk-always-anc".to_owned();
 (write_always_anc_fixture(&(root)))?;
-let mut sub: String = std_path_join(std_path_join(root.to_owned(),"parent".to_owned()),"sub".to_owned());
-let mut repo_dir: String = std_path_join(root.to_owned(),"repo".to_owned());
-let mut repo_sub: String = std_path_join(repo_dir.to_owned(),"sub".to_owned());
+let mut sub: String = std_path_join(&(std_path_join(&(root),"parent")),"sub");
+let mut repo_dir: String = std_path_join(&(root),"repo");
+let mut repo_sub: String = std_path_join(&(repo_dir),"sub");
 let mut w_always: Options = one_root(&(sub));
 w_always.gitignore = GitIgnorePolicy::Always;
 assert!(same(&(files(&(w_always))),&(kept_files)));
@@ -3996,21 +3994,21 @@ assert!(same(&(files(&(w_local))),&(vec!["sub/sub.outer".to_owned(),"top.outer".
 let mut w_anc_git: Options = one_root(&(repo_sub));
 w_anc_git.gitignore = GitIgnorePolicy::Always;
 assert!(same(&(files(&(w_anc_git))),&(vec!["sub.outer".to_owned()])));
-};
-{
+}};
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,DarwinBulkSys");{
 let mut tmp_base: String = if (std_os_target_os() == 2u8) {
-(std_sys_Fs_make_dir_all("/tmp".to_owned()))?;
-(std_sys_Fs_resolve("/tmp".to_owned()))?
+(std_sys_Fs_make_dir_all("/tmp"))?;
+(std_sys_Fs_resolve("/tmp"))?
 } else {
 "/tmp".to_owned()
 };
-let mut td: std_r#test_TempDir = (std_test_TempDir_new_in(tmp_base.to_owned(),"walk-always-anc".to_owned()))?;
+let mut td: std_test_TempDir = (std_test_TempDir_new_in(tmp_base.to_owned(),"walk-always-anc".to_owned()))?;
 defer!(std_test_TempDir_close_quiet(td.clone()));
 let mut root: String = std_test_TempDir_path(td.clone());
 (write_always_anc_fixture(&(root)))?;
-let mut sub: String = std_path_join(std_path_join(root.to_owned(),"parent".to_owned()),"sub".to_owned());
-let mut repo_dir: String = std_path_join(root.to_owned(),"repo".to_owned());
-let mut repo_sub: String = std_path_join(repo_dir.to_owned(),"sub".to_owned());
+let mut sub: String = std_path_join(&(std_path_join(&(root),"parent")),"sub");
+let mut repo_dir: String = std_path_join(&(root),"repo");
+let mut repo_sub: String = std_path_join(&(repo_dir),"sub");
 let mut rw_always: RawWalk = RawWalk_new(&(RawOptions{roots: vec![raw_bytes_from_str(&(sub))],gitignore: GitIgnorePolicy::Always,sorted: true,hidden: false,no_ignore: false,max_depth: None,excludes: vec![],enter_git: false,global_ignore: None,tool: ToolIgnore::Rgignore,ignore: IgnoreOptions_default(),one_file_system: false}));
 assert!(same(&(collect_raw_files(&mut (rw_always))),&(kept_files)));
 let mut rw_repo: RawWalk = RawWalk_new(&(RawOptions{roots: vec![raw_bytes_from_str(&(sub))],gitignore: GitIgnorePolicy::RepoOnly,sorted: true,hidden: false,no_ignore: false,max_depth: None,excludes: vec![],enter_git: false,global_ignore: None,tool: ToolIgnore::Rgignore,ignore: IgnoreOptions_default(),one_file_system: false}));
@@ -4021,7 +4019,7 @@ let mut rw_local: RawWalk = RawWalk_new(&(RawOptions{roots: vec![raw_bytes_from_
 assert!(same(&(collect_raw_files(&mut (rw_local))),&(vec!["sub/sub.outer".to_owned(),"top.outer".to_owned()])));
 let mut rw_anc_git: RawWalk = RawWalk_new(&(RawOptions{roots: vec![raw_bytes_from_str(&(repo_sub))],gitignore: GitIgnorePolicy::Always,sorted: true,hidden: false,no_ignore: false,max_depth: None,excludes: vec![],enter_git: false,global_ignore: None,tool: ToolIgnore::Rgignore,ignore: IgnoreOptions_default(),one_file_system: false}));
 assert!(same(&(collect_raw_files(&mut (rw_anc_git))),&(vec!["sub.outer".to_owned()])));
-};;
+}};;
 Ok(())
 }
 
@@ -4063,26 +4061,26 @@ out.clone()
 }
 
 // pkg/walk/walk_tests.blood:4302
-pub fn write_report_utf8_fixture(mut root: &str,mut include_fdignore: bool) -> Result<(),std_sys_IoError> {
-Ok({let mut parent: String = std_path_join(root.to_owned(),"parent".to_owned());
-let mut repo: String = std_path_join(parent.to_owned(),"repo".to_owned());
-let mut nested: String = std_path_join(repo.to_owned(),"nested".to_owned());
-let mut sub: String = std_path_join(repo.to_owned(),"sub".to_owned());
-(std_sys_Fs_make_dir_all(std_path_join(repo.to_owned(),".git/info".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(nested.to_owned(),".git/info".to_owned())))?;
-(std_sys_Fs_make_dir_all(sub.to_owned()))?;
-(std_sys_Fs_write(std_path_join(parent.to_owned(),".ignore".to_owned()),bad_utf8_ignore("*.anc",0xffu8)))?;
-(std_sys_Fs_write(std_path_join(repo.to_owned(),".git/info/exclude".to_owned()),bad_utf8_ignore("*.excl",0xfeu8)))?;
-(std_sys_Fs_write(std_path_join(repo.to_owned(),".gitignore".to_owned()),bad_utf8_ignore("*.gi",0xffu8)))?;
-(std_sys_Fs_write(std_path_join(nested.to_owned(),".git/info/exclude".to_owned()),bad_utf8_ignore("*.nexcl",0xfeu8)))?;
-(std_sys_Fs_write(std_path_join(sub.to_owned(),".ignore".to_owned()),bad_utf8_ignore("*.ig",0xfeu8)))?;
-(std_sys_Fs_write(std_path_join(sub.to_owned(),".rgignore".to_owned()),bad_utf8_ignore("*.rg",0xffu8)))?;
+pub fn write_report_utf8_fixture(mut root: &str,mut include_fdignore: bool) -> Result<(),IoError> {
+Ok({let mut parent: String = std_path_join(root,"parent");
+let mut repo: String = std_path_join(&(parent),"repo");
+let mut nested: String = std_path_join(&(repo),"nested");
+let mut sub: String = std_path_join(&(repo),"sub");
+(std_sys_Fs_make_dir_all(&(std_path_join(&(repo),".git/info"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(nested),".git/info"))))?;
+(std_sys_Fs_make_dir_all(&(sub)))?;
+(std_sys_Fs_write(&(std_path_join(&(parent),".ignore")),&(bad_utf8_ignore("*.anc",0xffu8))))?;
+(std_sys_Fs_write(&(std_path_join(&(repo),".git/info/exclude")),&(bad_utf8_ignore("*.excl",0xfeu8))))?;
+(std_sys_Fs_write(&(std_path_join(&(repo),".gitignore")),&(bad_utf8_ignore("*.gi",0xffu8))))?;
+(std_sys_Fs_write(&(std_path_join(&(nested),".git/info/exclude")),&(bad_utf8_ignore("*.nexcl",0xfeu8))))?;
+(std_sys_Fs_write(&(std_path_join(&(sub),".ignore")),&(bad_utf8_ignore("*.ig",0xfeu8))))?;
+(std_sys_Fs_write(&(std_path_join(&(sub),".rgignore")),&(bad_utf8_ignore("*.rg",0xffu8))))?;
 if include_fdignore {
-(std_sys_Fs_write(std_path_join(sub.to_owned(),".fdignore".to_owned()),bad_utf8_ignore("*.fd",0xffu8)))?;
-(std_sys_Fs_write(std_path_join(sub.to_owned(),"a.fd".to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(std_path_join(&(sub),".fdignore")),&(bad_utf8_ignore("*.fd",0xffu8))))?;
+(std_sys_Fs_write(&(std_path_join(&(sub),"a.fd")),&(bytes("x"))))?;
 };
 for rel in (["a.anc".to_owned(),"a.excl".to_owned(),"a.gi".to_owned(),"nested/a.nexcl".to_owned(),"sub/a.ig".to_owned(),"sub/a.rg".to_owned(),"keep.txt".to_owned()]).iter().cloned() {
-(std_sys_Fs_write(std_path_join(repo.to_owned(),rel.to_owned()),bytes("x")))?;
+(std_sys_Fs_write(&(std_path_join(&(repo),&(rel))),&(bytes("x"))))?;
 };})
 }
 
@@ -4090,19 +4088,19 @@ for rel in (["a.anc".to_owned(),"a.excl".to_owned(),"a.gi".to_owned(),"nested/a.
 pub fn collect_walk_files(mut w: &mut Walk) -> Vec<String> {
 let mut out: Vec<String> = vec![];
 while let Some(e) = (Walk_next(&mut ((*w)))) {
-if let std_sys_FileKind::File = (e.kind.clone()) {
+if let std_sys_FileKind::File = (e.kind) {
 (out).push(e.rel.to_owned());
 };
 };
 (out).sort_by(|a,b|{
-(a).cmp(b.to_owned())
+(a).cmp(b)
 });
 out.clone()
 }
 
 // pkg/walk/walk_tests.blood:4336
 pub fn want_report_utf8_paths(mut root: &str,mut tool_file: &str,mut include_nested: bool) -> Vec<String> {
-let mut base: String = norm_slash_str(&(root));
+let mut base: String = norm_slash_str(root);
 let mut out: Vec<String> = vec![format!("{}/parent/.ignore",base),format!("{}/parent/repo/.git/info/exclude",base),format!("{}/parent/repo/.gitignore",base)];
 if include_nested {
 (out).push(format!("{}/parent/repo/nested/.git/info/exclude",base));
@@ -4116,7 +4114,7 @@ out.clone()
 /// Walk and RawWalk honor IgnoreOptions.report_non_utf8 and ToolIgnore.FdIgnore matching ParWalk
 #[test]
 fn test_walk_tests_4349() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.MemFs");{
 let mut root: String = "/walk-report-utf8".to_owned();
 (write_report_utf8_fixture(&(root),false))?;
 let mut repo: String = format!("{}/parent/repo",root);
@@ -4133,27 +4131,27 @@ let mut loud: Walk = Walk_new(&(opts_on));
 assert!(same(&(collect_walk_files(&mut (loud))),&(vec!["keep.txt".to_owned()])));
 let mut le: Vec<String> = norm_errs(&(Walk_all_errors(&(loud))));
 (le).sort_by(|a,b|{
-(a).cmp(b.to_owned())
+(a).cmp(b)
 });
 assert!(same(&(le),&(want_rg)));
 assert!((if let Some(first) = (loud.bad.clone()) && (first == (loud.errors)[0usize]) {true}else{false}));
-};
-{
+}};
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,DarwinBulkSys");{
 if (std_os_target_os() == 2u8) {
-(std_sys_Fs_make_dir_all("/tmp".to_owned()))?;
+(std_sys_Fs_make_dir_all("/tmp"))?;
 };
-let mut tmp_base: String = match (|| -> Result<_,Refused> { Ok({
-(std_sys_Fs_resolve("/tmp".to_owned()))?
+let mut tmp_base: String = match (|| -> Result<_,IoError> { Ok({
+(std_sys_Fs_resolve("/tmp"))?
 }) })() {
 Ok(value)=>value,
-Err(std_sys::IoError)=>{"/tmp".to_owned()}
+Err(IoError{..})=>{"/tmp".to_owned()}
 };
-let mut td: std_r#test_TempDir = (std_test_TempDir_new_in(tmp_base.to_owned(),"walk-report-utf8".to_owned()))?;
+let mut td: std_test_TempDir = (std_test_TempDir_new_in(tmp_base.to_owned(),"walk-report-utf8".to_owned()))?;
 defer!(std_test_TempDir_close_quiet(td.clone()));
 let mut root: String = std_test_TempDir_path(td.clone());
 (write_report_utf8_fixture(&(root),true))?;
-let mut repo: String = std_path_join(std_path_join(root.to_owned(),"parent".to_owned()),"repo".to_owned());
-let mut sub: String = std_path_join(repo.to_owned(),"sub".to_owned());
+let mut repo: String = std_path_join(&(std_path_join(&(root),"parent")),"repo");
+let mut sub: String = std_path_join(&(repo),"sub");
 let mut want_rg: Vec<String> = want_report_utf8_paths(&(root),".rgignore",true);
 let mut want_fd: Vec<String> = want_report_utf8_paths(&(root),".fdignore",true);
 let mut rw_quiet: RawWalk = RawWalk_new(&(RawOptions{roots: vec![raw_bytes_from_str(&(repo))],tool: ToolIgnore::Rgignore,sorted: true,hidden: false,no_ignore: false,gitignore: GitIgnorePolicy::RepoOnly,max_depth: None,excludes: vec![],enter_git: false,global_ignore: None,ignore: IgnoreOptions_default(),one_file_system: false}));
@@ -4167,9 +4165,9 @@ let mut rw_fd: RawWalk = RawWalk_new(&(RawOptions{roots: vec![raw_bytes_from_str
 assert!(same(&(collect_raw_files(&mut (rw_fd))),&(vec!["keep.txt".to_owned(),"sub/a.rg".to_owned()])));
 assert!(same(&(norm_errs(&(RawWalk_all_errors(&(rw_fd))))),&(want_fd)));
 assert!((if let Some(first_fd) = (rw_fd.bad.clone()) && (first_fd == (rw_fd.errors)[0usize]) {true}else{false}));
-let mut fd_repo: std_os_DirFd = (std_os_DirFd_open_dir(repo.to_owned()))?;
+let mut fd_repo: std_os_DirFd = (std_os_DirFd_open_dir(&(repo)))?;
 defer!(std_os_DirFd_close_quiet(fd_repo.clone()));
-let mut fd_sub: std_os_DirFd = (std_os_DirFd_open_dir(sub.to_owned()))?;
+let mut fd_sub: std_os_DirFd = (std_os_DirFd_open_dir(&(sub)))?;
 defer!(std_os_DirFd_close_quiet(fd_sub.clone()));
 let mut dots_repo: DirMeta = DirMeta{local_git: Some(std_sys_FileKind::Dir),has_gitignore: true,has_ignore: false,has_rgignore: false,has_fdignore: false};
 let mut dots_sub: DirMeta = DirMeta{local_git: None,has_gitignore: false,has_ignore: true,has_rgignore: true,has_fdignore: true};
@@ -4188,13 +4186,13 @@ let _ = build_root_ignore_with_tool_options((repo).as_bytes(),&(fd_repo),dots_re
 let mut pd_fd: DirIgnore = DirIgnore_root(true);
 let _ = extend_dir_ignore_with_tool_options(&mut (pd_fd),&(fd_sub),(sub).as_bytes(),b"sub",dots_sub,GitIgnorePolicy::RepoOnly,ToolIgnore::FdIgnore,IgnoreOptions_default(),&mut (pe_fd));
 assert!(same(&(norm_errs(&((pe_fd).as_slice()))),&(want_report_utf8_paths(&(root),".fdignore",false))));
-};;
+}};;
 Ok(())
 }
 
 // pkg/walk/walk_tests.blood:4455
 pub fn walk_glob_bytes_with_zero_alloc(mut pat: &str,mut text: &[u8],mut options: GlobOptions) -> bool {
-glob_at_bytes_with(&(pat),text,options)
+glob_at_bytes_with(pat,text,options)
 }
 
 // pkg/walk/walk_tests.blood:4459
@@ -4219,15 +4217,15 @@ assert!(glob_at_bytes("*.{,js,}",b"a.js",CaseMode::Sensitive));
 assert!((!(glob_at_bytes("*.{}",b"a.",CaseMode::Sensitive)) && glob_at_bytes("*.{}",b"a.{}",CaseMode::Sensitive)));
 let mut ex: &[Glob] = &([Glob_parse("**/mid/**"),Glob_parse("a/b/**"),Glob_parse("*.min.{js,css}"),Glob_parse("dir/")]);
 let mut sc: EntryScratch = EntryScratch_new();
-assert!(matches!(exclude_verdict_entry_in(&(std_path_PathFlavor::Windows),&(ex),b"x\\mid\\y",b"f.txt",EntryKind::File,&mut (sc)),Some(true)));
+assert!(matches!(exclude_verdict_entry_in(std_path_PathFlavor::Windows,&(ex),b"x\\mid\\y",b"f.txt",EntryKind::File,&mut (sc)),Some(true)));
 EntryScratch_reset(&mut (sc));
-assert!(matches!(exclude_verdict_entry_in(&(std_path_PathFlavor::Posix),&(ex),b"x\\mid\\y",b"f.txt",EntryKind::File,&mut (sc)),None));
+assert!(matches!(exclude_verdict_entry_in(std_path_PathFlavor::Posix,&(ex),b"x\\mid\\y",b"f.txt",EntryKind::File,&mut (sc)),None));
 EntryScratch_reset(&mut (sc));
-assert!(matches!(exclude_verdict_entry_in(&(std_path_PathFlavor::Posix),&(ex),b"a/b",b"f.txt",EntryKind::File,&mut (sc)),Some(true)));
+assert!(matches!(exclude_verdict_entry_in(std_path_PathFlavor::Posix,&(ex),b"a/b",b"f.txt",EntryKind::File,&mut (sc)),Some(true)));
 EntryScratch_reset(&mut (sc));
-assert!(matches!(exclude_verdict_entry_in(&(std_path_PathFlavor::Posix),&(ex),b"",b"dir",EntryKind::File,&mut (sc)),None));
+assert!(matches!(exclude_verdict_entry_in(std_path_PathFlavor::Posix,&(ex),b"",b"dir",EntryKind::File,&mut (sc)),None));
 EntryScratch_reset(&mut (sc));
-assert!(matches!(exclude_verdict_entry_in(&(std_path_PathFlavor::Posix),&(ex),b"",b"dir",EntryKind::Dir,&mut (sc)),Some(true)));
+assert!(matches!(exclude_verdict_entry_in(std_path_PathFlavor::Posix,&(ex),b"",b"dir",EntryKind::Dir,&mut (sc)),Some(true)));
 assert!(!(glob_at_bytes_with("a[!b]c",b"a/c",def)));
 assert!(glob_at_bytes_with("a[!b]c",b"axc",def));
 assert!(!(glob_at_bytes_with("a[^b]c",b"a/c",def)));
@@ -4401,7 +4399,7 @@ Ok(())
 
 // pkg/walk/walk_tests.blood:4679
 pub fn lower_ascii_str_sso_budget(mut s: &str) -> String {
-lower_ascii_str(&(s))
+lower_ascii_str(s)
 }
 
 // pkg/walk/walk_tests.blood:4681
@@ -4473,13 +4471,13 @@ Ok(())
 /// pure fast paths: has_seg_seq_in, glob_at_plain, try_ext_brace_match, and sort_raw_items
 #[test]
 fn test_walk_tests_4723() -> Result<(),TestError> {
-assert!(!(has_seg_seq_in(&(std_path_PathFlavor::Posix),b"cache",0usize,0usize,b"cache",0usize,5usize,b'e',CaseMode::Sensitive)));
-assert!(has_seg_seq_in(&(std_path_PathFlavor::Posix),b"p/cache",0usize,7usize,b"cache",0usize,5usize,b'e',CaseMode::Sensitive));
-assert!(!(has_seg_seq_in(&(std_path_PathFlavor::Posix),b"p/xcache",0usize,8usize,b"cache",0usize,5usize,b'e',CaseMode::Sensitive)));
-assert!(!(has_seg_seq_in(&(std_path_PathFlavor::Posix),b"p/cachex",0usize,8usize,b"cache",0usize,5usize,b'e',CaseMode::Sensitive)));
-assert!(has_seg_seq_in(&(std_path_PathFlavor::Windows),b"p\\a\\b",0usize,5usize,b"a/b",0usize,3usize,b'b',CaseMode::Sensitive));
-assert!(!(has_seg_seq_in(&(std_path_PathFlavor::Posix),b"p\\a\\b",0usize,5usize,b"a/b",0usize,3usize,b'b',CaseMode::Sensitive)));
-assert!(has_seg_seq_in(&(std_path_PathFlavor::Posix),b"X/CACHE",0usize,7usize,b"Cache",0usize,5usize,b'e',CaseMode::Insensitive));
+assert!(!(has_seg_seq_in(std_path_PathFlavor::Posix,b"cache",0usize,0usize,b"cache",0usize,5usize,b'e',CaseMode::Sensitive)));
+assert!(has_seg_seq_in(std_path_PathFlavor::Posix,b"p/cache",0usize,7usize,b"cache",0usize,5usize,b'e',CaseMode::Sensitive));
+assert!(!(has_seg_seq_in(std_path_PathFlavor::Posix,b"p/xcache",0usize,8usize,b"cache",0usize,5usize,b'e',CaseMode::Sensitive)));
+assert!(!(has_seg_seq_in(std_path_PathFlavor::Posix,b"p/cachex",0usize,8usize,b"cache",0usize,5usize,b'e',CaseMode::Sensitive)));
+assert!(has_seg_seq_in(std_path_PathFlavor::Windows,b"p\\a\\b",0usize,5usize,b"a/b",0usize,3usize,b'b',CaseMode::Sensitive));
+assert!(!(has_seg_seq_in(std_path_PathFlavor::Posix,b"p\\a\\b",0usize,5usize,b"a/b",0usize,3usize,b'b',CaseMode::Sensitive)));
+assert!(has_seg_seq_in(std_path_PathFlavor::Posix,b"X/CACHE",0usize,7usize,b"Cache",0usize,5usize,b'e',CaseMode::Insensitive));
 assert!(((classify_rule("**/cache/**",true)).match_kind == MK_PATH_CONTAINS));
 assert!(((classify_rule("**///**",true)).match_kind == MK_GLOB));
 assert!(!(glob_at_plain(b"**///**",0usize,b"a//b",0usize,CaseMode::Sensitive)));
@@ -4499,7 +4497,7 @@ for i in 0usize..names.len() {
 let mut nm: String = (names)[i].clone();
 let mut off: usize = (slab).len();
 (slab).extend_from_slice((nm).as_bytes());
-(items).push(RawDirItem{off: (off as u32),len: (nm.len() as u32),kind: EntryKind::File,hidden: false,ino: i,meta: BulkMeta{present: false,size: 0usize,disk: 0usize,mtime_ns: 0i64,mode: 0u16}});
+(items).push(RawDirItem{off: (off as u32),len: (nm.len() as u32),kind: std_sys_FileKind::File,hidden: false,ino: i,meta: BulkMeta{present: false,size: 0usize,disk: 0usize,mtime_ns: 0i64,mode: 0u16}});
 };
 sort_raw_items(&((slab).as_slice()),&mut (items));
 let mut sv: &[u8] = (slab).as_slice();
@@ -4524,7 +4522,7 @@ let mut s257: String = "*x{a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a
 assert!(matches!(try_ext_brace_match(&(s256),0usize,("xa").as_bytes(),0usize,CaseMode::Sensitive,true),Some(true)));
 assert!(matches!(try_ext_brace_match(&(s257),0usize,("xa").as_bytes(),0usize,CaseMode::Sensitive,true),None));
 assert!(!(Glob_matches(&(Glob_parse(&(s257))),"xa",EntryKind::File)));
-if let ::Posix = (std_path_host_flavor()) {
+if let std_path_PathFlavor::Posix = (std_path_host_flavor()) {
 let mut ig_sl: Ignore = Ignore_empty();
 Ignore_add(&mut (ig_sl),"","//*\n");
 assert!(matches!(Ignore_verdict(&(ig_sl),"/x",EntryKind::File),Some(true)));
@@ -4670,43 +4668,43 @@ assert!(((ig.gen_rest).len() == 1usize));
 let mut sc: EntryScratch = EntryScratch_new();
 for i in ([0usize,15usize,16usize,31usize,32usize,34usize]).iter().cloned() {
 EntryScratch_reset(&mut (sc));
-assert!(matches!(ignore_verdict_ranked_entry_in(&(std_path_PathFlavor::Posix),&(ig),b"src",(format!("p{}_hit",i)).as_bytes(),EntryKind::File,false,&mut (sc)),Some((_,true))));
+assert!(matches!(ignore_verdict_ranked_entry_in(std_path_PathFlavor::Posix,&(ig),b"src",(format!("p{}_hit",i)).as_bytes(),EntryKind::File,false,&mut (sc)),Some((_,true))));
 EntryScratch_reset(&mut (sc));
-assert!(matches!(ignore_verdict_ranked_entry_in(&(std_path_PathFlavor::Posix),&(ig),b"src",(format!("hit_s{}",i)).as_bytes(),EntryKind::File,false,&mut (sc)),Some((_,true))));
+assert!(matches!(ignore_verdict_ranked_entry_in(std_path_PathFlavor::Posix,&(ig),b"src",(format!("hit_s{}",i)).as_bytes(),EntryKind::File,false,&mut (sc)),Some((_,true))));
 };
 for i in ([0usize,3usize,4usize,7usize,8usize,9usize]).iter().cloned() {
 EntryScratch_reset(&mut (sc));
-assert!(matches!(ignore_verdict_ranked_entry_in(&(std_path_PathFlavor::Posix),&(ig),b"src",(format!("x_mid{}_y",i)).as_bytes(),EntryKind::File,false,&mut (sc)),Some((_,true))));
+assert!(matches!(ignore_verdict_ranked_entry_in(std_path_PathFlavor::Posix,&(ig),b"src",(format!("x_mid{}_y",i)).as_bytes(),EntryKind::File,false,&mut (sc)),Some((_,true))));
 EntryScratch_reset(&mut (sc));
-assert!(matches!(ignore_verdict_ranked_entry_in(&(std_path_PathFlavor::Posix),&(ig),(format!("a/dir{}/b",i)).as_bytes(),("f.txt").as_bytes(),EntryKind::File,false,&mut (sc)),Some((_,true))));
+assert!(matches!(ignore_verdict_ranked_entry_in(std_path_PathFlavor::Posix,&(ig),(format!("a/dir{}/b",i)).as_bytes(),("f.txt").as_bytes(),EntryKind::File,false,&mut (sc)),Some((_,true))));
 };
 EntryScratch_reset(&mut (sc));
-assert!(matches!(ignore_verdict_ranked_entry_in(&(std_path_PathFlavor::Posix),&(ig),b"src",b"7rest",EntryKind::File,false,&mut (sc)),Some((_,true))));
+assert!(matches!(ignore_verdict_ranked_entry_in(std_path_PathFlavor::Posix,&(ig),b"src",b"7rest",EntryKind::File,false,&mut (sc)),Some((_,true))));
 EntryScratch_reset(&mut (sc));
-assert!(matches!(ignore_verdict_ranked_entry_in(&(std_path_PathFlavor::Posix),&(ig),b"",b"build/out/a.o",EntryKind::File,false,&mut (sc)),Some((_,true))));
+assert!(matches!(ignore_verdict_ranked_entry_in(std_path_PathFlavor::Posix,&(ig),b"",b"build/out/a.o",EntryKind::File,false,&mut (sc)),Some((_,true))));
 EntryScratch_reset(&mut (sc));
-assert!(matches!(ignore_verdict_ranked_entry_in(&(std_path_PathFlavor::Posix),&(ig),b"",b"x/dir5/a.o",EntryKind::File,false,&mut (sc)),None));
+assert!(matches!(ignore_verdict_ranked_entry_in(std_path_PathFlavor::Posix,&(ig),b"",b"x/dir5/a.o",EntryKind::File,false,&mut (sc)),None));
 EntryScratch_reset(&mut (sc));
-assert!(matches!(ignore_verdict_ranked_entry_in(&(std_path_PathFlavor::Posix),&(ig),b"x/dir5",b"a.o",EntryKind::File,false,&mut (sc)),Some((_,true))));
+assert!(matches!(ignore_verdict_ranked_entry_in(std_path_PathFlavor::Posix,&(ig),b"x/dir5",b"a.o",EntryKind::File,false,&mut (sc)),Some((_,true))));
 let mut igi: Ignore = Ignore_empty();
 Ignore_set_fold(&mut (igi),CaseMode::Insensitive);
 Ignore_add(&mut (igi),"","p16_*\n*_s16\n*_mid4_*\n**/dir4/**\nbuild/out/**\n");
 EntryScratch_reset(&mut (sc));
-assert!(matches!(ignore_verdict_ranked_entry_in(&(std_path_PathFlavor::Posix),&(igi),b"src",b"P16_X",EntryKind::File,false,&mut (sc)),Some((_,true))));
+assert!(matches!(ignore_verdict_ranked_entry_in(std_path_PathFlavor::Posix,&(igi),b"src",b"P16_X",EntryKind::File,false,&mut (sc)),Some((_,true))));
 EntryScratch_reset(&mut (sc));
-assert!(matches!(ignore_verdict_ranked_entry_in(&(std_path_PathFlavor::Posix),&(igi),b"src",b"X_S16",EntryKind::File,false,&mut (sc)),Some((_,true))));
+assert!(matches!(ignore_verdict_ranked_entry_in(std_path_PathFlavor::Posix,&(igi),b"src",b"X_S16",EntryKind::File,false,&mut (sc)),Some((_,true))));
 EntryScratch_reset(&mut (sc));
-assert!(matches!(ignore_verdict_ranked_entry_in(&(std_path_PathFlavor::Posix),&(igi),b"src",b"X_MID4_Y",EntryKind::File,false,&mut (sc)),Some((_,true))));
+assert!(matches!(ignore_verdict_ranked_entry_in(std_path_PathFlavor::Posix,&(igi),b"src",b"X_MID4_Y",EntryKind::File,false,&mut (sc)),Some((_,true))));
 EntryScratch_reset(&mut (sc));
-assert!(matches!(ignore_verdict_ranked_entry_in(&(std_path_PathFlavor::Posix),&(igi),b"A/DIR4",b"f",EntryKind::File,false,&mut (sc)),Some((_,true))));
+assert!(matches!(ignore_verdict_ranked_entry_in(std_path_PathFlavor::Posix,&(igi),b"A/DIR4",b"f",EntryKind::File,false,&mut (sc)),Some((_,true))));
 EntryScratch_reset(&mut (sc));
-assert!(matches!(ignore_verdict_ranked_entry_in(&(std_path_PathFlavor::Posix),&(igi),b"BUILD/OUT",b"f",EntryKind::File,false,&mut (sc)),Some((_,true))));
+assert!(matches!(ignore_verdict_ranked_entry_in(std_path_PathFlavor::Posix,&(igi),b"BUILD/OUT",b"f",EntryKind::File,false,&mut (sc)),Some((_,true))));
 let mut m1: (usize,usize) = Ignore_mark(&(ig));
 Ignore_add(&mut (ig),"sub","extra_*\n*_end\n*_z_*\n**/q/**\n!p0_hit\n");
 EntryScratch_reset(&mut (sc));
-assert!(matches!(ignore_verdict_ranked_entry_in(&(std_path_PathFlavor::Posix),&(ig),b"sub",b"p0_hit",EntryKind::File,false,&mut (sc)),Some((_,false))));
+assert!(matches!(ignore_verdict_ranked_entry_in(std_path_PathFlavor::Posix,&(ig),b"sub",b"p0_hit",EntryKind::File,false,&mut (sc)),Some((_,false))));
 EntryScratch_reset(&mut (sc));
-assert!(matches!(ignore_verdict_ranked_entry_in(&(std_path_PathFlavor::Posix),&(ig),b"sub",b"extra_1",EntryKind::File,false,&mut (sc)),Some((_,true))));
+assert!(matches!(ignore_verdict_ranked_entry_in(std_path_PathFlavor::Posix,&(ig),b"sub",b"extra_1",EntryKind::File,false,&mut (sc)),Some((_,true))));
 Ignore_rewind(&mut (ig),m1);
 assert!(((ig.gen_fb.idxs).len() == 35usize));
 assert!(((ig.gen_lb.idxs).len() == 35usize));
@@ -4728,9 +4726,9 @@ let mut raw_bytes: Bytes = Vec::<u8>::new();
 Ignore_add_bytes_tiered_raw(&mut (raw_ig),b"",BaseKind::UnderRoot,&((raw_bytes).as_slice()),Tier::FdIgnore);
 assert!((raw_ig.max_tier == 5u8));
 EntryScratch_reset(&mut (sc));
-assert!(matches!(ignore_verdict_ranked_entry_in(&(std_path_PathFlavor::Posix),&(raw_ig),b"",b"ok.tmp",EntryKind::File,false,&mut (sc)),Some((_,true))));
+assert!(matches!(ignore_verdict_ranked_entry_in(std_path_PathFlavor::Posix,&(raw_ig),b"",b"ok.tmp",EntryKind::File,false,&mut (sc)),Some((_,true))));
 EntryScratch_reset(&mut (sc));
-assert!(matches!(ignore_verdict_ranked_entry_in(&(std_path_PathFlavor::Posix),&(raw_ig),b"",&([98u8,97u8,100u8,0xffu8]),EntryKind::File,false,&mut (sc)),Some((_,true))));
+assert!(matches!(ignore_verdict_ranked_entry_in(std_path_PathFlavor::Posix,&(raw_ig),b"",&([98u8,97u8,100u8,0xffu8]),EntryKind::File,false,&mut (sc)),Some((_,true))));
 Ignore_rewind(&mut (raw_ig),(0usize,0usize));
 assert!((raw_ig.max_tier == 0u8));;
 Ok(())
@@ -4748,7 +4746,7 @@ for i in 0usize..vals.len() {
 let mut s: String = (vals)[i].clone();
 let mut off: usize = (slab).len();
 (slab).extend_from_slice((s).as_bytes());
-(items).push(RawDirItem{off: (off as u32),len: (s.len() as u32),kind: EntryKind::File,hidden: false,ino: i,meta: BulkMeta{present: false,size: 0usize,disk: 0usize,mtime_ns: 0i64,mode: 0u16}});
+(items).push(RawDirItem{off: (off as u32),len: (s.len() as u32),kind: std_sys_FileKind::File,hidden: false,ino: i,meta: BulkMeta{present: false,size: 0usize,disk: 0usize,mtime_ns: 0i64,mode: 0u16}});
 (kv_vec).push(SortKey{prefix: prefix_be8(&((slab).as_slice()),off,s.len()),idx: (i as u32)});
 };
 let mut n: usize = (kv_vec).len();
@@ -4786,7 +4784,7 @@ Ok(())
 // pkg/walk/walk_tests.blood:5002
 pub fn dig_with_tiered_rule(mut pat: &str,mut tier: Tier) -> DirIgnore {
 let mut ig: Ignore = Ignore_empty();
-Ignore_add_tiered(&mut (ig),"",BaseKind::UnderRoot,&(pat),tier);
+Ignore_add_tiered(&mut (ig),"",BaseKind::UnderRoot,pat,tier);
 DirIgnore{in_repo: true,hide_root_git: false,ig_slot: vec![ig.clone()]}
 }
 
@@ -4808,14 +4806,14 @@ let mut st: std_sys_CStat = std_sys_zero_stat();
 let mut dm: DirMeta = DirMeta{local_git: None,has_gitignore: false,has_ignore: false,has_rgignore: false,has_fdignore: false};
 let mut names: Bytes = Vec::<u8>::new();
 let mut items: Vec<RawDirItem> = Vec::<RawDirItem>::new();
-match (|| -> Result<_,Refused> { Ok({
+match (|| -> Result<_,Errno> { Ok({
 (list_dir_linux_chunk(&((*dir)),cfg,&(|_leaf|{
 true
 }),&((*buf)),filled,&mut (st),&mut (dm),&mut (names),&mut (items)))?;
 0i32
 }) })() {
 Ok(value)=>value,
-Err(std_os::Errno{code: code})=>{code}
+Err(Errno{code: code})=>{code}
 }
 }
 
@@ -4828,7 +4826,7 @@ for i in 0usize..vals.len() {
 let mut s: String = (vals)[i].clone();
 let mut off: usize = (slab).len();
 (slab).extend_from_slice((s).as_bytes());
-(items).push(RawDirItem{off: (off as u32),len: (s.len() as u32),kind: EntryKind::File,hidden: false,ino: i,meta: BulkMeta{present: false,size: 0usize,disk: 0usize,mtime_ns: 0i64,mode: 0u16}});
+(items).push(RawDirItem{off: (off as u32),len: (s.len() as u32),kind: std_sys_FileKind::File,hidden: false,ino: i,meta: BulkMeta{present: false,size: 0usize,disk: 0usize,mtime_ns: 0i64,mode: 0u16}});
 (kv_vec).push(SortKey{prefix: prefix_be8(&((slab).as_slice()),off,s.len()),idx: (i as u32)});
 };
 let mut n: usize = (kv_vec).len();
@@ -4997,7 +4995,7 @@ let mut ch: u8 = (117u8 - (((i / 3usize)) as u8));
 let mut off: usize = (slab21).len();
 (slab21).extend_from_slice(("samepfx_").as_bytes());
 (slab21).push(ch);
-(items21).push(RawDirItem{off: (off as u32),len: 9u32,kind: EntryKind::File,hidden: false,ino: i,meta: BulkMeta{present: false,size: 0usize,disk: 0usize,mtime_ns: 0i64,mode: 0u16}});
+(items21).push(RawDirItem{off: (off as u32),len: 9u32,kind: std_sys_FileKind::File,hidden: false,ino: i,meta: BulkMeta{present: false,size: 0usize,disk: 0usize,mtime_ns: 0i64,mode: 0u16}});
 (kv21_vec).push(SortKey{prefix: prefix_be8(&((slab21).as_slice()),off,9usize),idx: (i as u32)});
 };
 let mut kv21: &mut [SortKey] = {let end=21usize;&mut (kv21_vec)[0usize..end]};
@@ -5085,21 +5083,21 @@ Ok(())
 /// perf_w2_r2: list_dir_linux_chunk malformed framing and boundary records
 #[test]
 fn test_walk_tests_5258() -> Result<(),TestError> {
-{
-let mut dir: std_os_DirFd = std_os_DirFd_from_raw(std_os::AT_FDCWD);
+{let _layers = layer("std.os.Libc");{
+let mut dir: std_os_DirFd = std_os_DirFd_from_raw(sys::AT_FDCWD);
 defer!({
-let _: i32 = std_os_DirFd_into_raw(dir.clone())
+let _: i32 = std_os_DirFd_into_raw(dir.clone());
 });
 let mut cfg: RawListConfig = RawListConfig{scan_ignore_dots: true,sort_entries: false,drop_hidden: false,files_and_dirs_only: false,drop_hidden_dirs: false,nul_terminate: false,filter_files: false,follow: false,want_meta: false};
 let mut st: std_sys_CStat = std_sys_zero_stat();
-assert!((linux_chunk_rc(&(dir),cfg,&(make_linux_dirent(1u8,21u16,8u8,&([97u8,0u8]))),22usize) == std_os::EINVAL));
-assert!((linux_chunk_rc(&(dir),cfg,&(make_linux_dirent(1u8,20u16,8u8,&([97u8,0u8]))),20usize) == std_os::EINVAL));
-assert!((linux_chunk_rc(&(dir),cfg,&(make_linux_dirent(1u8,19u16,8u8,&([97u8,0u8]))),21usize) == std_os::EINVAL));
-assert!((linux_chunk_rc(&(dir),cfg,&(make_linux_dirent(1u8,20u16,8u8,&([97u8,0u8]))),21usize) == std_os::EINVAL));
-assert!((linux_chunk_rc(&(dir),cfg,&(make_linux_dirent(1u8,24u16,8u8,&([97u8,0u8,0u8]))),22usize) == std_os::EINVAL));
-assert!((linux_chunk_rc(&(dir),cfg,&(make_linux_dirent(1u8,21u16,8u8,&([0u8,0u8]))),21usize) == std_os::EINVAL));
-assert!((linux_chunk_rc(&(dir),cfg,&(make_linux_dirent(1u8,21u16,4u8,&([46u8,46u8]))),21usize) == std_os::EINVAL));
-assert!((linux_chunk_rc(&(dir),cfg,&(make_linux_dirent(1u8,24u16,8u8,&([97u8,98u8,99u8,100u8,101u8]))),24usize) == std_os::EINVAL));
+assert!((linux_chunk_rc(&(dir),cfg,&(make_linux_dirent(1u8,21u16,8u8,&([97u8,0u8]))),22usize) == sys::EINVAL));
+assert!((linux_chunk_rc(&(dir),cfg,&(make_linux_dirent(1u8,20u16,8u8,&([97u8,0u8]))),20usize) == sys::EINVAL));
+assert!((linux_chunk_rc(&(dir),cfg,&(make_linux_dirent(1u8,19u16,8u8,&([97u8,0u8]))),21usize) == sys::EINVAL));
+assert!((linux_chunk_rc(&(dir),cfg,&(make_linux_dirent(1u8,20u16,8u8,&([97u8,0u8]))),21usize) == sys::EINVAL));
+assert!((linux_chunk_rc(&(dir),cfg,&(make_linux_dirent(1u8,24u16,8u8,&([97u8,0u8,0u8]))),22usize) == sys::EINVAL));
+assert!((linux_chunk_rc(&(dir),cfg,&(make_linux_dirent(1u8,21u16,8u8,&([0u8,0u8]))),21usize) == sys::EINVAL));
+assert!((linux_chunk_rc(&(dir),cfg,&(make_linux_dirent(1u8,21u16,4u8,&([46u8,46u8]))),21usize) == sys::EINVAL));
+assert!((linux_chunk_rc(&(dir),cfg,&(make_linux_dirent(1u8,24u16,8u8,&([97u8,98u8,99u8,100u8,101u8]))),24usize) == sys::EINVAL));
 assert!((linux_chunk_rc(&(dir),cfg,&(Vec::<u8>::new()),0usize) == 0i32));
 let mut chunk: Bytes = make_linux_dirent(1u8,21u16,4u8,&([46u8,0u8]));
 let mut rec_dotdot: Bytes = make_linux_dirent(2u8,22u16,4u8,&([46u8,46u8,0u8]));
@@ -5120,8 +5118,8 @@ assert!(((items1).len() == 1usize));
 assert!((((items1)[0usize]).ino == 42usize));
 assert!(matches!(((items1)[0usize]).kind,std_sys_FileKind::File));
 let mut s0: usize = (((items1)[0usize]).off as usize);
-let mut e0: usize = (s0 + (((items1)[0usize]).len() as usize));
+let mut e0: usize = (s0 + (((items1)[0usize]).len as usize));
 assert!(std_bytes_eq(&((&(names1)[s0..e0])),b"a"));
-};;
+}};;
 Ok(())
 }

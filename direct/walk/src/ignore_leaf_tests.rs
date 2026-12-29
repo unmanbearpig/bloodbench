@@ -3,15 +3,15 @@
 /// leaf_of_bytes_in collapses POSIX multi-slash roots to a single slash
 #[test]
 fn test_ignore_leaf_tests_4() -> Result<(),TestError> {
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"/",&(std_path_PathFlavor::Posix))),b"/"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"//",&(std_path_PathFlavor::Posix))),b"/"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"///",&(std_path_PathFlavor::Posix))),b"/"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"/dir/file///",&(std_path_PathFlavor::Posix))),b"file"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"file/",&(std_path_PathFlavor::Posix))),b"file"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"",&(std_path_PathFlavor::Posix))),b""));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:\\\\",&(std_path_PathFlavor::Windows))),b"C:\\"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"\\\\server\\share\\",&(std_path_PathFlavor::Windows))),b"\\\\server\\share"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:\\dir\\",&(std_path_PathFlavor::Windows))),b"dir"));;
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"/",std_path_PathFlavor::Posix)),b"/"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"//",std_path_PathFlavor::Posix)),b"/"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"///",std_path_PathFlavor::Posix)),b"/"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"/dir/file///",std_path_PathFlavor::Posix)),b"file"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"file/",std_path_PathFlavor::Posix)),b"file"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"",std_path_PathFlavor::Posix)),b""));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:\\\\",std_path_PathFlavor::Windows)),b"C:\\"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"\\\\server\\share\\",std_path_PathFlavor::Windows)),b"\\\\server\\share"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:\\dir\\",std_path_PathFlavor::Windows)),b"dir"));;
 Ok(())
 }
 
@@ -19,18 +19,18 @@ Ok(())
 /// leaf_of_bytes_in handles Windows DriveRel paths with and without separators
 #[test]
 fn test_ignore_leaf_tests_17() -> Result<(),TestError> {
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:",&(std_path_PathFlavor::Windows))),b"C:"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"c:",&(std_path_PathFlavor::Windows))),b"c:"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo",&(std_path_PathFlavor::Windows))),b"foo"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"c:foo",&(std_path_PathFlavor::Windows))),b"foo"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:.hidden",&(std_path_PathFlavor::Windows))),b".hidden"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo\\",&(std_path_PathFlavor::Windows))),b"foo"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo\\\\",&(std_path_PathFlavor::Windows))),b"foo"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo/",&(std_path_PathFlavor::Windows))),b"foo"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo\\bar",&(std_path_PathFlavor::Windows))),b"bar"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo\\bar\\\\",&(std_path_PathFlavor::Windows))),b"bar"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo/bar/",&(std_path_PathFlavor::Windows))),b"bar"));
-assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo",&(std_path_PathFlavor::Posix))),b"C:foo"));;
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:",std_path_PathFlavor::Windows)),b"C:"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"c:",std_path_PathFlavor::Windows)),b"c:"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo",std_path_PathFlavor::Windows)),b"foo"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"c:foo",std_path_PathFlavor::Windows)),b"foo"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:.hidden",std_path_PathFlavor::Windows)),b".hidden"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo\\",std_path_PathFlavor::Windows)),b"foo"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo\\\\",std_path_PathFlavor::Windows)),b"foo"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo/",std_path_PathFlavor::Windows)),b"foo"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo\\bar",std_path_PathFlavor::Windows)),b"bar"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo\\bar\\\\",std_path_PathFlavor::Windows)),b"bar"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo/bar/",std_path_PathFlavor::Windows)),b"bar"));
+assert!(std_bytes_eq(&(leaf_of_bytes_in(b"C:foo",std_path_PathFlavor::Posix)),b"C:foo"));;
 Ok(())
 }
 

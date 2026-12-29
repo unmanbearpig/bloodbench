@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 #![allow(non_shorthand_field_patterns,non_snake_case,non_camel_case_types,non_upper_case_globals,unused,unreachable_code,unused_parens)]
-mod support;
+pub mod support;
 use support::*;
 use std::{cmp::Ordering,collections::{HashSet,HashMap}};
 type Bytes=Vec<u8>;

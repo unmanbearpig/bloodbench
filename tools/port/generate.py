@@ -1,3 +1,4 @@
+from walkgen import adapt,modfile,ownership,reuse
 from ownership import moves
 from emit import *
 import traceback
@@ -11,6 +12,7 @@ for pkg in sys.argv[1:]:
     for i in it:
         try:
             text=moves(i,m.generate(i))
+            if pkg=='walk':text=reuse(i,ownership(i,adapt(i,text)))
             files[i.file].append(text)
         except Exception as e:
             if not errors:traceback.print_exc()
@@ -21,10 +23,11 @@ for pkg in sys.argv[1:]:
         p=dst/file;p.parent.mkdir(exist_ok=True,parents=True)
         p.write_text('// Ported from '+f+' (Blood 0.0.19, MIT, Anomaly).\n'+'\n'.join(code))
         mods.append(('#[cfg(test)]\n' if file.endswith('_tests.rs') else '')+'include!("'+file+'");')
+    if pkg=='walk':(dst/'lib.rs').write_text(modfile(pkg,mods))
     if pkg=='regex':
         (dst/'lib.rs').write_text('''#![forbid(unsafe_code)]
 #![allow(non_shorthand_field_patterns,non_snake_case,non_camel_case_types,non_upper_case_globals,unused,unreachable_code,unused_parens)]
-mod support;
+pub mod support;
 use support::*;
 use std::{cmp::Ordering,collections::{HashSet,HashMap}};
 type Bytes=Vec<u8>;

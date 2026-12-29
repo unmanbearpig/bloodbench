@@ -1,0 +1,12 @@
+[package]
+name="direct-walk"
+version="0.1.0"
+edition="2024"
+[dependencies]
+direct-regex={path="../regex"}
+rustix={version="1", features=["fs","process","system","event","pipe","stdio"]}
+scopeguard="1"
+tempfile="3"
+crossbeam-channel="0.5"
+[dev-dependencies]
+stats_alloc="0.1.10"
