@@ -19,7 +19,7 @@ count
 }
 
 // apps/bgrep/l1_bgrep_fast_tests.blood:22
-pub fn l1_scan_span_count(mut data: &[u8],mut e: &Engine,mut opts: &Options) -> Result<usize,std_os_Errno> {
+pub fn l1_scan_span_count(mut data: &[u8],mut e: &Engine,mut opts: &Options) -> Result<usize,Errno> {
 Ok({let mut found: Scan = (scan_block(data,&((*opts)),&((*e)),None,true))?;
 submatch_total(&(found))})
 }
@@ -112,11 +112,11 @@ let mut ev_len: usize = (path_ev).len();
 let mut out_ev: Bytes = Vec::<u8>::with_capacity(32);
 (out_ev).extend_from_slice(("kept\n").as_bytes());
 let mut code: i32 = 0;
-match (|| -> Result<_,Refused> { Ok({
+match (|| -> Result<_,Errno> { Ok({
 let _ = (scan_human_block_reuse(&((evil_b).as_slice()),&mut (path_ev),1,&(o_ev),&(e_ev),None,&mut (out_ev)))?;
 }) })() {
 Ok(value)=>value,
-Err(std_os::Errno{code: c})=>{{
+Err(Errno{code: c})=>{{
 code = c;
 }}
 };
@@ -131,10 +131,10 @@ Ok(())
 /// L1 walked UTF-16LE BOM huge file keeps match before late NUL
 #[test]
 fn test_l1_bgrep_fast_tests_111() -> Result<(),TestError> {
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemFs,std.sys.SystemStdio,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_u16_late_nul".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut path: String = std_path_join(root.to_owned(),"u16.txt".to_owned());
+let mut path: String = std_path_join(&(root),"u16.txt");
 let mut b: Bytes = Vec::<u8>::with_capacity(620000);
 (b).push(0xFFu8);
 (b).push(0xFEu8);
@@ -158,12 +158,12 @@ l1_push_u16le(&mut (b),&(line));
 chars += line.len();
 };
 assert!(((b).len() > 524288));
-(std_sys_Fs_write(path.to_owned(),(b).into_vec()))?;
+(std_sys_Fs_write(&(path),&((b).into_vec())))?;
 let mut opts: Options = (argv_opts(&(["needle".to_owned()])))?;
 let (m,had_err,_,out): (bool,bool,Totals,String) = (run_par_dir(&(root),&(opts),false,2))?;
 assert!((m && !(had_err)));
 assert!((out).contains("needle"));
-};;
+}};;
 Ok(())
 }
 
@@ -189,10 +189,10 @@ Ok(())
 /// L1 lean_read_in_dir continues past full buffer, BOM, and boundary NUL without reopening
 #[test]
 fn test_l1_bgrep_fast_tests_164() -> Result<(),TestError> {
-{
+{let _layers = layer("std.os.Libc,std.sys.SystemFs");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_lean_read".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut dir: std_os_DirFd = (std_os_DirFd_open_dir(root.to_owned()))?;
+let mut dir: std_os_DirFd = (std_os_DirFd_open_dir(&(root)))?;
 defer!(std_os_DirFd_close_quiet(dir.clone()));
 let mut trust: bool = lean_trusts_short_eof(&(dir),false);
 let mut sizes: &[usize] = &([0,1,4095,4096,65535,65536,65537,131072,262143,262144,262145]);
@@ -209,7 +209,7 @@ b'Z'
 b'a'
 });
 };
-(std_sys_Fs_write(std_path_join(root.to_owned(),nm.to_owned()),(raw).into_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),&(nm))),&((raw).into_vec())))?;
 let mut nb: Bytes = make_cstr_bytes(&((nm).as_bytes().to_vec()));
 let mut loaded: Load = lean_read_in_dir(&(dir),&(nb),0,nm.len(),&mut (scratch),policy,trust);
 match loaded.clone() {
@@ -242,7 +242,7 @@ let mut bom: Bytes = Vec::<u8>::with_capacity(70003);
 for _k in 0..70000 {
 (bom).push(b'b');
 };
-(std_sys_Fs_write(std_path_join(root.to_owned(),bom_nm.to_owned()),(bom).into_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),&(bom_nm))),&((bom).into_vec())))?;
 let mut cold: Bytes = Vec::<u8>::with_capacity(READ_BLOCK);
 let mut bom_nb: Bytes = make_cstr_bytes(&((bom_nm).as_bytes().to_vec()));
 let mut bl: Load = lean_read_in_dir(&(dir),&(bom_nb),0,bom_nm.len(),&mut (cold),policy,trust);
@@ -268,7 +268,7 @@ for k in 0..300000 {
 b'c'
 });
 };
-(std_sys_Fs_write(std_path_join(root.to_owned(),bin_nm.to_owned()),(bin).into_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),&(bin_nm))),&((bin).into_vec())))?;
 let mut bin_nb: Bytes = make_cstr_bytes(&((bin_nm).as_bytes().to_vec()));
 let mut bres: Load = lean_read_in_dir(&(dir),&(bin_nb),0,bin_nm.len(),&mut (scratch),policy,trust);
 match bres.clone() {
@@ -286,7 +286,7 @@ assert!(false);
 Load::Whole=>{assert!(false)},
 Load::Failed{..}=>{assert!(false)}
 };
-};;
+}};;
 Ok(())
 }
 
@@ -576,33 +576,33 @@ Ok(())
 /// L1 lean unsorted walk donates huge-file siblings and preserves rel_off across nested dirs
 #[test]
 fn test_l1_bgrep_fast_tests_484() -> Result<(),TestError> {
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemFs,std.sys.SystemStdio,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_lean_donate".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut sub: String = std_path_join(root.to_owned(),"sub".to_owned());
+let mut sub: String = std_path_join(&(root),"sub");
 (std_os_mkdir_all(sub.to_owned()))?;
 let mut big: Bytes = Vec::<u8>::with_capacity((PAR_HUGE_MIN + 64));
 for _i in 0..((PAR_HUGE_MIN / 8)) {
 (big).extend_from_slice(("aaaaaaaa").as_bytes());
 };
 (big).extend_from_slice(("\nkmalloc(1)\n").as_bytes());
-(std_sys_Fs_write(std_path_join(sub.to_owned(),"00_big.c".to_owned()),(big).into_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(sub),"00_big.c")),&((big).into_vec())))?;
 for i in 0..12 {
 let mut body: String = if ((i % 2) == 0) {
 format!("kzalloc({})\n",i)
 } else {
 "nothing\n".to_owned()
 };
-(std_sys_Fs_write(format!("{}/s_{}.c",sub,i),text(&(body))))?;
+(std_sys_Fs_write(&(format!("{}/s_{}.c",sub,i)),&(text(&(body)))))?;
 };
-(std_sys_Fs_write(std_path_join(root.to_owned(),"top.c".to_owned()),text("kcalloc(1, 2)\n")))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"top.c")),&(text("kcalloc(1, 2)\n"))))?;
 let mut opts: Options = (argv_opts(&(["--no-ignore".to_owned(),"--hidden".to_owned(),"-a".to_owned(),"-H".to_owned(),"-n".to_owned(),"kmalloc|kzalloc|kcalloc".to_owned()])))?;
 let (m,had_err,_,out): (bool,bool,Totals,String) = (run_par_dir(&(root),&(opts),false,4))?;
 assert!((m && !(had_err)));
 assert!((std_bytes_count_byte(&((out).as_bytes().to_vec()),NL) == 8));
 assert!((out).contains("sub/00_big.c"));
 assert!((out).contains("top.c"));
-let mut mdir: String = std_path_join(root.to_owned(),"wm".to_owned());
+let mut mdir: String = std_path_join(&(root),"wm");
 (std_os_mkdir_all(mdir.to_owned()))?;
 let mut filler: String = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde\n".to_owned();
 let mut clean: Bytes = Vec::<u8>::with_capacity((HUGE + 256usize));
@@ -615,7 +615,7 @@ for _i in 0usize..16_384usize {
 (clean).extend_from_slice((filler).as_bytes());
 };
 (clean).extend_from_slice(b"WM_TAIL");
-(std_sys_Fs_write(std_path_join(mdir.to_owned(),"clean.txt".to_owned()),(clean).into_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(mdir),"clean.txt")),&((clean).into_vec())))?;
 let mut lnul: Vec<u8> = vec![b'x';(HUGE + 128usize)];
 (lnul)[0] = b'W';
 (lnul)[1] = b'M';
@@ -623,7 +623,7 @@ let mut lnul: Vec<u8> = vec![b'x';(HUGE + 128usize)];
 (lnul)[3] = b'\n';
 (lnul)[READ_BLOCK] = 0u8;
 (lnul)[(CHUNK + 8usize)] = b'\n';
-(std_sys_Fs_write(std_path_join(mdir.to_owned(),"nul64k.txt".to_owned()),lnul.clone()))?;
+(std_sys_Fs_write(&(std_path_join(&(mdir),"nul64k.txt")),&(lnul)))?;
 let mut bom: Vec<u8> = vec![b'b';(HUGE + 64usize)];
 (bom)[0] = 0xEFu8;
 (bom)[1] = 0xBBu8;
@@ -632,7 +632,7 @@ let mut bom: Vec<u8> = vec![b'b';(HUGE + 64usize)];
 (bom)[4] = b'M';
 (bom)[5] = b'_';
 (bom)[6] = b'\n';
-(std_sys_Fs_write(std_path_join(mdir.to_owned(),"bom.txt".to_owned()),bom.clone()))?;
+(std_sys_Fs_write(&(std_path_join(&(mdir),"bom.txt")),&(bom)))?;
 let mut modes: &[&[String]] = &([["--no-ignore".to_owned(),"--sort".to_owned(),"path".to_owned(),"-H".to_owned(),"-c".to_owned(),"-F".to_owned(),"WM_".to_owned()],["--no-ignore".to_owned(),"--sort".to_owned(),"path".to_owned(),"-H".to_owned(),"-n".to_owned(),"-F".to_owned(),"WM_".to_owned()],["--no-ignore".to_owned(),"--sort".to_owned(),"path".to_owned(),"-l".to_owned(),"-F".to_owned(),"WM_".to_owned()],["--no-ignore".to_owned(),"--sort".to_owned(),"path".to_owned(),"--files-without-match".to_owned(),"-F".to_owned(),"WM_".to_owned()],["--no-ignore".to_owned(),"--sort".to_owned(),"path".to_owned(),"-H".to_owned(),"-c".to_owned(),"-m".to_owned(),"2".to_owned(),"-F".to_owned(),"WM_".to_owned()]]);
 for argv in (modes).iter().cloned() {
 let mut o_on: Options = (argv_opts(&(argv)))?;
@@ -646,7 +646,7 @@ let (m3,e3,t3,s3) = (run_par_dir(&(mdir),&(o_on),false,4usize))?;
 let (m4,e4,t4,s4) = (run_par_dir(&(mdir),&(o_off),false,4usize))?;
 assert!((((((m3 == m4) && !(e3)) && !(e4)) && (t3.lines == t4.lines)) && (s3 == s4)));
 };
-let mut fdir: String = std_path_join(root.to_owned(),"fs".to_owned());
+let mut fdir: String = std_path_join(&(root),"fs");
 (std_os_mkdir_all(fdir.to_owned()))?;
 let mut fsz: usize = (FLAT_STRIPE_MIN + 1024usize);
 let mut f1: Vec<u8> = vec![b'a';fsz];
@@ -659,7 +659,7 @@ while (k < fsz) {
 (f1)[k] = b'\n';
 k += 1024usize;
 };
-(std_sys_Fs_write(std_path_join(fdir.to_owned(),"a.txt".to_owned()),f1.clone()))?;
+(std_sys_Fs_write(&(std_path_join(&(fdir),"a.txt")),&(f1)))?;
 let mut f2: Vec<u8> = vec![b'b';fsz];
 (f2)[0] = b'W';
 (f2)[1] = b'M';
@@ -671,7 +671,7 @@ while (j < fsz) {
 (f2)[j] = b'\n';
 j += 1024usize;
 };
-(std_sys_Fs_write(std_path_join(fdir.to_owned(),"b.txt".to_owned()),f2.clone()))?;
+(std_sys_Fs_write(&(std_path_join(&(fdir),"b.txt")),&(f2)))?;
 let mut fc_on: Options = (argv_opts(&(["--no-ignore".to_owned(),"--sort".to_owned(),"path".to_owned(),"-H".to_owned(),"-c".to_owned(),"-F".to_owned(),"WM_".to_owned()])))?;
 fc_on.walk_mmap = true;
 let mut fc_off: Options = (argv_opts(&(["--no-ignore".to_owned(),"--sort".to_owned(),"path".to_owned(),"-H".to_owned(),"-c".to_owned(),"-F".to_owned(),"WM_".to_owned()])))?;
@@ -688,12 +688,12 @@ while (li < 109226usize) {
 li += 1usize;
 };
 (lbuf)[((109226usize * 3usize) + 1usize)] = 0u8;
-let mut lp: String = std_path_join(root.to_owned(),"late_flush.txt".to_owned());
-(std_sys_Fs_write(lp.to_owned(),lbuf.clone()))?;
+let mut lp: String = std_path_join(&(root),"late_flush.txt");
+(std_sys_Fs_write(&(lp),&(lbuf)))?;
 let mut lo: Options = (argv_opts(&(["-j1".to_owned(),"--block-buffered".to_owned(),"-I".to_owned(),"-F".to_owned(),"x".to_owned()])))?;
 lo.walk_mmap = true;
 let mut le: Engine = (Engine_new(&(lo)))?;
-let mut lfd: std_os_Fd = (std_os_open(lp.to_owned(),std_os::O_RDONLY,0u32))?;
+let mut lfd: std_os_Fd = (std_os_open(lp.to_owned(),sys::O_RDONLY,0u32))?;
 defer!(std_os_close_quiet(lfd.clone()));
 let mut lc: Bytes = Vec::<u8>::new();
 let mut lsink: Bytes = Vec::<u8>::new();
@@ -703,17 +703,17 @@ let mut lpaint: Paint = make_paint((lp).as_bytes(),&(lo),false,lshape);
 let mut lres: Option<FileHit> = (try_search_walked_huge_mapped((lp).as_bytes(),&(lo),&(le),&(lfd),lsz,&mut (lc),&mut (lsink),&mut (lctx),&(lpaint),lshape,SinkMode::Flush))?;
 assert!((if let None = (lres) && ((lsink).len() == 0usize) {true}else{false}));
 };
-};;
+}};;
 Ok(())
 }
 
 // apps/bgrep/l1_bgrep_fast_tests.blood:587
-pub fn l1_read_fifo_chunks(mut dir: &std_os_DirFd,mut root: &str,mut name: &str,mut script: &str,mut scratch: &mut Bytes,mut policy: ReadPolicy) -> Result<Load,std_sys_IoError> {
-Ok({let mut fifo: String = std_path_join(root.to_owned(),name.to_owned());
-let mut mk: std_sys_Command = std_sys_command("/usr/bin/env".to_owned());
-std_sys_arg(&mut (mk),"sh".to_owned());
-std_sys_arg(&mut (mk),"-c".to_owned());
-std_sys_arg(&mut (mk),format!("mkfifo '{}' && ( ( ({}) > '{}' ) </dev/null >/dev/null 2>&1 & )",fifo,script,fifo));
+pub fn l1_read_fifo_chunks(mut dir: &std_os_DirFd,mut root: &str,mut name: &str,mut script: &str,mut scratch: &mut Bytes,mut policy: ReadPolicy) -> Result<Load,IoError> {
+Ok({let mut fifo: String = std_path_join(root,name);
+let mut mk: std_sys_Command = std_sys_command("/usr/bin/env");
+std_sys_arg(&mut (mk),"sh");
+std_sys_arg(&mut (mk),"-c");
+std_sys_arg(&mut (mk),&(format!("mkfifo '{}' && ( ( ({}) > '{}' ) </dev/null >/dev/null 2>&1 & )",fifo,script,fifo)));
 let _ = (std_sys_Process_run_status(mk.clone()))?;
 let mut nb: Bytes = make_cstr_bytes(&((name).as_bytes().to_vec()));
 lean_read_in_dir(&((*dir)),&(nb),0,(*name).len(),&mut ((*scratch)),policy,true)})
@@ -727,7 +727,7 @@ defer!(std_os_close_quiet(fd.clone()));
 if (size != 0usize) {
 return None;
 };
-let mut ok: bool = match (|| -> Result<_,Refused> { Ok({
+let mut ok: bool = match (|| -> Result<_,Errno> { Ok({
 {loop {
 if ((((*scratch)).read_from_fd(fd.clone(),READ_BLOCK))? == 0usize) {
 break ;
@@ -736,12 +736,12 @@ break ;
 true
 }) })() {
 Ok(value)=>value,
-Err(std_os::Errno)=>{false}
+Err(Errno{..})=>{false}
 };
 if !(ok) {
 return None;
 };
-let (tc,bskip) = Transcoder_sniff(Encoding::Auto,&(((*scratch)).as_slice()));
+let (mut tc,bskip) = Transcoder_sniff(Encoding::Auto,&(((*scratch)).as_slice()));
 if !(Transcoder_needs_decode(tc)) {
 return None;
 };
@@ -763,13 +763,13 @@ None
 /// L1 lean_read_in_dir does not truncate short-read BOM files or miss split BOMs
 #[test]
 fn test_l1_bgrep_fast_tests_627() -> Result<(),TestError> {
-{
+{let _layers = layer("std.os.Libc,std.sys.SystemFs,std.sys.SystemProcess");{
 if (std_os_target_os() >= 2u8) {
 return Ok(());
 };
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_bom_short".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut dir: std_os_DirFd = (std_os_DirFd_open_dir(root.to_owned()))?;
+let mut dir: std_os_DirFd = (std_os_DirFd_open_dir(&(root)))?;
 defer!(std_os_DirFd_close_quiet(dir.clone()));
 let mut policy: ReadPolicy = ReadPolicy{binary: BinaryScan::Check,encoding: Encoding::Auto,known_size: None,expect_reg: true};
 let mut scratch: Bytes = Vec::<u8>::with_capacity(READ_BLOCK);
@@ -806,7 +806,7 @@ let mut le_b: Bytes = Vec::<u8>::with_capacity(32);
 (le_b).push(0xFFu8);
 (le_b).push(0xFEu8);
 l1_push_u16le(&mut (le_b),"x\nTAIL\n");
-(std_sys_Fs_write(std_path_join(root.to_owned(),le_reg.to_owned()),(le_b).into_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),&(le_reg))),&((le_b).into_vec())))?;
 let mut le_nb: Bytes = make_cstr_bytes(&((le_reg).as_bytes().to_vec()));
 let mut le_load: Load = lean_read_in_dir(&(dir),&(le_nb),0,le_reg.len(),&mut (scratch),policy,true);
 let mut le_tag: LoadTag = close_load(le_load.clone());
@@ -820,7 +820,7 @@ for i in 0..be_text.len() {
 (be_b).push(0u8);
 (be_b).push((be_text).as_bytes()[i]);
 };
-(std_sys_Fs_write(std_path_join(root.to_owned(),be_reg.to_owned()),(be_b).into_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),&(be_reg))),&((be_b).into_vec())))?;
 let mut be_nb: Bytes = make_cstr_bytes(&((be_reg).as_bytes().to_vec()));
 let mut be_load: Load = lean_read_in_dir(&(dir),&(be_nb),0,be_reg.len(),&mut (scratch),policy,true);
 let mut be_tag: LoadTag = close_load(be_load.clone());
@@ -830,7 +830,7 @@ assert!(((((matches!(t10,LoadTag::Whole)) && ((scratch).len() == 4)) && ((scratc
 let mut noreg: ReadPolicy = ReadPolicy{binary: BinaryScan::Check,encoding: Encoding::Auto,known_size: None,expect_reg: false};
 let mut t11: LoadTag = close_load((l1_read_fifo_chunks(&(dir),&(root),"utf8_short_noreg.fifo","/usr/bin/env printf '\\357\\273\\277x\\n'; sleep 0.15; /usr/bin/env printf 'TAIL\\n'",&mut (scratch),noreg))?);
 assert!(((matches!(t11,LoadTag::Whole)) && std_bytes_eq(&((scratch).as_slice()),b"x\nTAIL\n")));
-};;
+}};;
 Ok(())
 }
 

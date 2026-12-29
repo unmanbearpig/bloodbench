@@ -156,6 +156,7 @@ class Reader:
             elif k=='enum':
                 r=self.pop('{').inside()
                 while r:
+                    r.attrs()
                     n=r.pop()
                     if r.at()=='{':fs=r.pop().inside().fields()
                     elif r.at()=='(':fs=[('value',t,'',[]) for t in r.pop().inside().types()]

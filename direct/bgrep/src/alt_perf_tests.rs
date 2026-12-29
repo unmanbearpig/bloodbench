@@ -114,7 +114,7 @@ assert!((cs.count == want_lines));
 }
 
 // apps/bgrep/alt_perf_tests.blood:99
-pub fn w7_huge_search(mut path: &str,mut args: &[String],mut threads: usize) -> Result<(FileHit,Bytes),Fault,Refused,std_os_Errno,NotFound> {
+pub fn w7_huge_search(mut path: &str,mut args: &[String],mut threads: usize) -> Result<(FileHit,Bytes),Many> {
 Ok({let mut opts: Options = (t_opts(&(args)))?;
 opts.threads = threads;
 let mut e: Engine = (Engine_new(&(opts)))?;
@@ -132,9 +132,9 @@ let mut hit: FileHit = (search_huge((path).as_bytes(),&(opts),&(e),fd.clone(),si
 }},
 Load::HugeBom{fd: fd,..}=>{{
 std_os_close_quiet(fd.clone());
-return Err(NotFound{})
+return Err(NotFound{}.into())
 }},
-Load::Binary{..}|Load::Whole|Load::Failed{..}=>{return Err(NotFound{})}
+Load::Binary{..}|Load::Whole|Load::Failed{..}=>{return Err(NotFound{}.into())}
 }})
 }
 
@@ -404,10 +404,10 @@ Ok(())
 /// w7 par_pread_file multi-stripe recycling parity: ordering, dense, empty, -n/-c/-l/-m, NUL, long line
 #[test]
 fn test_alt_perf_tests_390() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_w7_pread".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut p_mix: String = std_path_join(root.to_owned(),"mix.txt".to_owned());
+let mut p_mix: String = std_path_join(&(root),"mix.txt");
 let mut mix: Bytes = Vec::<u8>::with_capacity(3_400_000usize);
 let mut pad: String = "............................................................\n".to_owned();
 for blk in 0usize..10usize {
@@ -428,7 +428,7 @@ li += 1usize;
 };
 };
 (mix).extend_from_slice(("final needle_ok no_nl").as_bytes());
-let mut fm: std_os_Fd = (std_sys_Fs_open(p_mix.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut fm: std_os_Fd = (std_sys_Fs_open(&(p_mix),std_sys_OpenHow::Truncate))?;
 defer!(std_sys_close_quiet(fm.clone()));
 (std_sys_Fs_write_all(fm.clone(),(mix).as_slice()))?;
 let mut cases: Vec<Vec<String>> = vec![vec!["-N".to_owned(),"needle_ok".to_owned()],vec!["-N".to_owned(),"-n".to_owned(),"needle_ok".to_owned()],vec!["-N".to_owned(),"-o".to_owned(),"needle_ok".to_owned()],vec!["-N".to_owned(),"-c".to_owned(),"needle_ok".to_owned()],vec!["-l".to_owned(),"needle_ok".to_owned()],vec!["-N".to_owned(),"-m".to_owned(),"1".to_owned(),"needle_ok".to_owned()],vec!["-N".to_owned(),"-m".to_owned(),"5".to_owned(),"needle_ok".to_owned()],vec!["-N".to_owned(),"ZZZ_NO_MATCH".to_owned()],vec!["-N".to_owned(),"-n".to_owned(),"ZZZ_NO_MATCH".to_owned()],vec!["-N".to_owned(),"-c".to_owned(),"ZZZ_NO_MATCH".to_owned()]];
@@ -441,7 +441,7 @@ assert!(((h4.matched == h1.matched) && (h4.matched_lines == h1.matched_lines)));
 assert!(((h8.matched == h1.matched) && (h8.matched_lines == h1.matched_lines)));
 assert!((w7_bytes_eq(&(o4),&(o1)) && w7_bytes_eq(&(o8),&(o1))));
 };
-let mut p_nul: String = std_path_join(root.to_owned(),"nul.txt".to_owned());
+let mut p_nul: String = std_path_join(&(root),"nul.txt");
 let mut nb: Bytes = Vec::<u8>::with_capacity((PAR_HUGE_MIN + 262_144usize));
 for _ in 0usize..4000usize {
 (nb).extend_from_slice(("alpha line filler for pread wave\n").as_bytes());
@@ -452,13 +452,13 @@ while ((nb).len() < (PAR_HUGE_MIN + 131_072usize)) {
 (nb).extend_from_slice(("before_nul alpha\n").as_bytes());
 (nb).push(0u8);
 (nb).extend_from_slice(("after_nul alpha\n").as_bytes());
-let mut fnul: std_os_Fd = (std_sys_Fs_open(p_nul.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut fnul: std_os_Fd = (std_sys_Fs_open(&(p_nul),std_sys_OpenHow::Truncate))?;
 defer!(std_sys_close_quiet(fnul.clone()));
 (std_sys_Fs_write_all(fnul.clone(),(nb).as_slice()))?;
 let (hn1,on1) = (w7_huge_search(&(p_nul),&(["-N".to_owned(),"alpha".to_owned()]),1usize))?;
 let (hn4,on4) = (w7_huge_search(&(p_nul),&(["-N".to_owned(),"alpha".to_owned()]),4usize))?;
 assert!((((hn4.matched == hn1.matched) && (hn4.matched_lines == hn1.matched_lines)) && w7_bytes_eq(&(on4),&(on1))));
-let mut p_long: String = std_path_join(root.to_owned(),"long.txt".to_owned());
+let mut p_long: String = std_path_join(&(root),"long.txt");
 let mut lb: Bytes = Vec::<u8>::with_capacity((PREAD_MAX_RECYCLE_CAP + 400_000usize));
 (lb).extend_from_slice(("lead_hit\n").as_bytes());
 for _ in 0usize..(((PREAD_MAX_RECYCLE_CAP / 64usize) + 1024usize)) {
@@ -469,12 +469,12 @@ while ((lb).len() < (PREAD_MAX_RECYCLE_CAP + 350_000usize)) {
 (lb).extend_from_slice((pad).as_bytes());
 };
 (lb).extend_from_slice(("trail_hit\n").as_bytes());
-let mut fl: std_os_Fd = (std_sys_Fs_open(p_long.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut fl: std_os_Fd = (std_sys_Fs_open(&(p_long),std_sys_OpenHow::Truncate))?;
 defer!(std_sys_close_quiet(fl.clone()));
 (std_sys_Fs_write_all(fl.clone(),(lb).as_slice()))?;
 let (hl1,ol1) = (w7_huge_search(&(p_long),&(["-N".to_owned(),"-n".to_owned(),"lead_hit|MID_HIT|trail_hit|none".to_owned()]),1usize))?;
 let (hl4,ol4) = (w7_huge_search(&(p_long),&(["-N".to_owned(),"-n".to_owned(),"lead_hit|MID_HIT|trail_hit|none".to_owned()]),4usize))?;
 assert!((((hl4.matched_lines == 3usize) && (hl4.matched_lines == hl1.matched_lines)) && w7_bytes_eq(&(ol4),&(ol1))));
-};;
+}};;
 Ok(())
 }

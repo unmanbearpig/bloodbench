@@ -4,21 +4,21 @@ pub fn entry_allowed(mut e: &walk_Entry,mut globs: &Vec<walk_Glob>) -> bool {
 if !((matches!((*e).kind,std_sys_FileKind::File))) {
 return false;
 };
-((((*e).depth == 0) || (((*globs)).len() == 0)) || walk_allowed((*globs).clone(),(*e).rel,::File))
+((((*e).depth == 0) || (((*globs)).len() == 0)) || walk_allowed(&((*globs)),&((*e).rel),walk_EntryKind::File))
 }
 
 // apps/bgrep/matching_tests.blood:11
-pub fn collect_files(mut root: &str,mut opts: &Options,mut gitignore: &walk_GitIgnorePolicy,mut out: &mut Vec<String>) -> Option<String> {
-let mut w: walk_Walk = walk_Walk_new(walk_opts(&(vec![(root).to_owned()]),&((*opts)),&((*gitignore))));
+pub fn collect_files(mut root: &str,mut opts: &Options,mut gitignore: walk_GitIgnorePolicy,mut out: &mut Vec<String>) -> Option<String> {
+let mut w: walk_Walk = walk_Walk_new(&(walk_opts(&(vec![(root).to_owned()]),&((*opts)),gitignore)));
 {loop {
-match (w).next() {
+match walk_Walk_next(&mut (w)) {
 Some(e)=>{if entry_allowed(&(e),&((*opts).globs)) {
-((*out)).push((e.path).clone());
+((*out)).push((e.path).to_owned());
 }},
 None=>{break }
 };
 }};
-w.bad
+w.bad.clone()
 }
 
 // apps/bgrep/matching_tests.blood:22
@@ -27,29 +27,29 @@ pub fn text(mut s: &str) -> Vec<u8> {
 }
 
 // apps/bgrep/matching_tests.blood:27
-pub fn t_win_deny_read(mut path: &str) -> Result<(),std_sys_IoError> {
-Ok({let mut cmd: std_sys_Command = std_sys_command("icacls".to_owned());
-std_sys_arg(&mut (cmd),path.to_owned());
-std_sys_arg(&mut (cmd),"/deny".to_owned());
-std_sys_arg(&mut (cmd),"*S-1-1-0:(R)".to_owned());
+pub fn t_win_deny_read(mut path: &str) -> Result<(),IoError> {
+Ok({let mut cmd: std_sys_Command = std_sys_command("icacls");
+std_sys_arg(&mut (cmd),path);
+std_sys_arg(&mut (cmd),"/deny");
+std_sys_arg(&mut (cmd),"*S-1-1-0:(R)");
 let mut outs: Vec<std_sys_Output> = (std_sys_run_batch([cmd.clone()],1))?;
 if (((outs).len() != 1) || !((matches!(((outs)[0]).status,std_sys_Exit::Code{code: 0u8})))) {
-return Err(std_sys::IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
+return Err(IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
 };})
 }
 
 // apps/bgrep/matching_tests.blood:39
 pub fn t_win_restore_read(mut path: &str) -> () {
-let mut cmd: std_sys_Command = std_sys_command("icacls".to_owned());
-std_sys_arg(&mut (cmd),path.to_owned());
-std_sys_arg(&mut (cmd),"/remove:d".to_owned());
-std_sys_arg(&mut (cmd),"*S-1-1-0".to_owned());
-let _ = match (|| -> Result<_,Refused> { Ok({
+let mut cmd: std_sys_Command = std_sys_command("icacls");
+std_sys_arg(&mut (cmd),path);
+std_sys_arg(&mut (cmd),"/remove:d");
+std_sys_arg(&mut (cmd),"*S-1-1-0");
+let _ = match (|| -> Result<_,IoError> { Ok({
 let _ = (std_sys_run_batch([cmd.clone()],1))?;
 true
 }) })() {
 Ok(value)=>value,
-Err(std_sys::IoError)=>{false}
+Err(IoError{..})=>{false}
 };
 }
 
@@ -101,12 +101,12 @@ s.count
 }
 
 // apps/bgrep/matching_tests.blood:78
-pub fn literal_hints(mut query: &str) -> Result<Vec<String>,Refused> {
-Ok({((analyze(query.to_owned()))?).lead_literals})
+pub fn literal_hints(mut query: &str) -> Result<Vec<String>,rx_Refused> {
+Ok({((rx_analyze(query))?).lead_literals.clone()})
 }
 
 // apps/bgrep/matching_tests.blood:82
-pub fn scan_regex_prefix(mut data: &[u8],mut m: &Matcher,mut ascii_m: &Option<Matcher>,mut hint: &[u8],mut anchored: bool,mut flags: MatchFlags,mut limit: Option<usize>) -> Scan {
+pub fn scan_regex_prefix(mut data: &[u8],mut m: &rx_Matcher,mut ascii_m: &Option<rx_Matcher>,mut hint: &[u8],mut anchored: bool,mut flags: MatchFlags,mut limit: Option<usize>) -> Scan {
 let mut s: CollectSink = CollectSink_new();
 let mut slice: LineSlice = if anchored {
 LineSlice::Anchored
@@ -120,28 +120,28 @@ Scan{lines: s.lines.clone(),binary: false}
 }
 
 // apps/bgrep/matching_tests.blood:89
-pub fn scan_regex_prefilter(mut data: &[u8],mut m: &Matcher,mut ascii_m: &Option<Matcher>,mut pf: &Prefilter,mut flags: MatchFlags,mut limit: Option<usize>) -> Scan {
+pub fn scan_regex_prefilter(mut data: &[u8],mut m: &rx_Matcher,mut ascii_m: &Option<rx_Matcher>,mut pf: rx_Prefilter,mut flags: MatchFlags,mut limit: Option<usize>) -> Scan {
 let mut s: CollectSink = CollectSink_new();
-drive_regex_prefilter(data,&((*m)),&((*ascii_m)),&(None),&((*pf)),flags,limit,&mut (s));
+drive_regex_prefilter(data,&((*m)),&((*ascii_m)),&(None),pf,flags,limit,&mut (s));
 Scan{lines: s.lines.clone(),binary: false}
 }
 
 // apps/bgrep/matching_tests.blood:95
-pub fn scan_regex_all(mut data: &[u8],mut m: &Matcher,mut ascii_m: &Option<Matcher>,mut flags: MatchFlags,mut limit: Option<usize>) -> Scan {
+pub fn scan_regex_all(mut data: &[u8],mut m: &rx_Matcher,mut ascii_m: &Option<rx_Matcher>,mut flags: MatchFlags,mut limit: Option<usize>) -> Scan {
 let mut s: CollectSink = CollectSink_new();
 drive_regex_all(data,&((*m)),&((*ascii_m)),&(None),flags,limit,&mut (s));
 Scan{lines: s.lines.clone(),binary: false}
 }
 
 // apps/bgrep/matching_tests.blood:101
-pub fn scan_regex_lines(mut data: &[u8],mut m: &Matcher,mut ascii_m: &Option<Matcher>,mut hints: &Vec<Vec<u8>>,mut hint_plan: &Option<AltPlan>,mut tail_ok: bool,mut flags: MatchFlags,mut limit: Option<usize>) -> Scan {
+pub fn scan_regex_lines(mut data: &[u8],mut m: &rx_Matcher,mut ascii_m: &Option<rx_Matcher>,mut hints: &Vec<Vec<u8>>,mut hint_plan: &Option<AltPlan>,mut tail_ok: bool,mut flags: MatchFlags,mut limit: Option<usize>) -> Scan {
 let mut s: CollectSink = CollectSink_new();
 drive_regex_lines(data,&((*m)),&((*ascii_m)),&(None),&((*hints)),&((*hint_plan)),tail_ok,flags,limit,&mut (s));
 Scan{lines: s.lines.clone(),binary: false}
 }
 
 // apps/bgrep/matching_tests.blood:108
-pub fn search_whole(mut path: &str,mut opts: &Options,mut e: &Engine,mut color: bool,mut scratch: &Bytes,mut sink: &mut Bytes,mut ctx: &mut Ctx,mut paint: &Paint,mut shape: Shape) -> Result<FileHit,std_os_Errno,NotFound> {
+pub fn search_whole(mut path: &str,mut opts: &Options,mut e: &Engine,mut color: bool,mut scratch: &Bytes,mut sink: &mut Bytes,mut ctx: &mut Ctx,mut paint: &Paint,mut shape: Shape) -> Result<FileHit,Many> {
 Ok({(search_slice((path).as_bytes(),&((*opts)),&((*e)),color,&(((*scratch)).as_slice()),BinaryCheck::Needed,&mut ((*sink)),&mut ((*ctx)),&((*paint)),shape))?})
 }
 
@@ -173,7 +173,7 @@ Engine::Literal{needle: Vec::<u8>::new(),fold: false,fold_needle: None,probe: No
 // apps/bgrep/matching_tests.blood:132
 pub fn human_of(mut data: &[u8],mut scan: &Scan,mut sep: &str) -> Bytes {
 let mut out: Bytes = Vec::<u8>::with_capacity(256);
-render_human(&mut (out),("a.txt").as_bytes(),data,&((*scan)),1,0,&(sep),t_fmt(false,true,true),&(None),&(t_empty_engine()));
+render_human(&mut (out),("a.txt").as_bytes(),data,&((*scan)),1,0,sep,t_fmt(false,true,true),&(None),&(t_empty_engine()));
 out.clone()
 }
 
@@ -373,18 +373,18 @@ Ok(())
 }
 
 // apps/bgrep/matching_tests.blood:290
-pub fn regex_scan(mut s: &str,mut p: &str) -> Result<Scan,Refused,std_os_Errno> {
-Ok({(regex_scan_flags(&(s),&(p),MatchFlags{fold: false,word: false,spans: true,pike_spans: false,crlf: false,ascii_fold: false,anchor_hit: usize::MAX}))?})
+pub fn regex_scan(mut s: &str,mut p: &str) -> Result<Scan,Many> {
+Ok({(regex_scan_flags(s,p,MatchFlags{fold: false,word: false,spans: true,pike_spans: false,crlf: false,ascii_fold: false,anchor_hit: usize::MAX}))?})
 }
 
 // apps/bgrep/matching_tests.blood:295
 pub fn refused(mut p: &str) -> bool {
-match (|| -> Result<_,Refused> { Ok({
-(Matcher_compile_with_unicode(p.to_owned(),ascii(),CompileOptions{}))?;
+match (|| -> Result<_,rx_Refused> { Ok({
+(rx_Matcher_compile_with_unicode(p,&(rx_ascii()),rx_CompileOptions{unicode: true,ucp: false,word: false,budget: BudgetMode::ConstBounded,longest: false,dialect: Dialect::Default}))?;
 false
 }) })() {
 Ok(value)=>value,
-Err(Refused{from: _,to: _,why: _})=>{true}
+Err(rx_Refused{from: _,to: _,why: _})=>{true}
 }
 }
 
@@ -458,12 +458,12 @@ fn test_matching_tests_348() -> Result<(),TestError> {
 assert!(refused("(?<=a)b"));
 assert!(refused("(a)\\1"));
 let mut emoji: Options = (argv_opts(&(["\\p{NotAProperty}".to_owned()])))?;
-assert!(match (|| -> Result<_,Refused> { Ok({
+assert!(match (|| -> Result<_,rx_Refused> { Ok({
 let _ = (Engine_new(&(emoji)))?;
 false
 }) })() {
 Ok(value)=>value,
-Err(Refused{..})=>{true}
+Err(rx_Refused{..})=>{true}
 });
 assert!(!(refused("a*?")));
 assert!(!(refused("fn [a-z_]+\\(")));
@@ -490,8 +490,8 @@ Ok(())
 }
 
 // apps/bgrep/matching_tests.blood:374
-pub fn whole_out(mut s: &str,mut opts: &Options) -> Result<String,Refused,std_os_Errno,NotFound,Malformed> {
-Ok({let mut data: Vec<u8> = text(&(s));
+pub fn whole_out(mut s: &str,mut opts: &Options) -> Result<String,Many> {
+Ok({let mut data: Vec<u8> = text(s);
 let mut scratch: Bytes = Vec::<u8>::with_capacity(((*s).len() + 1));
 (scratch).extend_from_slice(&((data).as_slice()));
 let mut e: Engine = (Engine_new(&((*opts))))?;
@@ -511,8 +511,8 @@ o.clone()
 }
 
 // apps/bgrep/matching_tests.blood:395
-pub fn regex_scan_flags(mut s: &str,mut p: &str,mut flags: MatchFlags) -> Result<Scan,Refused,std_os_Errno> {
-Ok({let mut data: Vec<u8> = text(&(s));
+pub fn regex_scan_flags(mut s: &str,mut p: &str,mut flags: MatchFlags) -> Result<Scan,Many> {
+Ok({let mut data: Vec<u8> = text(s);
 let mut o: Options = Options_new();
 o.query = (p).to_owned();
 o.ignore_case = flags.fold;
@@ -737,9 +737,9 @@ Ok(())
 /// streamed -m -A matches whole-file when post-limit lines also match across a chunk boundary
 #[test]
 fn test_matching_tests_568() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_mctx".to_owned()))?;
-let mut path: String = std_path_join(root.to_owned(),"big.log".to_owned());
+let mut path: String = std_path_join(&(root),"big.log");
 let mut filler: Vec<u8> = vec![120u8;63];
 (filler).push(10u8);
 let mut hit_line: Vec<u8> = text("hit here");
@@ -757,7 +757,7 @@ let mut ctx_hits: Vec<u8> = text("hit here c1\nhit here c2\nhit here c3\n");
 while ((body).len() < 4500000) {
 (body).extend_from_slice(&((filler).as_slice()));
 };
-(std_sys_Fs_write(path.to_owned(),body.clone()))?;
+(std_sys_Fs_write(&(path),&(body)))?;
 let mut opts: Options = fixed_query("hit here");
 opts.limit = Some(1);
 opts.after = 2;
@@ -782,7 +782,7 @@ let mut whole: FileHit = (search_whole(&(path),&(opts),&(e),false,&(want_scratch
 assert!((streamed == (utf8(&((want))))?));
 assert!((whole.matched_lines == 3));
 (std_os_remove_all(root.to_owned()))?;
-};;
+}};;
 Ok(())
 }
 
@@ -790,34 +790,34 @@ Ok(())
 /// read_lean loops on short head reads until 8 KiB or true EOF
 #[test]
 fn test_matching_tests_611() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_short".to_owned()))?;
-let mut big: String = std_path_join(root.to_owned(),"big.txt".to_owned());
+let mut big: String = std_path_join(&(root),"big.txt");
 let mut body: Vec<u8> = vec![65u8;12000];
 (body)[11999] = 90u8;
-(std_sys_Fs_write(big.to_owned(),body.clone()))?;
+(std_sys_Fs_write(&(big),&(body)))?;
 let mut into: Bytes = Vec::<u8>::with_capacity(64);
 let mut load: Load = read_lean_step((big).as_bytes(),&mut (into),100,ReadPolicy{binary: BinaryScan::Check,encoding: Encoding::Auto,known_size: None,expect_reg: false});
 assert!(matches!(close_load(load.clone()),LoadTag::Whole));
 assert!(((into).len() == 12000));
 assert!((((into).as_slice())[11999] == 90u8));
-let mut small: String = std_path_join(root.to_owned(),"small.txt".to_owned());
+let mut small: String = std_path_join(&(root),"small.txt");
 let mut sbody: Vec<u8> = vec![66u8;250];
 (sbody)[249] = 89u8;
-(std_sys_Fs_write(small.to_owned(),sbody.clone()))?;
+(std_sys_Fs_write(&(small),&(sbody)))?;
 let mut sload: Load = read_lean_step((small).as_bytes(),&mut (into),100,ReadPolicy{binary: BinaryScan::Check,encoding: Encoding::Auto,known_size: None,expect_reg: false});
 assert!(matches!(close_load(sload.clone()),LoadTag::Whole));
 assert!(((into).len() == 250));
 assert!((((into).as_slice())[249] == 89u8));
-let mut bin: String = std_path_join(root.to_owned(),"late.bin".to_owned());
+let mut bin: String = std_path_join(&(root),"late.bin");
 let mut bbody: Vec<u8> = vec![67u8;20000];
 (bbody)[5000] = 0u8;
-(std_sys_Fs_write(bin.to_owned(),bbody.clone()))?;
+(std_sys_Fs_write(&(bin),&(bbody)))?;
 let mut bload: Load = read_lean_step((bin).as_bytes(),&mut (into),1000,ReadPolicy{binary: BinaryScan::Check,encoding: Encoding::Auto,known_size: None,expect_reg: false});
 assert!(matches!(close_load(bload.clone()),LoadTag::Binary{..}));
 assert!(((into).len() == 8192));
 (std_os_remove_all(root.to_owned()))?;
-};;
+}};;
 Ok(())
 }
 
@@ -827,8 +827,8 @@ std_bytes_eq(&((((*o).roots)[i]).as_slice()),(want).as_bytes())
 }
 
 // apps/bgrep/matching_tests.blood:648
-pub fn whole_out_color(mut s: &str,mut opts: &Options,mut color: bool) -> Result<String,Refused,std_os_Errno,NotFound,Malformed> {
-Ok({let mut data: Vec<u8> = text(&(s));
+pub fn whole_out_color(mut s: &str,mut opts: &Options,mut color: bool) -> Result<String,Many> {
+Ok({let mut data: Vec<u8> = text(s);
 let mut scratch: Bytes = Vec::<u8>::with_capacity(((*s).len() + 1));
 (scratch).extend_from_slice(&((data).as_slice()));
 let mut e: Engine = (Engine_new(&((*opts))))?;
@@ -901,9 +901,9 @@ assert!(((whole_out(&(opt_in),&(opt_o)))? == "a.txt:1:2026-12\na.txt:2:2026x-12\
 let mut bad: Vec<u8> = text("2026-12-07 ");
 (bad).push(0xffu8);
 (bad).push(10u8);
-let mut m: Matcher = (Matcher_compile_with_unicode("[0-9]{4}-[0-9]{2}-[0-9]{2}".to_owned(),ascii(),CompileOptions{}))?;
+let mut m: rx_Matcher = (rx_Matcher_compile_with_unicode("[0-9]{4}-[0-9]{2}-[0-9]{2}",&(rx_ascii()),rx_CompileOptions{unicode: true,ucp: false,word: false,budget: BudgetMode::ConstBounded,longest: false,dialect: Dialect::Default}))?;
 let mut none: Option<usize> = None;
-assert!((((scan_regex_prefilter(&((bad).as_slice()),&(m),&(None),&(m.prefilter),MatchFlags{fold: false,word: false,spans: false,pike_spans: false,crlf: false,ascii_fold: false,anchor_hit: usize::MAX},none)).lines).len() == 1));;
+assert!((((scan_regex_prefilter(&((bad).as_slice()),&(m),&(None),m.prefilter,MatchFlags{fold: false,word: false,spans: false,pike_spans: false,crlf: false,ascii_fold: false,anchor_hit: usize::MAX},none)).lines).len() == 1));;
 Ok(())
 }
 
@@ -1047,12 +1047,12 @@ assert!(!(((argv_opts(&(["-S".to_owned(),"\\x4G".to_owned()])))?).ignore_case));
 assert!(!(((argv_opts(&(["-S".to_owned(),"\\x{6G}".to_owned()])))?).ignore_case));
 assert!(!(((argv_opts(&(["-S".to_owned(),"\\x{4g}".to_owned()])))?).ignore_case));
 let mut bad_hex: Options = (argv_opts(&(["-S".to_owned(),"\\x{4g}".to_owned()])))?;
-assert!(match (|| -> Result<_,Refused> { Ok({
+assert!(match (|| -> Result<_,rx_Refused> { Ok({
 let _ = (Engine_new(&(bad_hex)))?;
 false
 }) })() {
 Ok(value)=>value,
-Err(Refused{..})=>{true}
+Err(rx_Refused{..})=>{true}
 });
 assert!(((whole_out("jA\nja\n",&((argv_opts(&(["-S".to_owned(),"\\x6Aa".to_owned()])))?)))? == "a.txt:1:jA\na.txt:2:ja\n"));
 assert!(((whole_out("JA\nJa\n",&((argv_opts(&(["-S".to_owned(),"\\x4Aa".to_owned()])))?)))? == "a.txt:2:Ja\n"));;
@@ -1063,14 +1063,14 @@ Ok(())
 /// folded next_byte_hit, after_fold, and AltPlan set_range -> mode 2 promotion across 256B+ blocks
 #[test]
 fn test_matching_tests_901() -> Result<(),TestError> {
-let mut mq: Matcher = (Matcher_compile_with_unicode("(?i)[0-9]+q[0-9]+".to_owned(),ascii(),CompileOptions{}))?;
+let mut mq: rx_Matcher = (rx_Matcher_compile_with_unicode("(?i)[0-9]+q[0-9]+",&(rx_ascii()),rx_CompileOptions{unicode: true,ucp: false,word: false,budget: BudgetMode::ConstBounded,longest: false,dialect: Dialect::Default}))?;
 match mq.prefilter {
-Prefilter::Byte{anchor: anchor,..}=>{assert!(anchor.fold)},
+rx_Prefilter::Byte{anchor: anchor,..}=>{assert!(anchor.fold)},
 _=>{assert!(false)}
 };
-let mut ma: Matcher = (Matcher_compile_with_unicode("(?i)[0-9]+@[0-9]+z".to_owned(),ascii(),CompileOptions{}))?;
+let mut ma: rx_Matcher = (rx_Matcher_compile_with_unicode("(?i)[0-9]+@[0-9]+z",&(rx_ascii()),rx_CompileOptions{unicode: true,ucp: false,word: false,budget: BudgetMode::ConstBounded,longest: false,dialect: Dialect::Default}))?;
 match ma.prefilter {
-Prefilter::Byte{has_after: has_after,after_fold: after_fold,..}=>{assert!((has_after && after_fold))},
+rx_Prefilter::Byte{has_after: has_after,after_fold: after_fold,..}=>{assert!((has_after && after_fold))},
 _=>{assert!(false)}
 };
 let mut b: Bytes = Vec::<u8>::with_capacity(1400);
@@ -1085,10 +1085,10 @@ for _i in 0..270 {
 let mut d: &[u8] = (b).as_slice();
 let mut none: Option<usize> = None;
 let mut fl: MatchFlags = MatchFlags{fold: true,word: false,spans: true,pike_spans: false,crlf: false,ascii_fold: false,anchor_hit: usize::MAX};
-assert!(scans_equal(&(scan_regex_prefilter(d,&(mq),&(None),&(mq.prefilter),fl,none)),&(scan_regex_all(d,&(mq),&(None),fl,none)),true));
-assert!(scans_equal(&(scan_regex_prefilter(d,&(ma),&(None),&(ma.prefilter),fl,none)),&(scan_regex_all(d,&(ma),&(None),fl,none)),true));
-assert!((((scan_regex_prefilter(d,&(mq),&(None),&(mq.prefilter),fl,none)).lines).len() == 1));
-assert!((((scan_regex_prefilter(d,&(ma),&(None),&(ma.prefilter),fl,none)).lines).len() == 2));
+assert!(scans_equal(&(scan_regex_prefilter(d,&(mq),&(None),mq.prefilter,fl,none)),&(scan_regex_all(d,&(mq),&(None),fl,none)),true));
+assert!(scans_equal(&(scan_regex_prefilter(d,&(ma),&(None),ma.prefilter,fl,none)),&(scan_regex_all(d,&(ma),&(None),fl,none)),true));
+assert!((((scan_regex_prefilter(d,&(mq),&(None),mq.prefilter,fl,none)).lines).len() == 1));
+assert!((((scan_regex_prefilter(d,&(ma),&(None),ma.prefilter,fl,none)).lines).len() == 2));
 let mut p2: AltPlan = AltPlan_build(&(vec![text("QA"),text("QB"),text("QC"),text("QD"),text("RA"),text("RB")]),false);
 match p2.set_range {
 Some(sr)=>{assert!(!(sr.has_rng2))},
@@ -1145,16 +1145,16 @@ for fi in 0..2 {
 let mut fold: bool = (fi == 1);
 for wi in 0..2 {
 let mut word: bool = (wi == 1);
-let mut m: Matcher = if fold {
-(Matcher_compile_with_unicode(format!("(?i){}",pat),ascii(),word))?
+let mut m: rx_Matcher = if fold {
+(rx_Matcher_compile_with_unicode(&(format!("(?i){}",pat)),&(rx_ascii()),rx_CompileOptions{word: word,unicode: true,ucp: false,budget: BudgetMode::ConstBounded,longest: false,dialect: Dialect::Default}))?
 } else {
-(Matcher_compile_with_unicode(pat.to_owned(),ascii(),word))?
+(rx_Matcher_compile_with_unicode(&(pat),&(rx_ascii()),rx_CompileOptions{word: word,unicode: true,ucp: false,budget: BudgetMode::ConstBounded,longest: false,dialect: Dialect::Default}))?
 };
 for si in 0..2 {
 let mut spans: bool = (si == 1);
 let mut flags: MatchFlags = MatchFlags{fold: fold,word: word,spans: spans,pike_spans: false,crlf: false,ascii_fold: false,anchor_hit: usize::MAX};
 let mut oracle_dfa: Scan = scan_regex_all(data,&(m),&(None),flags,none);
-let mut pf_got: Scan = scan_regex_prefilter(data,&(m),&(None),&(m.prefilter),flags,none);
+let mut pf_got: Scan = scan_regex_prefilter(data,&(m),&(None),m.prefilter,flags,none);
 assert!(scans_equal(&(pf_got),&(oracle_dfa),spans));
 let mut o: Options = Options_new();
 o.query = (pat).to_owned();
@@ -1226,30 +1226,30 @@ Ok(())
 }
 
 // apps/bgrep/matching_tests.blood:1054
-pub fn spy_bad() -> std_sys_IoError {
-std_sys_io(std_sys_IoKind::Invalid,"".to_owned())
+pub fn spy_bad() -> IoError {
+std_sys_io(std_sys_IoKind::Invalid,"")
 }
 
 // apps/bgrep/matching_tests.blood:1055
 pub fn spy_inc(mut c: &std_sync_Shared<std_sync_Mutex<[usize;4]>>,mut i: usize) -> () {
-std_sync_Shared_with_mutex((*c).clone(),|mut,a|{
-(a)[i] = ((a)[i] + 1)
+std_sync_Shared_with_mutex((*c).clone(),|a|{
+((*a))[i] = (((*a))[i] + 1)
 });
 }
 
 // apps/bgrep/matching_tests.blood:1056
 pub fn spy_fmt(mut c: &std_sync_Shared<std_sync_Mutex<[usize;4]>>) -> String {
 let mut a: [usize;4] = [0usize,0usize,0usize,0usize];
-std_sync_Shared_with_mutex((*c).clone(),|mut,x|{
-a = [(x)[0],(x)[1],(x)[2],(x)[3]]
+std_sync_Shared_with_mutex((*c).clone(),|x|{
+a = [((*x))[0],((*x))[1],((*x))[2],((*x))[3]]
 });
 format!("{},{},{},{}",(a)[0],(a)[1],(a)[2],(a)[3])
 }
 
 // apps/bgrep/matching_tests.blood:1062
-pub fn build_spy_memfs() -> std_r#test_MemFs {
-let mut fs: std_r#test_MemFs = std_test_MemFs_new();
-let _ = match (|| -> Result<_,Refused> { Ok({
+pub fn build_spy_memfs() -> std_test_MemFs {
+let mut fs: std_test_MemFs = std_test_MemFs_new();
+let _ = match (|| -> Result<_,IoError> { Ok({
 for d in (["/r/.git".to_owned(),"/r/a".to_owned(),"/r/b/sub".to_owned(),"/r/empty".to_owned(),"/a".to_owned(),"/b/dir".to_owned()]).iter().cloned() {
 (std_test_MemFs_make_dir_all(&mut (fs),d.to_owned()))?;
 };
@@ -1264,26 +1264,26 @@ for ln in ([("/b/link2".to_owned(),"real.txt".to_owned()),("/a/chain".to_owned()
 true
 }) })() {
 Ok(value)=>value,
-Err(std_sys::IoError)=>{false}
+Err(IoError{..})=>{false}
 };
 fs.clone()
 }
 
 // apps/bgrep/matching_tests.blood:1134
-pub fn run_seq_dir(mut root: &str,mut opts: &Options,mut color: bool) -> Result<(bool,bool,Totals,String),Malformed,std_os_Errno,NotFound,Refused> {
+pub fn run_seq_dir(mut root: &str,mut opts: &Options,mut color: bool) -> Result<(bool,bool,Totals,String),Many> {
 Ok({let mut e: Engine = (Engine_new(&((*opts))))?;
 let mut totals: Totals = Totals{searches: 0,matched_files: 0,bytes: 0,lines: 0,matches: 0,bytes_printed: 0,elapsed_ns: 0};
 let mut scratch: Bytes = Vec::<u8>::with_capacity(4096);
 let mut sink: Bytes = Vec::<u8>::with_capacity(4096);
 let mut ctx: Ctx = Ctx_new((*opts).before,(*opts).after);
 let mut st_run: RunResult = RunResult{matched: false,had_error: false,quiet: (*opts).quiet};
-let mut wo: walk_Options = {
-walk_opts(&(vec![(root).to_owned()]),&((*opts)),&(walk_GitIgnorePolicy::RepoOnly))
-};
-let mut w: walk_Walk = walk_Walk_new(wo.clone());
+let mut wo: walk_Options = {let _layers = layer("EmptyEnv");{
+walk_opts(&(vec![(root).to_owned()]),&((*opts)),walk_GitIgnorePolicy::RepoOnly)
+}};
+let mut w: walk_Walk = walk_Walk_new(&(wo));
 {loop {
-let mut next_ev: Option<walk_Entry> = (w).next();
-if let Some(_) = (w.bad) {
+let mut next_ev: Option<walk_Entry> = walk_Walk_next(&mut (w));
+if let Some(_) = (w.bad.clone()) {
 st_run.had_error = true;
 w.bad = None;
 };
@@ -1294,14 +1294,14 @@ None=>{break }
 if !(entry_allowed(&(ev),&((*opts).globs))) {
 continue;
 };
-if (search_one_seq(&(ev.path),&((*opts)),&(e),color,PathOrigin::Walked,&mut (totals),&mut (st_run),&mut (scratch),&mut (sink),&mut (ctx),SinkMode::Buffer))? {
+if (search_one_seq((ev.path).as_bytes(),&((*opts)),&(e),color,PathOrigin::Walked,&mut (totals),&mut (st_run),&mut (scratch),&mut (sink),&mut (ctx),SinkMode::Buffer))? {
 st_run.matched = true;
 if (*opts).quiet {
 break ;
 };
 };
 }};
-if let Some(_) = (w.bad) {
+if let Some(_) = (w.bad.clone()) {
 st_run.had_error = true;
 w.bad = None;
 };
@@ -1309,7 +1309,7 @@ w.bad = None;
 }
 
 // apps/bgrep/matching_tests.blood:1167
-pub fn run_par_dir(mut root: &str,mut opts: &Options,mut color: bool,mut workers: usize) -> Result<(bool,bool,Totals,String),Malformed,std_os_Errno,Refused> {
+pub fn run_par_dir(mut root: &str,mut opts: &Options,mut color: bool,mut workers: usize) -> Result<(bool,bool,Totals,String),Many> {
 Ok({let mut e: Engine = (Engine_new(&((*opts))))?;
 let mut totals: Totals = Totals{searches: 0,matched_files: 0,bytes: 0,lines: 0,matches: 0,bytes_printed: 0,elapsed_ns: 0};
 let mut sink: Bytes = Vec::<u8>::with_capacity(4096);
@@ -1325,17 +1325,17 @@ pub fn totals_eq(mut a: Totals,mut b: Totals) -> bool {
 }
 
 // apps/bgrep/matching_tests.blood:1181
-pub fn par_parity_ok(mut root: &str,mut argv: &Vec<String>) -> Result<bool,Fault,Malformed,std_os_Errno,NotFound,Refused> {
+pub fn par_parity_ok(mut root: &str,mut argv: &Vec<String>) -> Result<bool,Many> {
 Ok({let mut opts: Options = (parse_argv(&(((*argv)).as_slice())))?;
 if let SortMode::None = (opts.sort_mode) {
 opts.sort_mode = SortMode::Path;
 };
 let mut color: bool = matches!(opts.color,std_sys_ColorMode::Always);
-let (m1,err1,t1,o1): (bool,bool,Totals,String) = (run_seq_dir(&(root),&(opts),color))?;
+let (m1,err1,t1,o1): (bool,bool,Totals,String) = (run_seq_dir(root,&(opts),color))?;
 let mut widths: [usize;4] = [1,2,4,8];
 for k in 0..4 {
 let mut w: usize = (widths)[k];
-let (mw,errw,tw,ow): (bool,bool,Totals,String) = (run_par_dir(&(root),&(opts),color,w))?;
+let (mw,errw,tw,ow): (bool,bool,Totals,String) = (run_par_dir(root,&(opts),color,w))?;
 let mut out_same: bool = if opts.json {
 ((strip_json_elapsed(&(ow)))? == (strip_json_elapsed(&(o1)))?)
 } else {
@@ -1361,7 +1361,7 @@ true})
 }
 
 // apps/bgrep/matching_tests.blood:1204
-pub fn window_out_for(mut data: &[u8],mut opts: &Options,mut color: bool,mut workers: usize) -> Result<(StreamState,String),std_os_Errno,Malformed,NotFound,Refused> {
+pub fn window_out_for(mut data: &[u8],mut opts: &Options,mut color: bool,mut workers: usize) -> Result<(StreamState,String),Many> {
 Ok({let mut e: Engine = (Engine_new(&((*opts))))?;
 let mut shape: Shape = file_shape(&((*opts)));
 let mut st: StreamState = StreamState{base: 0,line_no: 1,remaining: file_limit(&((*opts))),matched_lines: 0,matches: 0,started: false,stopped: None,stop_line: 0,done: false,binary_offset: None,bytes_printed: 0,start_ns: 0};
@@ -1396,7 +1396,7 @@ push_path(&mut (sink),("big.log").as_bytes(),&((*opts)),false);
 }
 
 // apps/bgrep/matching_tests.blood:1228
-pub fn huge_file_run(mut path: &str,mut argv: &Vec<String>,mut threads: usize) -> Result<(FileHit,String),Fault,Malformed,std_os_Errno,NotFound,Refused> {
+pub fn huge_file_run(mut path: &str,mut argv: &Vec<String>,mut threads: usize) -> Result<(FileHit,String),Many> {
 Ok({let mut opts: Options = (parse_argv(&(((*argv)).as_slice())))?;
 opts.threads = threads;
 let mut e: Engine = (Engine_new(&(opts)))?;
@@ -1414,9 +1414,9 @@ let mut hit: FileHit = (search_huge((path).as_bytes(),&(opts),&(e),fd.clone(),si
 }},
 Load::HugeBom{fd: fd,..}=>{{
 std_os_close_quiet(fd.clone());
-return Err(NotFound{})
+return Err(NotFound{}.into())
 }},
-Load::Binary{..}|Load::Whole|Load::Failed{..}=>{return Err(NotFound{})}
+Load::Binary{..}|Load::Whole|Load::Failed{..}=>{return Err(NotFound{}.into())}
 }})
 }
 
@@ -1462,7 +1462,7 @@ if !(((non_empty)[((non_empty).len() - 1)]).contains("\"type\":\"end\"")) {
 return false;
 };
 for i in 0..(non_empty).len() {
-let mut ok: bool = match (|| -> Result<_,Refused> { Ok({
+let mut ok: bool = match (|| -> Result<_,std_json_Bad> { Ok({
 let _: std_json_Value = (std_json_decode((non_empty)[i].clone()))?;
 true
 }) })() {
@@ -1480,30 +1480,30 @@ true
 /// read_lean_at and read_lean_step clear into on Load.Failed
 #[test]
 fn test_matching_tests_1296() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc");{
 let mut tmp_root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_lean_dir".to_owned()))?;
 defer!({
-let _ = match (|| -> Result<_,Refused> { Ok({
-(std_sys_Fs_remove_tree(tmp_root.to_owned()))?;
+let _ = match (|| -> Result<_,IoError> { Ok({
+(std_sys_Fs_remove_tree(&(tmp_root)))?;
 true
 }) })() {
 Ok(value)=>value,
-Err(std_sys::IoError)=>{false}
+Err(IoError{..})=>{false}
 };
-()
+();
 });
-let mut tmp_dir: std_os_DirFd = (std_os_DirFd_open_dir(tmp_root.to_owned()))?;
+let mut tmp_dir: std_os_DirFd = (std_os_DirFd_open_dir(&(tmp_root)))?;
 defer!(std_os_DirFd_close_quiet(tmp_dir.clone()));
 let mut buf: Bytes = Vec::<u8>::new();
 (buf).extend_from_slice(("stale").as_bytes());
-let mut dot_cstr: Bytes = walk_new_cstr(".".to_owned());
+let mut dot_cstr: Bytes = walk_new_cstr(".");
 let mut load: Load = read_lean_in_dir(&(tmp_dir),&(dot_cstr),0,1,&mut (buf),ReadPolicy{binary: BinaryScan::Check,encoding: Encoding::Auto,known_size: None,expect_reg: false});
 assert!((if let LoadTag::Failed{..} = (close_load(load.clone())) && ((buf).len() == 0) {true}else{false}));
 let mut buf2: Bytes = Vec::<u8>::new();
 (buf2).extend_from_slice(("stale").as_bytes());
 let mut load2: Load = read_lean_step((tmp_root).as_bytes(),&mut (buf2),64,ReadPolicy{binary: BinaryScan::Check,encoding: Encoding::Auto,known_size: None,expect_reg: false});
 assert!((if let LoadTag::Failed{..} = (close_load(load2.clone())) && ((buf2).len() == 0) {true}else{false}));
-};;
+}};;
 Ok(())
 }
 
@@ -1539,19 +1539,19 @@ assert!(((whole_out("status\nplain\n",&((argv_opts(&(["-i".to_owned(),"(?u)ſ".t
 assert!(((whole_out("hi αβγ world\nplain\nΣωκράτης!\n",&((argv_opts(&(["-o".to_owned(),"\\p{Greek}+".to_owned()])))?)))? == "a.txt:1:αβγ\na.txt:3:Σωκράτης\n"));
 let mut bo1: Options = (argv_opts(&(["\\p{NotAProperty}".to_owned()])))?;
 let mut bo2: Options = (argv_opts(&(["(?-u)\\p{Lu}".to_owned()])))?;
-let mut bad_prop: bool = match (|| -> Result<_,Refused> { Ok({
+let mut bad_prop: bool = match (|| -> Result<_,rx_Refused> { Ok({
 let _ = (Engine_new(&(bo1)))?;
 false
 }) })() {
 Ok(value)=>value,
-Err(Refused{..})=>{true}
+Err(rx_Refused{..})=>{true}
 };
-let mut bad_prop_u: bool = match (|| -> Result<_,Refused> { Ok({
+let mut bad_prop_u: bool = match (|| -> Result<_,rx_Refused> { Ok({
 let _ = (Engine_new(&(bo2)))?;
 false
 }) })() {
 Ok(value)=>value,
-Err(Refused{..})=>{true}
+Err(rx_Refused{..})=>{true}
 };
 assert!((bad_prop && bad_prop_u));;
 Ok(())
@@ -1586,9 +1586,9 @@ Ok(())
 /// ASCII skip: folded long-s and kelvin repeats still find pure-ASCII lines
 #[test]
 fn test_matching_tests_1381() -> Result<(),TestError> {
-assert!(!(((analyze("\\n".to_owned()))?).required_non_ascii_atom));
-assert!(!(((analyze_options("ſ{2}".to_owned(),true))?).required_non_ascii_atom));
-assert!(!(((analyze_options("K{2}".to_owned(),true))?).required_non_ascii_atom));
+assert!(!(((rx_analyze("\\n"))?).required_non_ascii_atom));
+assert!(!(((rx_analyze_options("ſ{2}",true))?).required_non_ascii_atom));
+assert!(!(((rx_analyze_options("K{2}",true))?).required_non_ascii_atom));
 assert!(((argv_opts(&(["-S".to_owned(),"ſ{2}".to_owned()])))?).ignore_case);
 assert!(!(((argv_opts(&(["-S".to_owned(),"K{2}".to_owned()])))?).ignore_case));
 let mut e_long_s: Engine = (Engine_new(&((argv_opts(&(["-i".to_owned(),"ſ{2}".to_owned()])))?)))?;
@@ -1676,14 +1676,14 @@ if ((i % 10) == 0) {
 };
 let mut bv: &[u8] = (big_txt).as_slice();
 let mut win_cases: Vec<Vec<String>> = vec![vec!["-c".to_owned(),"fn ".to_owned()],vec!["-c".to_owned(),"fn [a-z_]+\\(".to_owned()],vec!["-c".to_owned(),"\\w+@\\w+\\.\\w+".to_owned()],vec!["-c".to_owned(),"(?-u)\\w+@\\w+\\.\\w+".to_owned()],vec!["-c".to_owned(),"-i".to_owned(),"step".to_owned()],vec!["-c".to_owned(),"-v".to_owned(),"fn ".to_owned()],vec!["-l".to_owned(),"\\w+@\\w+\\.\\w+".to_owned()],vec!["-q".to_owned(),"-i".to_owned(),"step".to_owned()]];
-{
+{let _layers = layer("std.tasks.Tasks.Deterministic");{
 for ci in 0..(win_cases).len() {
 let mut wo: Options = (argv_opts(&(((win_cases)[ci]).clone())))?;
 let (s1,o1) = (window_out_for(bv,&(wo),false,1))?;
 let (s4,o4) = (window_out_for(bv,&(wo),false,4))?;
 assert!(((s4.matched_lines == s1.matched_lines) && (o4 == o1)));
 };
-};;
+}};;
 Ok(())
 }
 
@@ -1794,7 +1794,7 @@ Ok(())
 }
 
 // apps/bgrep/matching_tests.blood:1601
-pub fn wants_par_argv(mut argv: &Vec<String>) -> Result<bool,Fault,Refused> {
+pub fn wants_par_argv(mut argv: &Vec<String>) -> Result<bool,Many> {
 Ok({let mut o: Options = (parse_argv(&(((*argv)).as_slice())))?;
 engine_wants_par(&(o),&((Engine_new(&(o)))?))})
 }
@@ -1889,9 +1889,9 @@ Ok(())
 /// non-ASCII -i literal SIMD anchor matches exact Unicode simple case folding
 #[test]
 fn test_matching_tests_1668() -> Result<(),TestError> {
-let mut folds: Vec<Fold> = simple_folds();
+let mut folds: Vec<rx_Fold> = rx_simple_folds();
 for i in 0..(folds).len() {
-let mut f: Fold = (folds)[i].clone();
+let mut f: rx_Fold = (folds)[i];
 assert!(((fold_u32((f.plain as u32)) as usize) == f.folded));
 };
 let mut cafe_b: Vec<u8> = text("café");
@@ -1936,7 +1936,7 @@ assert!(((literal_hints("(foo|bar[a|b])[0-9]+"))? == vec!["foo".to_owned(),"bar"
 assert!((((literal_hints("(foo|bar)?[0-9]+"))?).len() == 0));
 assert!((((literal_hints("(foo|bar)*[0-9]+"))?).len() == 0));
 assert!((((literal_hints("(foo|bar){0,3}[0-9]+"))?).len() == 0));
-assert!(matches!((analyze("(foo|bar){,3}[0-9]+".to_owned())),Err(_)));
+assert!(matches!((rx_analyze("(foo|bar){,3}[0-9]+")),Err(_)));
 assert!((((literal_hints("(|foo)[0-9]+"))?).len() == 0));
 assert!((((literal_hints("(?i:foo|bar)[0-9]+"))?).len() == 0));
 assert!(((literal_hints("(^foo|bar)[0-9]+"))? == vec!["foo".to_owned(),"bar".to_owned()]));
@@ -1971,12 +1971,12 @@ assert!(((whole_out("abc\nABC\n",&((argv_opts(&(["-S".to_owned(),"[[:upper:]]".t
 assert!(((whole_out("abc\nABC\n",&((argv_opts(&(["-s".to_owned(),"[[:lower:]]".to_owned()])))?)))? == "a.txt:1:abc\n"));
 assert!(((whole_out("abc\nABC\n",&((argv_opts(&(["-S".to_owned(),"[[:lower:]]".to_owned()])))?)))? == "a.txt:1:abc\na.txt:2:ABC\n"));
 let mut bad_px: Options = (argv_opts(&(["[[:bogus:]]".to_owned()])))?;
-assert!(match (|| -> Result<_,Refused> { Ok({
+assert!(match (|| -> Result<_,rx_Refused> { Ok({
 let _ = (Engine_new(&(bad_px)))?;
 false
 }) })() {
 Ok(value)=>value,
-Err(Refused{..})=>{true}
+Err(rx_Refused{..})=>{true}
 });
 let mut sample: String = "abc\nABC\né\nÉ\n".to_owned();
 assert!(((whole_out(&(sample),&((argv_opts(&(["-S".to_owned(),"[\\p{Lu}]".to_owned()])))?)))? == "a.txt:2:ABC\na.txt:4:É\n"));
@@ -2020,7 +2020,7 @@ Ok(())
 
 // apps/bgrep/matching_tests.blood:1792
 pub fn usage_msg(mut argv: &Vec<String>) -> String {
-match (|| -> Result<_,Fault_Usage> { Ok({
+match (|| -> Result<_,Fault> { Ok({
 let _ = (parse_argv(&(((*argv)).as_slice())))?;
 "<ok>".to_owned()
 }) })() {
@@ -2045,12 +2045,12 @@ Ok(())
 }
 
 // apps/bgrep/matching_tests.blood:1812
-pub fn t_make_dir_link(mut target: &str,mut link: &str) -> Result<(),std_sys_IoError> {
+pub fn t_make_dir_link(mut target: &str,mut link: &str) -> Result<(),IoError> {
 Ok({(std_test_make_dir_link(link.to_owned(),target.to_owned()))?;})
 }
 
 // apps/bgrep/matching_tests.blood:1816
-pub fn t_try_make_file_link(mut target: &str,mut link: &str) -> Result<bool,std_sys_IoError> {
+pub fn t_try_make_file_link(mut target: &str,mut link: &str) -> Result<bool,IoError> {
 Ok({(std_test_try_make_file_link(link.to_owned(),target.to_owned()))?})
 }
 
@@ -2197,7 +2197,7 @@ Ok(())
 
 // apps/bgrep/matching_tests.blood:1958
 pub fn push_s(mut v: &mut Vec<u8>,mut s: &str) -> () {
-let mut tmp: Vec<u8> = text(&(s));
+let mut tmp: Vec<u8> = text(s);
 ((*v)).extend_from_slice(&((tmp).as_slice()));
 }
 
@@ -2207,7 +2207,7 @@ let mut tmp: Vec<u8> = text(&(s));
 fn test_matching_tests_1963() -> Result<(),TestError> {
 let mut plan_emp: AltPlan = AltPlan_build(&(vec![text(""),text("foo"),text("foo-"),text("bar"),text("baz")]),false);
 match plan_emp.teddy.clone() {
-Some(td)=>{assert!((!((td).is_fat()) && ((td).len() == 4)))},
+Some(td)=>{assert!((!(rx_Teddy_is_fat(&(td))) && (rx_Teddy_len(&(td)) == 4)))},
 None=>{assert!(false)}
 };
 let mut hay_emp: Vec<u8> = text("xx foo- bar baz\n");
@@ -2218,7 +2218,7 @@ assert!(((whole_out("foobar xfoobar foo\n",&((argv_opts(&(["-I".to_owned(),"-N".
 assert!(((whole_out("FOOBAR XFOOBAR FOO\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-i".to_owned(),"-w".to_owned(),"-o".to_owned(),"foo|foobar|baz|qux|quux".to_owned()])))?)))? == "FOOBAR\nFOO\n"));
 let mut plan_s1: AltPlan = AltPlan_build(&(vec![text("a"),text("b"),text("c"),text("d"),text("e")]),false);
 match plan_s1.teddy.clone() {
-Some(td)=>{assert!((!((td).is_fat()) && ((td).min_len() == 1)))},
+Some(td)=>{assert!((!(rx_Teddy_is_fat(&(td))) && (rx_Teddy_min_len(&(td)) == 1)))},
 None=>{assert!(false)}
 };
 let mut hay_s1: Vec<u8> = text("xyz a1b c\n");
@@ -2226,7 +2226,7 @@ let mut sc_s1: Scan = scan_alternation_plan(&((hay_s1).as_slice()),&(plan_s1),Ma
 assert!((((sc_s1.lines).len() == 1) && ((((sc_s1.lines)[0]).matches).len() == 3)));
 let mut plan_f1: AltPlan = AltPlan_build(&(vec![text("a"),text("b"),text("c"),text("d"),text("e"),text("f"),text("g"),text("h"),text("i"),text("j")]),true);
 match plan_f1.teddy.clone() {
-Some(td)=>{assert!((((td).is_fat() && ((td).min_len() == 1)) && (td).is_folded()))},
+Some(td)=>{assert!(((rx_Teddy_is_fat(&(td)) && (rx_Teddy_min_len(&(td)) == 1)) && rx_Teddy_is_folded(&(td))))},
 None=>{assert!(false)}
 };
 let mut hay_f1: Vec<u8> = text("xyz J1A\n");
@@ -2248,21 +2248,21 @@ let mut js_emp: String = (whole_out(&(crlf_foo),&((argv_opts(&(["--crlf".to_owne
 assert!(((js_emp).contains("\"matches\":4") && !((js_emp).contains("\"start\":4"))));
 let mut bad_crlf_pats: &[String] = &(["\\r".to_owned(),"[\\r]".to_owned(),"\\x0d".to_owned(),"\\x{0d}".to_owned(),"\\u000d".to_owned(),"\\u{d}".to_owned(),"\\U0000000d".to_owned(),"[a-z]+Z\\r".to_owned(),"[\\x0b-\\x0f]".to_owned()]);
 let mut o_fcr: Options = (argv_opts(&(["--crlf".to_owned(),"-F".to_owned(),"\r".to_owned()])))?;
-assert!((match (|| -> Result<_,Refused> { Ok({
+assert!((match (|| -> Result<_,rx_Refused> { Ok({
 let _ = (Engine_new(&(o_fcr)))?;
 false
 }) })() {
 Ok(value)=>value,
-Err(Refused{..})=>{true}
+Err(rx_Refused{..})=>{true}
 }));
 for pat in (bad_crlf_pats).iter().cloned() {
 let mut o: Options = (argv_opts(&(["--crlf".to_owned(),(pat).to_owned()])))?;
-assert!((match (|| -> Result<_,Refused> { Ok({
+assert!((match (|| -> Result<_,rx_Refused> { Ok({
 let _ = (Engine_new(&(o)))?;
 false
 }) })() {
 Ok(value)=>value,
-Err(Refused{..})=>{true}
+Err(rx_Refused{..})=>{true}
 }));
 };
 let mut ok_crlf_pats: &[String] = &(["[^\\r]+".to_owned(),"\\s".to_owned(),"(?x)a\rb".to_owned(),"a\\\\rb".to_owned()]);
@@ -2270,11 +2270,11 @@ for pat in (ok_crlf_pats).iter().cloned() {
 let mut o: Options = (argv_opts(&(["--crlf".to_owned(),(pat).to_owned()])))?;
 let _ = (Engine_new(&(o)))?;
 };
-let Some{value: aw} = (try_build_anchor_window("[a-z]+Z\\r",false)) else {
+let Some(aw) = (try_build_anchor_window("[a-z]+Z\\r",false)) else {
 assert!(false);
 return Ok(());
 };
-let mut m_cr: Matcher = (Matcher_from_parsed((parse_unicode("[a-z]+Z\\r".to_owned()))?,CompileOptions{}))?;
+let mut m_cr: rx_Matcher = (rx_Matcher_from_parsed(&((rx_parse_unicode("[a-z]+Z\\r"))?),rx_CompileOptions{unicode: true,ucp: false,word: false,budget: BudgetMode::ConstBounded,longest: false,dialect: Dialect::Default}))?;
 let mut long_cr: Vec<u8> = Vec::<u8>::with_capacity(1031);
 for _i in 0..1030 {
 (long_cr).push(97u8);
@@ -2304,40 +2304,40 @@ Ok(())
 /// Pass #4 P0/P1/P2 regressions: P4-P0-1..4, P4-P1-1..3, and P4-P2-1
 #[test]
 fn test_matching_tests_2052() -> Result<(),TestError> {
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemProcess,std.sys.SystemFs,std.sys.SystemEnv,std.sys.SystemStdio,std.os.Libc,std.tasks.PoolTasks,std.sys.Clock.Live");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_pass4".to_owned()))?;
 defer!(t_cleanup(&(root)));
 let mut scratch: Bytes = Vec::<u8>::new();
 let mut sink: Bytes = Vec::<u8>::new();
 let mut ctx: Ctx = Ctx_new(0,0);
-let mut p_u16: String = std_path_join(root.to_owned(),"u16.bin".to_owned());
+let mut p_u16: String = std_path_join(&(root),"u16.bin");
 let mut u16_bytes: Vec<u8> = vec![0xFFu8,0xFEu8,102u8,0u8,111u8,0u8,111u8,0u8,0u8,0u8,98u8,0u8,97u8,0u8,114u8,0u8,10u8,0u8,122u8,0u8,10u8,0u8];
-(std_sys_Fs_write(p_u16.to_owned(),u16_bytes.clone()))?;
+(std_sys_Fs_write(&(p_u16),&(u16_bytes)))?;
 for pat in (["bar".to_owned(),"bar\nz".to_owned()]).iter().cloned() {
 (sink).clear();
 let mut o1: Options = (argv_opts(&(["-U".to_owned(),(pat).to_owned()])))?;
 let mut h1: FileHit = (search_file((p_u16).as_bytes(),&(o1),&((Engine_new(&(o1)))?),false,PathOrigin::Explicit,&mut (scratch),&mut (sink),&mut (ctx),SinkMode::Buffer))?;
 assert!((h1.matched && std_text_contains(&((utf8(&((sink))))?),"binary file matches".to_owned())));
 };
-let mut p_lat1: String = std_path_join(root.to_owned(),"lat1.bin".to_owned());
+let mut p_lat1: String = std_path_join(&(root),"lat1.bin");
 let mut lat1_b: Vec<u8> = text("foo");
 (lat1_b).push(0u8);
 push_s(&mut (lat1_b),"caf");
 (lat1_b).push(0xE9u8);
 push_s(&mut (lat1_b),"\nnext\n");
-(std_sys_Fs_write(p_lat1.to_owned(),lat1_b.clone()))?;
+(std_sys_Fs_write(&(p_lat1),&(lat1_b)))?;
 for pat in (["café".to_owned(),"café\nnext".to_owned()]).iter().cloned() {
 (sink).clear();
 let mut o_l1: Options = (argv_opts(&(["-E".to_owned(),"latin1".to_owned(),"-U".to_owned(),(pat).to_owned()])))?;
 let mut h_l1: FileHit = (search_file((p_lat1).as_bytes(),&(o_l1),&((Engine_new(&(o_l1)))?),false,PathOrigin::Explicit,&mut (scratch),&mut (sink),&mut (ctx),SinkMode::Buffer))?;
 assert!((h_l1.matched && std_text_contains(&((utf8(&((sink))))?),"binary file matches".to_owned())));
 };
-let mut p_u8s: String = std_path_join(root.to_owned(),"u8strict.bin".to_owned());
+let mut p_u8s: String = std_path_join(&(root),"u8strict.bin");
 let mut u8s_b: Vec<u8> = text("foo");
 (u8s_b).push(0u8);
 (u8s_b).push(0x80u8);
 push_s(&mut (u8s_b),"bar\nnext\n");
-(std_sys_Fs_write(p_u8s.to_owned(),u8s_b.clone()))?;
+(std_sys_Fs_write(&(p_u8s),&(u8s_b)))?;
 for pat in (["\u{FFFD}bar".to_owned(),"\u{FFFD}bar\nnext".to_owned()]).iter().cloned() {
 (sink).clear();
 let mut o_u8: Options = (argv_opts(&(["-E".to_owned(),"utf-8".to_owned(),"-U".to_owned(),(pat).to_owned()])))?;
@@ -2348,8 +2348,8 @@ assert!(((whole_out("abcdbc\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"
 assert!(((whole_out("abcdabc\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-P".to_owned(),"(?<=(bc)|(abc))d\\1".to_owned()])))?)))? == ""));
 assert!(((whole_out("abcd\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-P".to_owned(),"-r".to_owned(),"[$1:$2]".to_owned(),"(?<=(bc)|(abc))d".to_owned()])))?)))? == "abc[bc:]\n"));
 assert!(((whole_out("abcd\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-P".to_owned(),"-r".to_owned(),"[$1:$2]".to_owned(),"(?<=(?:(bc)|(abc)))d".to_owned()])))?)))? == "abc[:abc]\n"));
-let mut p_emp: String = std_path_join(root.to_owned(),"empty.txt".to_owned());
-(std_sys_Fs_write(p_emp.to_owned(),Vec::<u8>::new()))?;
+let mut p_emp: String = std_path_join(&(root),"empty.txt");
+(std_sys_Fs_write(&(p_emp),&(Vec::<u8>::new())))?;
 for pat in (["^$".to_owned(),".*".to_owned(),"^".to_owned(),"$".to_owned(),"a*".to_owned()]).iter().cloned() {
 (sink).clear();
 let mut oe: Options = (argv_opts(&(["-U".to_owned(),(pat).to_owned()])))?;
@@ -2364,14 +2364,14 @@ let mut oej: Options = (argv_opts(&(["-U".to_owned(),"--json".to_owned(),(pat).t
 let mut hej: FileHit = (search_file((p_emp).as_bytes(),&(oej),&((Engine_new(&(oej)))?),false,PathOrigin::Explicit,&mut (scratch),&mut (sink),&mut (ctx),SinkMode::Buffer))?;
 assert!((!(hej.matched) && ((sink).len() == 0)));
 };
-let mut p4_dir: String = std_path_join(root.to_owned(),"walk_lv".to_owned());
-(std_sys_Fs_make_dir_all(p4_dir.to_owned()))?;
+let mut p4_dir: String = std_path_join(&(root),"walk_lv");
+(std_sys_Fs_make_dir_all(&(p4_dir)))?;
 let mut lv_buf: Vec<u8> = text("KEEP\n");
 for _i in 0..65536 {
 (lv_buf).push(46u8);
 };
 (lv_buf).push(0u8);
-(std_sys_Fs_write(std_path_join(p4_dir.to_owned(),"f.bin".to_owned()),lv_buf.clone()))?;
+(std_sys_Fs_write(&(std_path_join(&(p4_dir),"f.bin")),&(lv_buf)))?;
 let (mlv1,elv1,_,olv1) = (run_par_dir(&(p4_dir),&((argv_opts(&(["-l".to_owned(),"-v".to_owned(),"NOMATCH".to_owned()])))?),false,1))?;
 let (mlv4,elv4,_,olv4) = (run_par_dir(&(p4_dir),&((argv_opts(&(["-l".to_owned(),"-v".to_owned(),"NOMATCH".to_owned()])))?),false,4))?;
 let (mlvu,elvu,_,olvu) = (run_par_dir(&(p4_dir),&((argv_opts(&(["--sort".to_owned(),"none".to_owned(),"-l".to_owned(),"-v".to_owned(),"NOMATCH".to_owned()])))?),false,4))?;
@@ -2380,11 +2380,11 @@ assert!((((olv1 == olv4) && (olv1 == olvu)) && (olv1).contains("f.bin\n")));
 assert!(((whole_out("ab\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-U".to_owned(),"-o".to_owned(),"a|ab".to_owned()])))?)))? == "a\n"));
 assert!(((whole_out("ab\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-U".to_owned(),"-o".to_owned(),"a|ab|a\n".to_owned()])))?)))? == "a\n"));
 assert!(((whole_out("L1_HIT_a\nL2_HIT_b\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-U".to_owned(),"-m".to_owned(),"1".to_owned(),"HIT_[a-z]|HIT_[a-z]\nL2_HIT_b".to_owned()])))?)))? == "L1_HIT_a\n"));
-let mut p_2h: String = std_path_join(root.to_owned(),"2h.bin".to_owned());
+let mut p_2h: String = std_path_join(&(root),"2h.bin");
 let mut b_2h: Vec<u8> = text("hit");
 (b_2h).push(0u8);
 push_s(&mut (b_2h),"hit\n");
-(std_sys_Fs_write(p_2h.to_owned(),b_2h.clone()))?;
+(std_sys_Fs_write(&(p_2h),&(b_2h)))?;
 (sink).clear();
 let mut o_2hc: Options = (argv_opts(&(["-I".to_owned(),"-U".to_owned(),"-c".to_owned(),"hit".to_owned()])))?;
 let mut h_2hc: FileHit = (search_file((p_2h).as_bytes(),&(o_2hc),&((Engine_new(&(o_2hc)))?),false,PathOrigin::Explicit,&mut (scratch),&mut (sink),&mut (ctx),SinkMode::Buffer))?;
@@ -2411,7 +2411,7 @@ assert!(((whole_out("bare\rcr\r\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned
 assert!(((whole_out("a\rb\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-o".to_owned(),"--crlf".to_owned(),".".to_owned()])))?)))? == "a\r\nb\r\n"));
 let mut r_m0: RunResult = (run_with_args(&(["-m".to_owned(),"0".to_owned(),"(abc".to_owned(),(p_emp).to_owned()]),&(vec![])))?;
 assert!((!(r_m0.matched) && !(r_m0.had_error)));
-};;
+}};;
 Ok(())
 }
 
@@ -2426,7 +2426,7 @@ bgrep_env_map(&([("TERM".to_owned(),"dumb".to_owned()),("FORCE_COLOR".to_owned()
 }
 
 // apps/bgrep/matching_tests.blood:2214
-pub fn dir_search_out(mut root: &str,mut opts: &Options) -> Result<String,Malformed,std_os_Errno,Refused> {
+pub fn dir_search_out(mut root: &str,mut opts: &Options) -> Result<String,Many> {
 Ok({let mut e: Engine = (Engine_new(&((*opts))))?;
 let mut totals: Totals = Totals{searches: 0,matched_files: 0,bytes: 0,lines: 0,matches: 0,bytes_printed: 0,elapsed_ns: 0};
 let mut sink: Bytes = Vec::<u8>::with_capacity(4096);
@@ -2454,21 +2454,21 @@ bgrep_env_map(&([("USERPROFILE".to_owned(),"C:/Users/Alice".to_owned())]))
 // apps/bgrep/matching_tests.blood:2242
 pub fn t_ig_verdict(mut ig_path: &str,mut prefix: &str,mut parent: &[u8],mut name: &[u8],mut is_dir: bool) -> Result<Option<bool>,Fault> {
 Ok({let mut r: walk_RootIgnore = walk_RootIgnore_empty();
-load_custom_ignore_files(&mut (r),&((argv_opts(&(["--ignore-file".to_owned(),(ig_path).to_owned(),"needle".to_owned()])))?),&(prefix));
+load_custom_ignore_files(&mut (r),&((argv_opts(&(["--ignore-file".to_owned(),(ig_path).to_owned(),"needle".to_owned()])))?),prefix);
 let mut dig: walk_DirIgnore = walk_DirIgnore_root(false);
 let mut sc: walk_EntryScratch = walk_EntryScratch_new();
-(r).entry_verdict(dig.clone(),parent,name,if is_dir {
-WorkItemSnap::Dir{}
+walk_RootIgnore_entry_verdict(&(r),&(dig),parent,name,if is_dir {
+walk_EntryKind::Dir
 } else {
-::File
-},sc.clone())})
+walk_EntryKind::File
+},&mut (sc))})
 }
 
 // apps/bgrep/matching_tests.blood:2250
 /// regression: default engine resolves scx=/Script_Extensions=/Age= like ripgrep
 #[test]
 fn test_matching_tests_2250() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc");{
 assert!(((whole_out("α\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-o".to_owned(),"\\p{scx=Greek}".to_owned()])))?)))? == "α\n"));
 assert!(((whole_out("α\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-o".to_owned(),"\\p{Script_Extensions=Greek}".to_owned()])))?)))? == "α\n"));
 assert!(((whole_out("\u{0342}\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-o".to_owned(),"\\p{scx=Greek}".to_owned()])))?)))? == "\u{0342}\n"));
@@ -2486,14 +2486,14 @@ assert!(((Engine_new(&((argv_opts(&(["-I".to_owned(),"\\p{Age=1.2.0}".to_owned()
 assert!(((Engine_new(&((argv_opts(&(["-I".to_owned(),"\\p{Age=3v0}".to_owned()])))?)))).is_err());
 assert!(((whole_out("\u{0342}\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-P".to_owned(),"-o".to_owned(),"\\p{Greek}".to_owned()])))?)))? == "\u{0342}\n"));
 assert!(((Engine_new(&((argv_opts(&(["-I".to_owned(),"-P".to_owned(),"\\p{Age=3.0}".to_owned()])))?)))).is_err());
-};;
+}};;
 Ok(())
 }
 
 // apps/bgrep/matching_tests.blood:2279
-pub fn t_scan_with_unreadable_ignore(mut root: &str,mut name: &str) -> Result<(bool,bool,String),Fault,Malformed,std_os_Errno,std_sys_IoError,Refused> {
-Ok({let mut p: String = t_host_join(&(root),&(name));
-(std_sys_Fs_write(p.to_owned(),text("*.log\n")))?;
+pub fn t_scan_with_unreadable_ignore(mut root: &str,mut name: &str) -> Result<(bool,bool,String),Many> {
+Ok({let mut p: String = t_host_join(root,name);
+(std_sys_Fs_write(&(p),&(text("*.log\n"))))?;
 if (std_os_target_os() == 2u8) {
 (t_win_deny_read(&(p)))?;
 let (m,err,_t,out): (bool,bool,Totals,String) = {
@@ -2503,7 +2503,7 @@ defer!(t_win_restore_read(&(p)));
 std_os_unlink_quiet(p.to_owned());
 return Ok((m,err,out.to_owned()));
 };
-let mut fd: std_os_Fd = (std_os_open(p.to_owned(),std_os::O_RDONLY,0u32))?;
+let mut fd: std_os_Fd = (std_os_open(p.to_owned(),sys::O_RDONLY,0u32))?;
 defer!(std_os_close_quiet(fd.clone()));
 (std_os_fchmod(((fd).borrow()).raw_fd(),0u32))?;
 let (m,err,_t,out): (bool,bool,Totals,String) = (run_par_dir(&((root).to_owned()),&((argv_opts(&(["--files".to_owned()])))?),false,2))?;
@@ -2514,7 +2514,7 @@ std_os_unlink_quiet(p.to_owned());
 
 // apps/bgrep/matching_tests.blood:2301
 pub fn raw_str(mut text: &str) -> Bytes {
-((text).as_bytes().to_vec()).from_vec()
+((text).as_bytes().to_vec())
 }
 
 // apps/bgrep/matching_tests.blood:2306
@@ -2527,7 +2527,7 @@ b.clone()
 
 // apps/bgrep/matching_tests.blood:2314
 pub fn argv_utf8_msg(mut raw: &Vec<Bytes>) -> String {
-match (|| -> Result<_,Fault_Usage> { Ok({
+match (|| -> Result<_,Fault> { Ok({
 (check_argv_utf8(&((*raw))))?;
 "<ok>".to_owned()
 }) })() {
@@ -2541,20 +2541,20 @@ Err(Fault::TypeList)=>{"<type-list>".to_owned()}
 
 // apps/bgrep/matching_tests.blood:2327
 pub fn run_usage_msg(mut argv: &Vec<String>) -> String {
-match (|| -> Result<_,Fault_Usage> { Ok({
+match (|| -> Result<_,Many> { Ok({
 let mut _r: RunResult = (run_with_args(&((*argv)),&(vec![])))?;
 "<ok>".to_owned()
 }) })() {
 Ok(value)=>value,
-Err(Fault::Usage{msg: msg})=>{msg.to_owned()},
-Err(Fault::Help)=>{"<help>".to_owned()},
-Err(Fault::Version)=>{"<version>".to_owned()},
-Err(Fault::TypeList)=>{"<type-list>".to_owned()},
-Err(std_sys::IoError)=>{"<io-error>".to_owned()},
-Err(std_os::Errno)=>{"<errno>".to_owned()},
-Err(Malformed{..})=>{"<malformed>".to_owned()},
-Err(Refused{..})=>{"<regex-refused>".to_owned()},
-Err(NotFound{..})=>{"<not-found>".to_owned()}
+Err(Many::Fault(Fault::Usage{msg: msg}))=>{msg.to_owned()},
+Err(Many::Fault(Fault::Help))=>{"<help>".to_owned()},
+Err(Many::Fault(Fault::Version))=>{"<version>".to_owned()},
+Err(Many::Fault(Fault::TypeList))=>{"<type-list>".to_owned()},
+Err(Many::IoError(IoError{..}))=>{"<io-error>".to_owned()},
+Err(Many::Errno(Errno{..}))=>{"<errno>".to_owned()},
+Err(Many::Malformed(Malformed{..}))=>{"<malformed>".to_owned()},
+Err(Many::rx_Refused(rx_Refused{..}))=>{"<regex-refused>".to_owned()},
+Err(Many::NotFound(NotFound{..}))=>{"<not-found>".to_owned()}
 }
 }
 
@@ -2562,19 +2562,19 @@ Err(NotFound{..})=>{"<not-found>".to_owned()}
 /// end-to-end: -e=, -g=, and -f= equal forms search the same text as their spaced forms
 #[test]
 fn test_matching_tests_2344() -> Result<(),TestError> {
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemProcess,std.sys.SystemFs,std.sys.SystemEnv,std.os.Libc,FakePipe,std.tasks.Tasks.Deterministic,std.sys.Clock.Live");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_eq".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut only_rs: String = std_path_join(root.to_owned(),"only.rs".to_owned());
-let mut pf: String = std_path_join(root.to_owned(),"pat.pat".to_owned());
-(std_sys_Fs_write(only_rs.to_owned(),text("alpha rs\n")))?;
-(std_sys_Fs_write(pf.to_owned(),text("alpha\n")))?;
+let mut only_rs: String = std_path_join(&(root),"only.rs");
+let mut pf: String = std_path_join(&(root),"pat.pat");
+(std_sys_Fs_write(&(only_rs),&(text("alpha rs\n"))))?;
+(std_sys_Fs_write(&(pf),&(text("alpha\n"))))?;
 assert!((((run_with_args(&(["--no-config".to_owned(),"-q".to_owned(),"-e=alpha".to_owned(),(root).to_owned()]),&(vec![])))?)).matched);
 assert!(!((((run_with_args(&(["--no-config".to_owned(),"-q".to_owned(),"-e=zzz".to_owned(),(root).to_owned()]),&(vec![])))?)).matched));
 assert!(!((((run_with_args(&(["--no-config".to_owned(),"-q".to_owned(),"-e=alpha".to_owned(),"-g=*.txt".to_owned(),(root).to_owned()]),&(vec![])))?)).matched));
 assert!((((run_with_args(&(["--no-config".to_owned(),"-q".to_owned(),"-e=alpha".to_owned(),"-g=*.rs".to_owned(),(root).to_owned()]),&(vec![])))?)).matched);
 assert!((((run_with_args(&(["--no-config".to_owned(),"-q".to_owned(),format!("-f={}",pf),(root).to_owned()]),&(vec![])))?)).matched);
-};;
+}};;
 Ok(())
 }
 
@@ -2582,25 +2582,25 @@ Ok(())
 /// invalid UTF-8 in a -f pattern file fails closed with exit code 2, even under -F and -E none
 #[test]
 fn test_matching_tests_2363() -> Result<(),TestError> {
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemProcess,std.sys.SystemFs,std.sys.SystemEnv,std.os.Libc,FakePipe,std.tasks.Tasks.Deterministic,std.sys.Clock.Live");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_badpat".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut target: String = std_path_join(root.to_owned(),"t.txt".to_owned());
-let mut pf: String = std_path_join(root.to_owned(),"pf2.txt".to_owned());
-let mut good: String = std_path_join(root.to_owned(),"good.txt".to_owned());
-(std_sys_Fs_write(target.to_owned(),text("alpha\nbravo\n")))?;
-(std_sys_Fs_write(good.to_owned(),text("alpha\nbravo\n")))?;
+let mut target: String = std_path_join(&(root),"t.txt");
+let mut pf: String = std_path_join(&(root),"pf2.txt");
+let mut good: String = std_path_join(&(root),"good.txt");
+(std_sys_Fs_write(&(target),&(text("alpha\nbravo\n"))))?;
+(std_sys_Fs_write(&(good),&(text("alpha\nbravo\n"))))?;
 let mut bad: Bytes = Vec::<u8>::with_capacity(24);
 (bad).extend_from_slice(("alpha\n").as_bytes());
 (bad).push(0xFFu8);
 (bad).push(0xFEu8);
 (bad).extend_from_slice((" bravo\n").as_bytes());
-(std_sys_Fs_write(pf.to_owned(),(bad).into_vec()))?;
+(std_sys_Fs_write(&(pf),&((bad).into_vec())))?;
 assert!((run_usage_msg(&(vec!["--no-config".to_owned(),"-f".to_owned(),(pf).to_owned(),(target).to_owned()]))).contains("found invalid UTF-8 in pattern"));
 assert!((run_usage_msg(&(vec!["--no-config".to_owned(),"-F".to_owned(),"-f".to_owned(),(pf).to_owned(),(target).to_owned()]))).contains("found invalid UTF-8 in pattern"));
 assert!((run_usage_msg(&(vec!["--no-config".to_owned(),"-E".to_owned(),"none".to_owned(),"-f".to_owned(),(pf).to_owned(),(target).to_owned()]))).contains("found invalid UTF-8 in pattern"));
 assert!((((run_with_args(&(["--no-config".to_owned(),"-q".to_owned(),"-f".to_owned(),good.to_owned(),target.to_owned()]),&(vec![])))?)).matched);
-};;
+}};;
 Ok(())
 }
 
@@ -2772,9 +2772,9 @@ Ok(())
 }
 
 // apps/bgrep/matching_tests.blood:2527
-pub fn inner_req_alts(mut q: &str) -> Result<Vec<String>,Refused> {
-Ok({let mut p: Parsed = (parse_runtime(q.to_owned()))?;
-let mut ss: Vec<Vec<String>> = (p).required_literal_sets();
+pub fn inner_req_alts(mut q: &str) -> Result<Vec<String>,rx_Refused> {
+Ok({let mut p: rx_Parsed = (rx_parse_runtime(q))?;
+let mut ss: Vec<Vec<String>> = rx_Parsed_required_literal_sets(&(p));
 if ((ss).len() > 0usize) {
 ((ss)[0]).clone()
 } else {
@@ -2838,7 +2838,7 @@ assert!(((whole_out("x\u{017f}herloc\u{212a}x \u{017f}herloc\u{212a} \u{212a}elv
 assert!((((inner_req_alts("\"msg\":\"[^\"]*(?:failed|timeout|error)[^\"]*\""))?).len() == 3usize));
 assert!((((inner_req_alts("foo(?:bar|baz)?"))?).len() == 0usize));
 assert!((((inner_req_alts("foo(?:bar|baz){0,1}"))?).len() == 0usize));
-assert!(matches!((parse_runtime("foo(?:bar|baz){,2}".to_owned())),Err(_)));
+assert!(matches!((rx_parse_runtime("foo(?:bar|baz){,2}")),Err(_)));
 assert!((((inner_req_alts("foo(?:bar|baz){0,2}"))?).len() == 0usize));
 assert!((q_scan_flags("foo(?:bar|baz)") == 0u8));
 assert!((((q_scan_flags("foo|bar") & 1u8)) != 0u8));
@@ -3149,23 +3149,23 @@ pub line_calls: usize,
 }
 
 // apps/bgrep/matching_tests.blood:2871
-pub fn AdaptiveSpySink_on_span(mut _s: &mut Self,mut _data: &[u8],mut _at: usize,mut _end: usize,mut _spans: bool,mut _limit: Option<usize>) -> usize {
+pub fn AdaptiveSpySink_on_span(mut _s: &mut AdaptiveSpySink,mut _data: &[u8],mut _at: usize,mut _end: usize,mut _spans: bool,mut _limit: Option<usize>) -> usize {
 0usize
 }
 
 // apps/bgrep/matching_tests.blood:2872
-pub fn AdaptiveSpySink_on_empty(mut _s: &mut Self,mut _data: &[u8],mut _spans: bool,mut _byte_mode: bool,mut _limit: Option<usize>) -> () {
+pub fn AdaptiveSpySink_on_empty(mut _s: &mut AdaptiveSpySink,mut _data: &[u8],mut _spans: bool,mut _byte_mode: bool,mut _limit: Option<usize>) -> () {
 
 }
 
 // apps/bgrep/matching_tests.blood:2873
-pub fn AdaptiveSpySink_on_regex_line(mut s: &mut Self,mut _data: &[u8],mut _start: usize,mut _line_end: usize,mut _m: &Matcher,mut _ascii_m: &Option<Matcher>,mut _anchor: &Option<AnchorWindow>,mut _flags: MatchFlags,mut _limit: Option<usize>) -> bool {
+pub fn AdaptiveSpySink_on_regex_line(mut s: &mut AdaptiveSpySink,mut _data: &[u8],mut _start: usize,mut _line_end: usize,mut _m: &rx_Matcher,mut _ascii_m: &Option<rx_Matcher>,mut _anchor: &Option<AnchorWindow>,mut _flags: MatchFlags,mut _limit: Option<usize>) -> bool {
 (*s).line_calls += 1usize;
 false
 }
 
 // apps/bgrep/matching_tests.blood:2877
-pub fn AdaptiveSpySink_on_regex_tail(mut s: &mut Self,mut _data: &[u8],mut _from: usize,mut _p: usize,mut _line_end: usize,mut _m: &Matcher,mut _ascii_m: &Option<Matcher>,mut _flags: MatchFlags,mut _limit: Option<usize>) -> bool {
+pub fn AdaptiveSpySink_on_regex_tail(mut s: &mut AdaptiveSpySink,mut _data: &[u8],mut _from: usize,mut _p: usize,mut _line_end: usize,mut _m: &rx_Matcher,mut _ascii_m: &Option<rx_Matcher>,mut _flags: MatchFlags,mut _limit: Option<usize>) -> bool {
 (*s).tail_calls += 1usize;
 false
 }
@@ -3569,7 +3569,7 @@ let Some(am) = (ascii_matcher.clone()) else {
 assert!(false);
 return ();
 };
-assert!(((!((am).uses_pike()) && am.fast) && (am).has_flat_dfa()));
+assert!(((!(rx_Matcher_uses_pike(&(am))) && am.fast) && rx_Matcher_has_flat_dfa(&(am))));
 }},
 _=>{assert!(false)}
 };
@@ -3579,69 +3579,69 @@ _=>{assert!(false)}
 /// bgrep: compile_ascii_matcher uses BudgetMode.Runtime across all branches (b1972)
 #[test]
 fn test_matching_tests_3267() -> Result<(),TestError> {
-let mut am_def: Matcher = (compile_ascii_matcher("\\da{1}+z",false,false))?;
-assert!((!((am_def).uses_pike()) && am_def.fast));
-assert!(is_match_bytes(am_def.clone(),b"1az"));
-assert!(is_match_bytes(am_def.clone(),b"1aaz"));
-assert!(!(is_match_bytes(am_def.clone(),b"1z")));
+let mut am_def: rx_Matcher = (compile_ascii_matcher("\\da{1}+z",false,false))?;
+assert!((!(rx_Matcher_uses_pike(&(am_def))) && am_def.fast));
+assert!(rx_is_match_bytes(&(am_def),b"1az"));
+assert!(rx_is_match_bytes(&(am_def),b"1aaz"));
+assert!(!(rx_is_match_bytes(&(am_def),b"1z")));
 match (Engine_new(&((argv_opts(&(["\\d[ab]{1}+[cd]".to_owned()])))?)))? {
 Engine::Regex{matcher: matcher,ascii_matcher: ascii_matcher,..}=>{{
-assert!(matches!(matcher.prefilter,Prefilter::None));
+assert!(matches!(matcher.prefilter,rx_Prefilter::None));
 let Some(am) = (ascii_matcher.clone()) else {
 assert!(false);
 return Ok(());
 };
-assert!((!((am).uses_pike()) && am.fast));
-assert!(is_match_bytes(am.clone(),b"1aac"));
+assert!((!(rx_Matcher_uses_pike(&(am))) && am.fast));
+assert!(rx_is_match_bytes(&(am),b"1aac"));
 }},
 _=>{assert!(false)}
 };
 assert!(((whole_out("1aac\n1c\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"\\d[ab]{1}+[cd]".to_owned()])))?)))? == "1aac\n"));
-let mut am_x: Matcher = (compile_ascii_matcher("(?x)\\d[a b]",false,false))?;
-assert!(!(is_match_bytes(am_x.clone(),b"1 ")));
-assert!(is_match_bytes(am_x.clone(),b"1a"));
-assert!(is_match_bytes(am_x.clone(),b"1b"));
+let mut am_x: rx_Matcher = (compile_ascii_matcher("(?x)\\d[a b]",false,false))?;
+assert!(!(rx_is_match_bytes(&(am_x),b"1 ")));
+assert!(rx_is_match_bytes(&(am_x),b"1a"));
+assert!(rx_is_match_bytes(&(am_x),b"1b"));
 assert!(((whole_out("1 \n1a\n1b\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"(?x)\\d[a b]".to_owned()])))?)))? == "1a\n1b\n"));
-let mut am_w: Matcher = (compile_ascii_matcher("(?:\\da{1}+z)",true,false))?;
-assert!((!((am_w).uses_pike()) && am_w.fast));
-assert!(is_match_bytes(am_w.clone(),b"1aaz"));
-assert!(!(is_match_bytes(am_w.clone(),b"1aaz9")));
+let mut am_w: rx_Matcher = (compile_ascii_matcher("(?:\\da{1}+z)",true,false))?;
+assert!((!(rx_Matcher_uses_pike(&(am_w))) && am_w.fast));
+assert!(rx_is_match_bytes(&(am_w),b"1aaz"));
+assert!(!(rx_is_match_bytes(&(am_w),b"1aaz9")));
 match (Engine_new(&((argv_opts(&(["-w".to_owned(),"\\d[ab]{1}+[cd]".to_owned()])))?)))? {
 Engine::Regex{matcher: matcher,ascii_matcher: ascii_matcher,..}=>{{
-assert!(matches!(matcher.prefilter,Prefilter::None));
+assert!(matches!(matcher.prefilter,rx_Prefilter::None));
 let Some(am) = (ascii_matcher.clone()) else {
 assert!(false);
 return Ok(());
 };
-assert!((!((am).uses_pike()) && am.fast));
+assert!((!(rx_Matcher_uses_pike(&(am))) && am.fast));
 }},
 _=>{assert!(false)}
 };
 assert!(((whole_out("1aac\n1aac9\n1c\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-w".to_owned(),"\\d[ab]{1}+[cd]".to_owned()])))?)))? == "1aac\n"));
-let mut am_wx: Matcher = (compile_ascii_matcher("(?:(?x)\\d[a b])",true,false))?;
-assert!(!(is_match_bytes(am_wx.clone(),b"1 ")));
-assert!(is_match_bytes(am_wx.clone(),b"1a"));
-let mut am_l: Matcher = (compile_ascii_matcher("\\d+?a{1}+z",false,true))?;
-assert!((!((am_l).uses_pike()) && am_l.fast));
-assert!(is_match_bytes(am_l.clone(),b"1az"));
-assert!(is_match_bytes(am_l.clone(),b"12aaz"));
-assert!(!(is_match_bytes(am_l.clone(),b"12z")));
+let mut am_wx: rx_Matcher = (compile_ascii_matcher("(?:(?x)\\d[a b])",true,false))?;
+assert!(!(rx_is_match_bytes(&(am_wx),b"1 ")));
+assert!(rx_is_match_bytes(&(am_wx),b"1a"));
+let mut am_l: rx_Matcher = (compile_ascii_matcher("\\d+?a{1}+z",false,true))?;
+assert!((!(rx_Matcher_uses_pike(&(am_l))) && am_l.fast));
+assert!(rx_is_match_bytes(&(am_l),b"1az"));
+assert!(rx_is_match_bytes(&(am_l),b"12aaz"));
+assert!(!(rx_is_match_bytes(&(am_l),b"12z")));
 match (Engine_new(&((argv_opts(&(["\\d+?[ab]{1}+[cd]".to_owned()])))?)))? {
 Engine::Regex{matcher: matcher,ascii_matcher: ascii_matcher,..}=>{{
-assert!(matches!(matcher.prefilter,Prefilter::None));
+assert!(matches!(matcher.prefilter,rx_Prefilter::None));
 let Some(am) = (ascii_matcher.clone()) else {
 assert!(false);
 return Ok(());
 };
-assert!((!((am).uses_pike()) && am.fast));
-assert!(is_match_bytes(am.clone(),b"12aac"));
+assert!((!(rx_Matcher_uses_pike(&(am))) && am.fast));
+assert!(rx_is_match_bytes(&(am),b"12aac"));
 }},
 _=>{assert!(false)}
 };
 assert!(((whole_out("12aac\n12c\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"\\d+?[ab]{1}+[cd]".to_owned()])))?)))? == "12aac\n"));
-let mut am_lx: Matcher = (compile_ascii_matcher("(?x)\\d+?[a b]",false,true))?;
-assert!(!(is_match_bytes(am_lx.clone(),b"12 ")));
-assert!(is_match_bytes(am_lx.clone(),b"12a"));
+let mut am_lx: rx_Matcher = (compile_ascii_matcher("(?x)\\d+?[a b]",false,true))?;
+assert!(!(rx_is_match_bytes(&(am_lx),b"12 ")));
+assert!(rx_is_match_bytes(&(am_lx),b"12a"));
 assert!(((whole_out("12 \n12a\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"(?x)\\d+?[a b]".to_owned()])))?)))? == "12a\n"));
 match (Engine_new(&((argv_opts(&(["a\\db.*?".to_owned()])))?)))? {
 Engine::Regex{ascii_matcher: ascii_matcher,..}=>{{
@@ -3649,7 +3649,7 @@ let Some(am) = (ascii_matcher.clone()) else {
 assert!(false);
 return Ok(());
 };
-assert!((((!((am).uses_pike()) && am.fast) && (am).has_flat_dfa()) && (matches!(am.prefilter,Prefilter::Pair))));
+assert!((((!(rx_Matcher_uses_pike(&(am))) && am.fast) && rx_Matcher_has_flat_dfa(&(am))) && (matches!(am.prefilter,rx_Prefilter::Pair{..}))));
 }},
 _=>{assert!(false)}
 };
@@ -3659,9 +3659,9 @@ assert_ascii_fast_engine(&((Engine_new(&((argv_opts(&(["\\d+?[^0-9]+\\d".to_owne
 assert_ascii_fast_engine(&((Engine_new(&((argv_opts(&(["\\d+?.+?\\d".to_owned()])))?)))?));
 assert_ascii_fast_engine(&((Engine_new(&((argv_opts(&(["\\w+?[[:^digit:]]+".to_owned()])))?)))?));
 assert_ascii_fast_engine(&((Engine_new(&((argv_opts(&(["\\d+?.a{1}+z".to_owned()])))?)))?));
-let mut am_dot: Matcher = (compile_ascii_matcher("\\d+?.a{1}+z",false,true))?;
-assert!(is_match_bytes(am_dot.clone(),b"12xaaz"));
-assert!(!(is_match_bytes(am_dot.clone(),b"12xz")));
+let mut am_dot: rx_Matcher = (compile_ascii_matcher("\\d+?.a{1}+z",false,true))?;
+assert!(rx_is_match_bytes(&(am_dot),b"12xaaz"));
+assert!(!(rx_is_match_bytes(&(am_dot),b"12xz")));
 assert_ascii_fast_engine(&((Engine_new(&((argv_opts(&(["(?u)\\d+?a{1}+z".to_owned()])))?)))?));
 assert_ascii_fast_engine(&((Engine_new(&((argv_opts(&(["(?u)\\d+?[a b]".to_owned()])))?)))?));
 assert_ascii_fast_engine(&((Engine_new(&((argv_opts(&(["\\b\\d+?(?u)\\b".to_owned()])))?)))?));

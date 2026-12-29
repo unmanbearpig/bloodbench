@@ -1,5 +1,5 @@
 [workspace]
-members=["regex","walk"]
+members=["regex","walk","bgrep"]
 resolver="3"
 
 [profile.dev]

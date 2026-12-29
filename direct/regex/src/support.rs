@@ -62,7 +62,7 @@ pub fn std_bytes_find(data:&[u8],from:usize,to:usize,needle:&[u8])->usize{
     if needle.is_empty(){return from}
     data[from..to].windows(needle.len()).position(|w|w==needle).map_or(to,|x|x+from)
 }
-pub fn std_bytes_find_byte(data:&[u8],from:usize,to:usize,c:u8)->usize{memchr::memchr(c,&data[from..to]).map_or(to,|x|x+from)}
+pub fn std_bytes_find_byte(data:impl AsRef<[u8]>,from:usize,to:usize,c:u8)->usize{let data=data.as_ref();memchr::memchr(c,&data[from..to]).map_or(to,|x|x+from)}
 pub fn std_bytes_find_byte2(data:&[u8],from:usize,to:usize,a:u8,b:u8)->usize{memchr::memchr2(a,b,&data[from..to]).map_or(to,|x|x+from)}
 pub fn std_bytes_find_byte3(data:&[u8],from:usize,to:usize,a:u8,b:u8,c:u8)->usize{memchr::memchr3(a,b,c,&data[from..to]).map_or(to,|x|x+from)}
 pub fn std_bytes_find_non_ascii(data:&[u8],from:usize,to:usize)->usize{data[from..to].iter().position(|b|!b.is_ascii()).map_or(to,|x|x+from)}
@@ -123,6 +123,7 @@ impl<const N:usize> Lane<N>{
     pub fn any(self)->bool{self.bitmask()!=0}
     pub fn swizzle(self,x:Self)->Self{Self(std::array::from_fn(|i|if x.0[i]&128!=0{0}else{self.0[(i&!15)+(x.0[i]&15) as usize]}))}
     pub fn lower(self)->Self{Self(self.0.map(|b|b.to_ascii_lowercase()))}
+    pub fn min(self,x:Self)->Self{Self(std::array::from_fn(|i|self.0[i].min(x.0[i])))}
     pub fn eqv(self,x:Self)->Self{Self(std::array::from_fn(|i|if self.0[i]==x.0[i]{255}else{0}))}
     pub fn nev(self,x:Self)->Self{!self.eqv(x)}
     pub fn lev(self,x:Self)->Self{Self(std::array::from_fn(|i|if self.0[i]<=x.0[i]{255}else{0}))}

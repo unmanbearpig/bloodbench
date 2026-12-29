@@ -1,14 +1,14 @@
 use super::*;
 use std::{io::{self,Read,Write},fs::{self,File},os::unix::{fs::{MetadataExt,OpenOptionsExt},ffi::OsStrExt},path::{Path,PathBuf},sync::{Arc,Mutex},cell::RefCell,ffi::OsStr};
 pub use std::sync::atomic::Ordering as std_sync_Ordering;
-pub mod sys{pub const EACCES:i32=13;pub const EINVAL:i32=22;pub const ENOMEM:i32=12;pub const ENOSYS:i32=38;pub const EISDIR:i32=21;pub const ENOENT:i32=2;pub const ENOTDIR:i32=20;pub const EINTR:i32=4;pub const AT_FDCWD:i32=-100;pub const AT_SYMLINK_NOFOLLOW:i32=256;pub const O_NONBLOCK:i32=2048;pub const O_RDONLY:i32=0;}
+pub mod sys{pub const EPIPE:i32=32;pub const O_CLOEXEC:i32=524288;pub const O_WRONLY:i32=1;pub const ESPIPE:i32=29;pub const EMFILE:i32=24;pub const SEEK_SET:i32=0;pub const SEEK_CUR:i32=1;pub const EACCES:i32=13;pub const EINVAL:i32=22;pub const ENOMEM:i32=12;pub const ENOSYS:i32=38;pub const EISDIR:i32=21;pub const ENOENT:i32=2;pub const ENOTDIR:i32=20;pub const EINTR:i32=4;pub const AT_FDCWD:i32=-100;pub const AT_SYMLINK_NOFOLLOW:i32=256;pub const O_NONBLOCK:i32=2048;pub const O_RDONLY:i32=0;}
 #[derive(Debug,Clone,Copy,PartialEq,Eq)]
 pub enum std_path_PathFlavor{Posix,Windows}
 pub fn std_path_host_flavor()->std_path_PathFlavor{if cfg!(windows){std_path_PathFlavor::Windows}else{std_path_PathFlavor::Posix}}
 pub fn std_path_is_sep_in(f:std_path_PathFlavor,c:u8)->bool{c==47 || c==92&&matches!(f,std_path_PathFlavor::Windows)}
 pub fn std_path_join(a:&str,b:&str)->String{if a.is_empty()||b.starts_with('/'){b.into()}else if b.is_empty(){a.into()}else{format!("{}/{}",a.trim_end_matches('/'),b)}}
 pub fn std_path_normalize(p:&str)->String{let mut out=PathBuf::new();for c in Path::new(p).components(){if c==std::path::Component::ParentDir{out.pop();}else{out.push(c)}}out.to_string_lossy().into_owned()}
-pub fn std_os_linux()->bool{cfg!(target_os="linux")}
+pub const fn std_os_linux()->bool{cfg!(target_os="linux")}
 pub fn std_os_target_os()->u8{if cfg!(target_os="macos"){1}else if cfg!(windows){2}else{0}}
 pub fn std_os_cpu_count()->usize{std::thread::available_parallelism().map_or(1,usize::from)}
 pub fn std_os_nofile_soft_limit()->usize{rustix::process::getrlimit(rustix::process::Resource::Nofile).current.unwrap_or(u64::MAX) as usize}
@@ -33,15 +33,15 @@ fn ioe(p:&str)->impl Fn(io::Error)->IoError+'_ {move|e|std_sys_io_of(e.raw_os_er
 #[derive(Clone,Copy,Debug,PartialEq)]
 pub struct Stamp{pub ns:i64}
 #[derive(Clone,Copy,Debug,PartialEq)]
-pub struct std_sys_Stat{pub len:usize,pub kind:std_sys_FileKind,pub modified:Stamp,pub mode:u16,pub ino:usize,pub dev:usize,pub blocks:i64}
+pub struct std_sys_Stat{pub words:[i64;6],pub len:usize,pub kind:std_sys_FileKind,pub modified:Stamp,pub mode:u16,pub ino:usize,pub dev:usize,pub blocks:i64}
 pub type std_sys_CStat=std_sys_Stat;
-pub fn std_sys_zero_stat()->std_sys_Stat{std_sys_Stat{kind:std_sys_FileKind::Other,mode:0,len:0,modified:Stamp{ns:0},dev:0,ino:0,blocks:0}}
+pub fn std_sys_zero_stat()->std_sys_Stat{std_sys_Stat{words:[0;6],kind:std_sys_FileKind::Other,mode:0,len:0,modified:Stamp{ns:0},dev:0,ino:0,blocks:0}}
 pub fn std_sys_stat_meta(s:std_sys_CStat)->std_sys_Stat{s}
 pub fn std_sys_stat_blocks(s:std_sys_CStat)->i64{s.blocks}
 pub fn std_sys_stat_ino(s:std_sys_CStat)->usize{s.ino}
 pub fn std_sys_stat_dev(s:std_sys_CStat)->usize{s.dev}
 fn kind(t:fs::FileType)->std_sys_FileKind{use std_sys_FileKind::*;if t.is_file(){File}else if t.is_dir(){Dir}else if t.is_symlink(){Symlink}else{Other}}
-fn metadata(m:fs::Metadata)->std_sys_Stat{std_sys_Stat{len:m.size() as usize,kind:kind(m.file_type()),mode:m.mode() as u16,modified:Stamp{ns:m.mtime()*1_000_000_000+m.mtime_nsec()},dev:m.dev()as usize,ino:m.ino()as usize,blocks:m.blocks()as i64}}
+pub fn metadata(m:fs::Metadata)->std_sys_Stat{std_sys_Stat{words:[m.atime(),m.atime_nsec(),m.mtime(),m.mtime_nsec(),m.ctime(),m.ctime_nsec()],len:m.size() as usize,kind:kind(m.file_type()),mode:m.mode() as u16,modified:Stamp{ns:m.mtime()*1_000_000_000+m.mtime_nsec()},dev:m.dev()as usize,ino:m.ino()as usize,blocks:m.blocks()as i64}}
 #[derive(Clone,Debug,PartialEq)]
 pub struct std_sys_DirEntry{pub name:String,pub kind:std_sys_FileKind,pub hidden:bool}
 #[derive(Clone,Debug)]
@@ -297,3 +297,18 @@ impl<T> std_sync_Channel<T>{pub fn len(&self)->usize{self.rx.len()}}
 pub trait Replace<T>{fn replace(&mut self,i:usize,v:T)->Result<T,NotFound>;}
 impl<T> Replace<T> for Vec<T>{fn replace(&mut self,i:usize,v:T)->Result<T,NotFound>{self.get_mut(i).map(|p|std::mem::replace(p,v)).ok_or(NotFound{})}}
 impl PartialEq for Glob{fn eq(&self,r:&Self)->bool{Glob_eq(self,r)}}
+impl<T:Copy+PartialEq> std_sync_Atomic<T>{
+ pub fn compare_exchange(&self,old:T,new:T,_:std_sync_Ordering,_:std_sync_Ordering)->(T,bool){let mut a=self.0.lock().unwrap();let prev=*a;if prev==old{*a=new}(prev,prev==old)}
+}
+impl<T> std_sync_Channel<T>{
+ pub fn try_send(&self,item:T)->Result<(),std_sync_SendError<T>>{let Some(tx)=self.tx.lock().unwrap().clone()else{return Err(std_sync_SendError::Closed{item})};tx.try_send(item).map_err(|e|if e.is_full(){std_sync_SendError::Full{item:e.into_inner()}}else{std_sync_SendError::Closed{item:e.into_inner()}})}
+}
+impl<T> std_sync_Mutex<T>{pub fn with_try<R>(&self,f:impl FnOnce(&mut T)->R)->R{self.with(f)}}
+impl std_os_DirFd{
+ pub fn open_file_at_in(&self,p:impl AsRef<[u8]>,i:usize,n:usize)->Result<std_os_Fd,Errno>{self.open_at_bytes(&p.as_ref()[i..i+n],sys::O_NONBLOCK,0)}
+ pub fn raw_fd(&self)->i32{self.0.as_ref().map_or(sys::AT_FDCWD,|x|x.raw_fd())}
+ pub fn fstat(&self)->Result<std_sys_CStat,Errno>{Ok(metadata(self.path().metadata()?))}
+ pub fn linux_fs_magic(&self)->Result<usize,Errno>{Ok(rustix::fs::statfs(self.path())?.f_type as usize)}
+}
+impl Errno{pub fn message(&self)->String{std::io::Error::from_raw_os_error(self.code).to_string()}}
+impl std::fmt::Display for std_sys_IoKind{fn fmt(&self,f:&mut std::fmt::Formatter)->std::fmt::Result{write!(f,"{:?}",self)}}

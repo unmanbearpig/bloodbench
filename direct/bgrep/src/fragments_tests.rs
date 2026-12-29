@@ -20,7 +20,7 @@ false
 }
 
 // apps/bgrep/fragments_tests.blood:18
-pub fn test_plan(mut args: &Vec<String>) -> Result<Option<FragmentPlan>,Fault,Refused> {
+pub fn test_plan(mut args: &Vec<String>) -> Result<Option<FragmentPlan>,Many> {
 Ok({let mut opts = (parse_argv(&(((*args)).as_slice())))?;
 fragment_plan_opts(&((Engine_new(&(opts)))?),query_no_unicode(&(opts)))})
 }
@@ -237,13 +237,13 @@ fn test_fragments_tests_163() -> Result<(),TestError> {
 if (std_os_target_os() >= 2) {
 return Ok(());
 };
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,std.sys.Clock.Live,std.sys.Env.Test,std.sys.Stdio.Null,std.tasks.Tasks.Deterministic,walk.DarwinBulkSys,");{
 let mut tmp = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_mapped".to_owned()))?;
 defer!(t_cleanup(&(tmp)));
 std_sys_Env_Test_set("BGREP_CACHE_DIR".to_owned(),format!("{}/cache",tmp));
 let mut root = format!("{}/root",tmp);
 let mut sub = format!("{}/sub",root);
-(std_sys_Fs_make_dir_all(sub.to_owned()))?;
+(std_sys_Fs_make_dir_all(&(sub)))?;
 let mut path = (t_text(&(sub),"a","bar\n"))?;
 let mut opts = (t_opts(&(["--cache".to_owned(),"--no-ignore".to_owned(),"foo".to_owned(),(root).to_owned()])))?;
 let mut engine = (Engine_new(&(opts)))?;
@@ -252,7 +252,7 @@ std_sys_Clock_sleep(std_time_nanos(((1_000_000_000 - (now % 1_000_000_000)) + 10
 let (cold,empty) = open_fragments(&(opts),&(engine));
 defer!({
 let _ = std_ReadMap_close(empty.clone());
-()
+();
 });
 assert!(matches!(cold,Some(_)));
 assert!(((empty).len() == 0));
@@ -267,7 +267,7 @@ let mut env_opts = (t_opts(&(["--no-ignore".to_owned(),"foo".to_owned(),(root).t
 let (warm,mapped) = open_fragments(&(env_opts),&(engine));
 defer!({
 let _ = std_ReadMap_close(mapped.clone());
-()
+();
 });
 let Some(c) = (warm.clone()) else {
 assert!(false);
@@ -276,7 +276,7 @@ return Ok(());
 assert!((c.has_loaded && (c.row_count == 1)));
 assert!((c.dir_has_loaded && (c.dir_count == 1)));
 let mut bytes = std_ReadMap_view_of(mapped.clone());
-let mut dir = (std_os_DirFd_open_dir(sub.to_owned()))?;
+let mut dir = (std_os_DirFd_open_dir(&(sub)))?;
 defer!(std_os_DirFd_close_quiet(dir));
 let mut names = Vec::<u8>::new();
 let mut subs: Vec<walk_RawDirItem> = vec![];
@@ -287,8 +287,8 @@ let mut off = (((files)[0]).off as usize);
 let mut len = (((files)[0]).len() as usize);
 assert!(((&((names).as_slice())[off..(off + len)])).eq(b"a"));
 assert!(matches!(probe_fragments(&(c),&(bytes),&(dir),&(names),off,len),FragmentProbe::Skip));
-let mut fd = (std_os_open(path.to_owned(),std_os::O_RDWR,0))?;
-defer!(std_os_close_quiet(fd));
+let mut fd = (std_os_open(path.to_owned(),sys::O_RDWR,0))?;
+
 assert!((((fd).pwrite(b"foo",0))? == 3));
 assert!(!((matches!(probe_fragments(&(c),&(bytes),&(dir),&(names),off,len),FragmentProbe::Skip))));
 assert!(probe_dir_snap(&(c),&(bytes),&(dir),c.dir_filter_sig,&mut (names),&mut (subs),&mut (files)));
@@ -298,10 +298,10 @@ std_sys_Env_Test_set("BGREP_NO_CACHE".to_owned(),"1".to_owned());
 let (disabled,unused) = open_fragments(&(opts),&(engine));
 defer!({
 let _ = std_ReadMap_close(unused.clone());
-()
+();
 });
 assert!((if let None = (disabled.clone()) && ((unused).len() == 0) {true}else{false}));
-};;
+}};;
 Ok(())
 }
 
@@ -309,13 +309,13 @@ Ok(())
 /// DirSnap filter signature stamps parent ignores and worktree excludes from relative roots
 #[test]
 fn test_fragments_tests_233() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,EmptyEnv");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_dsig".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut sub: String = std_path_join(root.to_owned(),"sub".to_owned());
-(std_sys_Fs_make_dir_all(sub.to_owned()))?;
-(std_sys_Fs_make_dir_all(std_path_join(root.to_owned(),".git/info".to_owned())))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),text("a\n")))?;
+let mut sub: String = std_path_join(&(root),"sub");
+(std_sys_Fs_make_dir_all(&(sub)))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(root),".git/info"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(text("a\n"))))?;
 let mut opts: Options = (argv_opts(&(["foo".to_owned()])))?;
 let mut never: usize = 0xFFFF_FFFF_FFFF_FFFFusize;
 let (ok_rel,s_rel) = compute_dir_filter_sig_at(&(opts),b"sub",(root).as_bytes(),never);
@@ -330,33 +330,33 @@ let (ok_raw,_) = compute_dir_filter_sig_at(&(opts),&((raw_root).as_slice()),b"",
 assert!(!(ok_raw));
 let (ok_nocwd,_) = compute_dir_filter_sig_at(&(opts),b"sub",b"",never);
 assert!(!(ok_nocwd));
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),text("a\nb\n")))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(text("a\nb\n"))))?;
 let (ok2,s2) = compute_dir_filter_sig_at(&(opts),b"sub",(root).as_bytes(),never);
 let (_,s2_dot) = compute_dir_filter_sig_at(&(opts),b".",(sub).as_bytes(),never);
 assert!(((ok2 && (s2 != s_rel)) && (s2_dot == s2)));
-(std_sys_Fs_write(std_path_join(root.to_owned(),".git/info/exclude".to_owned()),text("x\n")))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".git/info/exclude")),&(text("x\n"))))?;
 let (_,s3) = compute_dir_filter_sig_at(&(opts),b".",(sub).as_bytes(),never);
 assert!((s3 != s2));
-(std_sys_Fs_make_dir_all(std_path_join(sub.to_owned(),".git".to_owned())))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(sub),".git"))))?;
 let (_,s4) = compute_dir_filter_sig_at(&(opts),b".",(sub).as_bytes(),never);
 assert!((s4 != s3));
-let mut main_git: String = std_path_join(root.to_owned(),"main/.git".to_owned());
-(std_sys_Fs_make_dir_all(std_path_join(main_git.to_owned(),"info".to_owned())))?;
-(std_sys_Fs_make_dir_all(std_path_join(main_git.to_owned(),"worktrees/wt".to_owned())))?;
-(std_sys_Fs_write(std_path_join(main_git.to_owned(),"worktrees/wt/commondir".to_owned()),text("../..\n")))?;
-let mut wt: String = std_path_join(root.to_owned(),"wt".to_owned());
-(std_sys_Fs_make_dir_all(wt.to_owned()))?;
-(std_sys_Fs_write(std_path_join(wt.to_owned(),".git".to_owned()),text(&(format!("gitdir: {}/worktrees/wt\n",main_git)))))?;
+let mut main_git: String = std_path_join(&(root),"main/.git");
+(std_sys_Fs_make_dir_all(&(std_path_join(&(main_git),"info"))))?;
+(std_sys_Fs_make_dir_all(&(std_path_join(&(main_git),"worktrees/wt"))))?;
+(std_sys_Fs_write(&(std_path_join(&(main_git),"worktrees/wt/commondir")),&(text("../..\n"))))?;
+let mut wt: String = std_path_join(&(root),"wt");
+(std_sys_Fs_make_dir_all(&(wt)))?;
+(std_sys_Fs_write(&(std_path_join(&(wt),".git")),&(text(&(format!("gitdir: {}/worktrees/wt\n",main_git))))))?;
 let (ok_w1,w1) = compute_dir_filter_sig_at(&(opts),b".",(wt).as_bytes(),never);
-(std_sys_Fs_write(std_path_join(main_git.to_owned(),"info/exclude".to_owned()),text("secret\n")))?;
+(std_sys_Fs_write(&(std_path_join(&(main_git),"info/exclude")),&(text("secret\n"))))?;
 let (ok_w2,w2) = compute_dir_filter_sig_at(&(opts),b".",(wt).as_bytes(),never);
 assert!(((ok_w1 && ok_w2) && (w1 != w2)));
 let mut np: Options = (argv_opts(&(["--no-ignore-parent".to_owned(),"foo".to_owned()])))?;
 let (_,n1) = compute_dir_filter_sig_at(&(np),b"sub",(root).as_bytes(),never);
-(std_sys_Fs_write(std_path_join(root.to_owned(),".gitignore".to_owned()),text("a\nb\nc\n")))?;
+(std_sys_Fs_write(&(std_path_join(&(root),".gitignore")),&(text("a\nb\nc\n"))))?;
 let (_,n2) = compute_dir_filter_sig_at(&(np),b"sub",(root).as_bytes(),never);
 assert!((n1 == n2));
-};;
+}};;
 Ok(())
 }
 
@@ -364,36 +364,36 @@ Ok(())
 /// the cache directory keeps at most CACHE_MAX_FILES generations and drops pre-v2 files
 #[test]
 fn test_fragments_tests_296() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc");{
 let mut dir: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_prune".to_owned()))?;
 defer!(t_cleanup(&(dir)));
 for i in 0..40 {
-(std_sys_Fs_write(format!("{}/fragments-1-{}.v2.bin",dir,i),text("x")))?;
+(std_sys_Fs_write(&(format!("{}/fragments-1-{}.v2.bin",dir,i)),&(text("x"))))?;
 };
-(std_sys_Fs_write(format!("{}/fragments-1-900.bin",dir),text("old")))?;
-(std_sys_Fs_write(format!("{}/unrelated.bin",dir),text("keep")))?;
-(std_sys_Fs_make_dir_all(format!("{}/fragments-dir.v2.bin",dir)))?;
+(std_sys_Fs_write(&(format!("{}/fragments-1-900.bin",dir)),&(text("old"))))?;
+(std_sys_Fs_write(&(format!("{}/unrelated.bin",dir)),&(text("keep"))))?;
+(std_sys_Fs_make_dir_all(&(format!("{}/fragments-dir.v2.bin",dir))))?;
 let mut keep: String = format!("{}/fragments-1-7.v2.bin",dir);
 prune_cache_dir(&(dir),&(keep));
 let mut gens: usize = 0;
-for ent in ((std_sys_Fs_list(dir.to_owned()))?).iter().cloned() {
-if let std_sys_FileKind::File = (ent.kind) && (ent.name).ends_with(".v2.bin".to_owned()) {
+for ent in ((std_sys_Fs_list(&(dir)))?).iter().cloned() {
+if let std_sys_FileKind::File = (ent.kind) && (ent.name).ends_with(".v2.bin") {
 gens += 1;
 };
 };
 assert!((gens == CACHE_MAX_FILES));
-assert!((std_sys_Fs_exists(keep.to_owned()))?);
-assert!(!((std_sys_Fs_exists(format!("{}/fragments-1-900.bin",dir)))?));
-assert!(((std_sys_Fs_exists(format!("{}/unrelated.bin",dir)))? && (std_sys_Fs_exists(format!("{}/fragments-dir.v2.bin",dir)))?));
+assert!((std_sys_Fs_exists(&(keep)))?);
+assert!(!((std_sys_Fs_exists(&(format!("{}/fragments-1-900.bin",dir))))?));
+assert!(((std_sys_Fs_exists(&(format!("{}/unrelated.bin",dir))))? && (std_sys_Fs_exists(&(format!("{}/fragments-dir.v2.bin",dir))))?));
 prune_cache_dir(&(dir),&(keep));
 let mut again: usize = 0;
-for ent in ((std_sys_Fs_list(dir.to_owned()))?).iter().cloned() {
-if let std_sys_FileKind::File = (ent.kind) && (ent.name).ends_with(".v2.bin".to_owned()) {
+for ent in ((std_sys_Fs_list(&(dir)))?).iter().cloned() {
+if let std_sys_FileKind::File = (ent.kind) && (ent.name).ends_with(".v2.bin") {
 again += 1;
 };
 };
 assert!((again == CACHE_MAX_FILES));
-};;
+}};;
 Ok(())
 }
 
@@ -427,8 +427,8 @@ FragmentCache{path: "".to_owned(),root: DevIno{dev: dev,ino: ino},plan: plan,bef
 pub fn seed_stale_dir_items(mut subs: &mut Vec<walk_RawDirItem>,mut files: &mut Vec<walk_RawDirItem>) -> () {
 ((*subs)).clear();
 ((*files)).clear();
-((*subs)).push(walk::RawDirItem{off: 0u32,len: 1u32,kind: std_sys_FileKind::Dir});
-((*files)).push(walk::RawDirItem{off: 0u32,len: 1u32,kind: std_sys_FileKind::File});
+((*subs)).push(walk_RawDirItem{off: 0u32,len: 1u32,kind: std_sys_FileKind::Dir,hidden: false,ino: 0usize,meta: BulkMeta{present:false,size:0,disk:0,mtime_ns:0,mode:0}});
+((*files)).push(walk_RawDirItem{off: 0u32,len: 1u32,kind: std_sys_FileKind::File,hidden: false,ino: 0usize,meta: BulkMeta{present:false,size:0,disk:0,mtime_ns:0,mode:0}});
 }
 
 // apps/bgrep/fragments_tests.blood:364
@@ -438,14 +438,14 @@ fn test_fragments_tests_364() -> Result<(),TestError> {
 if !(std_os_linux()) && !(std_os_macos()) {
 return Ok(());
 };
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc");{
 let Some(plan) = ((test_plan(&(vec!["TODO".to_owned()])))?) else {
 assert!(false);
 return Ok(());
 };
 let mut tmp: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_snap_clr".to_owned()))?;
 defer!(t_cleanup(&(tmp)));
-let mut dir: std_os_DirFd = (std_os_DirFd_open_dir(tmp.to_owned()))?;
+let mut dir: std_os_DirFd = (std_os_DirFd_open_dir(&(tmp)))?;
 defer!(std_os_DirFd_close_quiet(dir.clone()));
 let mut st = (((dir).borrow()).fstat())?;
 let mut dev: usize = std_sys_stat_dev(st);
@@ -499,6 +499,6 @@ let mut c_tr: FragmentCache = make_dir_snap_cache(dev,ino,cutoff,(trailing).len(
 seed_stale_dir_items(&mut (subs),&mut (files));
 assert!(!(probe_dir_snap(&(c_tr),&((trailing).as_slice()),&(dir),sig,&mut (names),&mut (subs),&mut (files))));
 assert!((((subs).len() == 0) && ((files).len() == 0)));
-};;
+}};;
 Ok(())
 }

@@ -21,7 +21,7 @@ assert!((dash.query == "pat"));
 assert!(parse_fails(&(vec!["-G".to_owned()])));
 assert!(parse_fails(&(vec!["--glob-not".to_owned()])));
 assert!(parse_fails(&(vec!["-G".to_owned(),"[unclosed".to_owned()])));
-let mut msg_ok: bool = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut msg_ok: bool = match (|| -> Result<_,Fault> { Ok({
 let mut _o: Options = (argv_opts(&(["-G".to_owned(),"[unclosed".to_owned(),"pat".to_owned()])))?;
 false
 }) })() {
@@ -49,7 +49,7 @@ pub fn glob_not_names(mut root: &str,mut out: &str) -> String {
 let mut names: [String;4] = ["!bang.txt".to_owned(),"a.txt".to_owned(),"b.TXT".to_owned(),"c.md".to_owned()];
 let mut hits: String = "".to_owned();
 for n in (names).iter().cloned() {
-if (out).contains(&(t_host_join(&(root),&(n)))) {
+if (out).contains(&(t_host_join(root,&(n)))) {
 (hits).push_str(&(n));
 (hits).push_str(" ");
 };
@@ -61,13 +61,13 @@ hits.to_owned()
 /// -G/--glob-not matches ripgrep 16 filtering, double-negation, empty globs, order, and --glob-case-insensitive
 #[test]
 fn test_glob_not_tests_60() -> Result<(),TestError> {
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemFs,FakePipe,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_glob_not".to_owned()))?;
 defer!(t_cleanup(&(root)));
-(std_sys_Fs_make_dir_all(root.to_owned()))?;
+(std_sys_Fs_make_dir_all(&(root)))?;
 let mut names: [String;4] = ["a.txt".to_owned(),"b.TXT".to_owned(),"c.md".to_owned(),"!bang.txt".to_owned()];
 for name in (names).iter().cloned() {
-(std_sys_Fs_write(t_host_join(&(root),&(name)),("hello\n").as_bytes().to_vec()))?;
+(std_sys_Fs_write(&(t_host_join(&(root),&(name))),&(("hello\n").as_bytes().to_vec())))?;
 };
 let (_,_,_,o_plain) = (run_par_dir(&(root),&((argv_opts(&(["--no-ignore".to_owned(),"--sort=path".to_owned(),"-l".to_owned(),"-G".to_owned(),"*.txt".to_owned(),"hello".to_owned()])))?),false,2))?;
 assert!((glob_not_names(&(root),&(o_plain)) == "b.TXT c.md "));
@@ -93,6 +93,6 @@ let (_,_,_,o_bare_bang) = (run_par_dir(&(root),&((argv_opts(&(["--no-ignore".to_
 assert!((glob_not_names(&(root),&(o_bare_bang)) == "!bang.txt a.txt b.TXT c.md "));
 let (_,_,_,o_escaped) = (run_par_dir(&(root),&((argv_opts(&(["--no-ignore".to_owned(),"--sort=path".to_owned(),"-l".to_owned(),"-G".to_owned(),"\\!bang.txt".to_owned(),"hello".to_owned()])))?),false,2))?;
 assert!((glob_not_names(&(root),&(o_escaped)) == "a.txt b.TXT c.md "));
-};;
+}};;
 Ok(())
 }

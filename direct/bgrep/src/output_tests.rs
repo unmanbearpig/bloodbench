@@ -114,7 +114,7 @@ Ok(())
 /// a count argument past u64 fails cleanly and accepts optional leading +
 #[test]
 fn test_output_tests_91() -> Result<(),TestError> {
-let mut ovf1: bool = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut ovf1: bool = match (|| -> Result<_,Fault> { Ok({
 let _ = (count_value("999999999999999999999","-m"))?;
 false
 }) })() {
@@ -124,7 +124,7 @@ Err(Fault::Help)=>{false},
 Err(Fault::Version)=>{false},
 Err(Fault::TypeList)=>{false}
 };
-let mut ovf2: bool = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut ovf2: bool = match (|| -> Result<_,Fault> { Ok({
 let _ = (count_value("18446744073709551616","-m"))?;
 false
 }) })() {
@@ -134,7 +134,7 @@ Err(Fault::Help)=>{false},
 Err(Fault::Version)=>{false},
 Err(Fault::TypeList)=>{false}
 };
-let mut bad_plus: bool = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut bad_plus: bool = match (|| -> Result<_,Fault> { Ok({
 let _ = (count_value("+","-m"))?;
 false
 }) })() {
@@ -144,7 +144,7 @@ Err(Fault::Help)=>{false},
 Err(Fault::Version)=>{false},
 Err(Fault::TypeList)=>{false}
 };
-let mut bad_pp: bool = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut bad_pp: bool = match (|| -> Result<_,Fault> { Ok({
 let _ = (count_value("++1","-m"))?;
 false
 }) })() {
@@ -168,12 +168,12 @@ Ok(())
 #[test]
 fn test_output_tests_104() -> Result<(),TestError> {
 let mut o_bad_bnd: Options = (argv_opts(&(["ab{,3}c".to_owned()])))?;
-assert!((match (|| -> Result<_,Refused> { Ok({
+assert!((match (|| -> Result<_,rx_Refused> { Ok({
 let _ = (Engine_new(&(o_bad_bnd)))?;
 false
 }) })() {
 Ok(value)=>value,
-Err(Refused{..})=>{true}
+Err(rx_Refused{..})=>{true}
 }));
 let mut h: Vec<String> = (literal_hints("ab{0,3}c"))?;
 assert!((((h).len() == 1) && ((h)[0] == "a")));
@@ -187,9 +187,9 @@ Ok(())
 /// a streamed budget keeps its trailing context across a read boundary
 #[test]
 fn test_output_tests_114() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_ctx".to_owned()))?;
-let mut path: String = std_path_join(root.to_owned(),"big.log".to_owned());
+let mut path: String = std_path_join(&(root),"big.log");
 let mut line: Vec<u8> = vec![97u8;63];
 (line).push(10u8);
 let mut hit_line: Vec<u8> = text("hit here");
@@ -209,7 +209,7 @@ let mut ctx_lines: Vec<u8> = text("c1\nc2\nc3\n");
 while ((body).len() < 4500000) {
 (body).extend_from_slice(&((line).as_slice()));
 };
-(std_sys_Fs_write(path.to_owned(),body.clone()))?;
+(std_sys_Fs_write(&(path),&(body)))?;
 let mut opts: Options = Options_new();
 opts.query = "hit here".to_owned();
 opts.fixed = true;
@@ -235,7 +235,7 @@ let mut whole: FileHit = (search_whole(&(path),&(opts),&(e),false,&(want_scratch
 assert!((streamed == (utf8(&((want))))?));
 assert!((hit.matched_lines == whole.matched_lines));
 (std_os_remove_all(root.to_owned()))?;
-};;
+}};;
 Ok(())
 }
 
@@ -320,24 +320,24 @@ Ok(())
 /// color_on queries std.sys.Stdio.is_tty(1) only for ColorMode.Auto
 #[test]
 fn test_output_tests_233() -> Result<(),TestError> {
-{
+{let _layers = layer("std.os.Libc");{
 let mut o: Options = Options_new();
 o.color = std_sys_ColorMode::Auto;
-assert!({
+assert!({let _layers = layer("XtermEnv,FakeTty");{
 color_on(&(o))
-});
-assert!(!(({
+}});
+assert!(!(({let _layers = layer("XtermEnv,FakePipe");{
 color_on(&(o))
-})));
+}})));
 o.color = std_sys_ColorMode::Always;
-assert!({
+assert!({let _layers = layer("EmptyEnv,FakePipe");{
 color_on(&(o))
-});
+}});
 o.color = std_sys_ColorMode::Never;
-assert!(!(({
+assert!(!(({let _layers = layer("XtermEnv,FakeTty");{
 color_on(&(o))
-})));
-};;
+}})));
+}};;
 Ok(())
 }
 
@@ -345,40 +345,40 @@ Ok(())
 /// color_on matches rg --color=auto: NO_COLOR, CLICOLOR=0, TERM, and a pipe beats CLICOLOR_FORCE
 #[test]
 fn test_output_tests_246() -> Result<(),TestError> {
-{
+{let _layers = layer("std.os.Libc");{
 let mut o: Options = Options_new();
 o.color = std_sys_ColorMode::Auto;
-assert!(!(({
+assert!(!(({let _layers = layer("EnvNoColor,FakeTty");{
 color_on(&(o))
-})));
-assert!(!(({
+}})));
+assert!(!(({let _layers = layer("EnvNoColorEmpty,FakeTty");{
 color_on(&(o))
-})));
-assert!(!(({
+}})));
+assert!(!(({let _layers = layer("EnvCliColorZero,FakeTty");{
 color_on(&(o))
-})));
-assert!(!(({
+}})));
+assert!(!(({let _layers = layer("EnvCliColorForce,FakePipe");{
 color_on(&(o))
-})));
-assert!({
+}})));
+assert!({let _layers = layer("EnvCliColorForce,FakeTty");{
 color_on(&(o))
-});
-let mut unset_term_color: bool = {
+}});
+let mut unset_term_color: bool = {let _layers = layer("EmptyEnv,FakeTty");{
 color_on(&(o))
-};
+}};
 assert!((unset_term_color == ((std_os_target_os() == 2u8))));
-assert!(!(({
+assert!(!(({let _layers = layer("EnvTermDumb,FakeTty");{
 color_on(&(o))
-})));
+}})));
 o.color = std_sys_ColorMode::Always;
-assert!({
+assert!({let _layers = layer("EnvNoColor,FakePipe");{
 color_on(&(o))
-});
+}});
 o.color = std_sys_ColorMode::Never;
-assert!(!(({
+assert!(!(({let _layers = layer("XtermEnv,FakeTty");{
 color_on(&(o))
-})));
-};;
+}})));
+}};;
 Ok(())
 }
 
@@ -473,14 +473,14 @@ assert!(((((r_sm.lines).len() == 1) && (((r_sm.lines)[0]).number == 2)) && ((((r
 let mut big: AltPlan = AltPlan_build(&(vec![text("foo"),text("foo-"),text("qux"),text("quux")]),false);
 let mut r_bg: Scan = scan_alternation_plan(&((d_alt).as_slice()),&(big),wf,none);
 assert!(((((r_bg.lines).len() == 1) && (((r_bg.lines)[0]).number == 2)) && ((((r_bg.lines)[0]).matches).len() == 0)));
-let mut m_pre: Matcher = (Matcher_compile_with_unicode("foo[0-9]*".to_owned(),ascii(),true))?;
+let mut m_pre: rx_Matcher = (rx_Matcher_compile_with_unicode("foo[0-9]*",&(rx_ascii()),rx_CompileOptions{word: true,unicode: true,ucp: false,budget: BudgetMode::ConstBounded,longest: false,dialect: Dialect::Default}))?;
 let mut r_pre: Scan = scan_regex_prefix(&((d).as_slice()),&(m_pre),&(None),&((lit_n).as_slice()),false,wf,none);
 assert!(((((r_pre.lines).len() == 1) && (((r_pre.lines)[0]).number == 2)) && ((((r_pre.lines)[0]).matches).len() == 0)));
-let mut m_pf: Matcher = (Matcher_compile_with_unicode("[0-9]{4}-[0-9]{2}-[0-9]{2}".to_owned(),ascii(),true))?;
+let mut m_pf: rx_Matcher = (rx_Matcher_compile_with_unicode("[0-9]{4}-[0-9]{2}-[0-9]{2}",&(rx_ascii()),rx_CompileOptions{word: true,unicode: true,ucp: false,budget: BudgetMode::ConstBounded,longest: false,dialect: Dialect::Default}))?;
 let mut d_pf: Vec<u8> = text("x2026-01-01y\n 2026-01-02 \n");
-let mut r_pf: Scan = scan_regex_prefilter(&((d_pf).as_slice()),&(m_pf),&(None),&(m_pf.prefilter),wf,none);
+let mut r_pf: Scan = scan_regex_prefilter(&((d_pf).as_slice()),&(m_pf),&(None),m_pf.prefilter,wf,none);
 assert!(((((r_pf.lines).len() == 1) && (((r_pf.lines)[0]).number == 2)) && ((((r_pf.lines)[0]).matches).len() == 0)));
-let mut m_ln: Matcher = (Matcher_compile_with_unicode("foo[0-9]*|baz[0-9]*".to_owned(),ascii(),true))?;
+let mut m_ln: rx_Matcher = (rx_Matcher_compile_with_unicode("foo[0-9]*|baz[0-9]*",&(rx_ascii()),rx_CompileOptions{word: true,unicode: true,ucp: false,budget: BudgetMode::ConstBounded,longest: false,dialect: Dialect::Default}))?;
 let mut r_ln: Scan = scan_regex_lines(&((d).as_slice()),&(m_ln),&(None),&(vec![text("foo"),text("baz")]),&(None),false,wf,none);
 assert!(((((r_ln.lines).len() == 1) && (((r_ln.lines)[0]).number == 2)) && ((((r_ln.lines)[0]).matches).len() == 0)));
 let mut r_all: Scan = scan_regex_all(&((d).as_slice()),&(m_pre),&(None),wf,none);
@@ -502,7 +502,7 @@ assert!((((sp_opts.patterns).len() == 1) && ((sp_opts.patterns)[0] == "needle"))
 assert!((((sp_opts.roots).len() == 1) && root_is(&(sp_opts),0,"a.txt")));
 let mut bp_argv: Vec<String> = vec!["--colorsfoo".to_owned(),"needle".to_owned()];
 let mut bm_argv: Vec<String> = vec!["--colors".to_owned()];
-let mut bad_prefix: bool = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut bad_prefix: bool = match (|| -> Result<_,Fault> { Ok({
 let _ = (parse_argv(&((bp_argv).as_slice())))?;
 false
 }) })() {
@@ -510,7 +510,7 @@ Ok(value)=>value,
 Err(Fault::Usage{..})=>{true},
 Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false}
 };
-let mut bad_missing: bool = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut bad_missing: bool = match (|| -> Result<_,Fault> { Ok({
 let _ = (parse_argv(&((bm_argv).as_slice())))?;
 false
 }) })() {
@@ -578,7 +578,7 @@ let mut long_flags: Options = (argv_opts(&(["--text".to_owned(),"--no-filename".
 assert!(((long_flags.text && !(long_flags.with_filename)) && !(long_flags.line_number)));
 let mut dash_last: Options = (argv_opts(&(["-I".to_owned(),"-H".to_owned(),"-N".to_owned(),"-n".to_owned(),"pat".to_owned()])))?;
 assert!((dash_last.with_filename && dash_last.line_number));
-let mut h_short: bool = match (|| -> Result<_,Fault_Help> { Ok({
+let mut h_short: bool = match (|| -> Result<_,Fault> { Ok({
 let _ = (argv_opts(&(["-h".to_owned()])))?;
 false
 }) })() {
@@ -586,7 +586,7 @@ Ok(value)=>value,
 Err(Fault::Help)=>{true},
 Err(Fault::Usage{..}|Fault::Version|Fault::TypeList)=>{false}
 };
-let mut h_long: bool = match (|| -> Result<_,Fault_Help> { Ok({
+let mut h_long: bool = match (|| -> Result<_,Fault> { Ok({
 let _ = (argv_opts(&(["--help".to_owned()])))?;
 false
 }) })() {
@@ -594,7 +594,7 @@ Ok(value)=>value,
 Err(Fault::Help)=>{true},
 Err(Fault::Usage{..}|Fault::Version|Fault::TypeList)=>{false}
 };
-let mut v_short: bool = match (|| -> Result<_,Fault_Version> { Ok({
+let mut v_short: bool = match (|| -> Result<_,Fault> { Ok({
 let _ = (argv_opts(&(["-V".to_owned()])))?;
 false
 }) })() {
@@ -602,7 +602,7 @@ Ok(value)=>value,
 Err(Fault::Version)=>{true},
 Err(Fault::Usage{..}|Fault::Help|Fault::TypeList)=>{false}
 };
-let mut v_long: bool = match (|| -> Result<_,Fault_Version> { Ok({
+let mut v_long: bool = match (|| -> Result<_,Fault> { Ok({
 let _ = (argv_opts(&(["--version".to_owned()])))?;
 false
 }) })() {
@@ -906,26 +906,26 @@ assert!(((whole_out("foo\nbar\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned()
 let mut o_bad_z: Options = (argv_opts(&(["foo\\Z".to_owned()])))?;
 let mut o_bad_y: Options = (argv_opts(&(["\\yfoo".to_owned()])))?;
 let mut o_bad_yy: Options = (argv_opts(&(["\\Yfoo".to_owned()])))?;
-assert!(match (|| -> Result<_,Refused> { Ok({
+assert!(match (|| -> Result<_,rx_Refused> { Ok({
 let _ = (Engine_new(&(o_bad_z)))?;
 false
 }) })() {
 Ok(value)=>value,
-Err(Refused{..})=>{true}
+Err(rx_Refused{..})=>{true}
 });
-assert!(match (|| -> Result<_,Refused> { Ok({
+assert!(match (|| -> Result<_,rx_Refused> { Ok({
 let _ = (Engine_new(&(o_bad_y)))?;
 false
 }) })() {
 Ok(value)=>value,
-Err(Refused{..})=>{true}
+Err(rx_Refused{..})=>{true}
 });
-assert!(match (|| -> Result<_,Refused> { Ok({
+assert!(match (|| -> Result<_,rx_Refused> { Ok({
 let _ = (Engine_new(&(o_bad_yy)))?;
 false
 }) })() {
 Ok(value)=>value,
-Err(Refused{..})=>{true}
+Err(rx_Refused{..})=>{true}
 });;
 Ok(())
 }
@@ -968,7 +968,7 @@ assert!(((whole_out("abc",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-o".t
 assert!(((whole_out("abc\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-o".to_owned(),"$".to_owned()])))?)))? == "\n"));
 assert!(((whole_out("abc",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"--count-matches".to_owned(),"$".to_owned()])))?)))? == "1\n"));
 assert!(((whole_out("abc",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-r".to_owned(),"X".to_owned(),"".to_owned()])))?)))? == "XaXbXc\n"));
-assert!(match (|| -> Result<_,Fault_Usage> { Ok({
+assert!(match (|| -> Result<_,Fault> { Ok({
 let _ = (argv_opts(&(["-j".to_owned(),"99999999999999999999".to_owned(),"a".to_owned()])))?;
 false
 }) })() {
@@ -978,7 +978,7 @@ Err(Fault::Help)=>{false},
 Err(Fault::Version)=>{false},
 Err(Fault::TypeList)=>{false}
 });
-assert!(match (|| -> Result<_,Fault_Usage> { Ok({
+assert!(match (|| -> Result<_,Fault> { Ok({
 let _ = (argv_opts(&(["--colors=".to_owned(),"a".to_owned()])))?;
 false
 }) })() {
@@ -988,7 +988,7 @@ Err(Fault::Help)=>{false},
 Err(Fault::Version)=>{false},
 Err(Fault::TypeList)=>{false}
 });
-assert!(match (|| -> Result<_,Fault_Usage> { Ok({
+assert!(match (|| -> Result<_,Fault> { Ok({
 let _ = (argv_opts(&(["--colors".to_owned(),"".to_owned(),"a".to_owned()])))?;
 false
 }) })() {
@@ -998,7 +998,7 @@ Err(Fault::Help)=>{false},
 Err(Fault::Version)=>{false},
 Err(Fault::TypeList)=>{false}
 });
-assert!(match (|| -> Result<_,Fault_Usage> { Ok({
+assert!(match (|| -> Result<_,Fault> { Ok({
 let _ = (argv_opts(&(["-g".to_owned(),"[z-a]".to_owned(),"a".to_owned()])))?;
 false
 }) })() {
@@ -1008,7 +1008,7 @@ Err(Fault::Help)=>{false},
 Err(Fault::Version)=>{false},
 Err(Fault::TypeList)=>{false}
 });
-assert!(match (|| -> Result<_,Fault_Usage> { Ok({
+assert!(match (|| -> Result<_,Fault> { Ok({
 let _ = (argv_opts(&(["-g".to_owned(),"[unclosed".to_owned(),"a".to_owned()])))?;
 false
 }) })() {
@@ -1018,7 +1018,7 @@ Err(Fault::Help)=>{false},
 Err(Fault::Version)=>{false},
 Err(Fault::TypeList)=>{false}
 });
-assert!(match (|| -> Result<_,Fault_Usage> { Ok({
+assert!(match (|| -> Result<_,Fault> { Ok({
 let _ = (argv_opts(&(["-g".to_owned(),"{a,b".to_owned(),"a".to_owned()])))?;
 false
 }) })() {
@@ -1028,7 +1028,7 @@ Err(Fault::Help)=>{false},
 Err(Fault::Version)=>{false},
 Err(Fault::TypeList)=>{false}
 });
-assert!(match (|| -> Result<_,Fault_Usage> { Ok({
+assert!(match (|| -> Result<_,Fault> { Ok({
 let _ = (argv_opts(&(["-g".to_owned(),"a,b}".to_owned(),"a".to_owned()])))?;
 false
 }) })() {
@@ -1038,7 +1038,7 @@ Err(Fault::Help)=>{false},
 Err(Fault::Version)=>{false},
 Err(Fault::TypeList)=>{false}
 });
-assert!(match (|| -> Result<_,Fault_Usage> { Ok({
+assert!(match (|| -> Result<_,Fault> { Ok({
 let _ = (argv_opts(&(["-g".to_owned(),"foo\\".to_owned(),"a".to_owned()])))?;
 false
 }) })() {
@@ -1049,8 +1049,8 @@ Err(Fault::Version)=>{false},
 Err(Fault::TypeList)=>{false}
 });
 assert!(((((argv_opts(&(["-g".to_owned(),"[]a]".to_owned(),"-g".to_owned(),"[a-]".to_owned(),"-g".to_owned(),"[-a]".to_owned(),"-g".to_owned(),"".to_owned(),"a".to_owned()])))?).globs).len() == 4));
-assert!((fmt_errno_msg(("/x").as_bytes(),std_os::EACCES)).starts_with("bgrep: /x: "));
-assert!(!((fmt_errno_msg(("/x").as_bytes(),std_os::EACCES)).contains("errno ")));
+assert!((fmt_errno_msg(("/x").as_bytes(),sys::EACCES)).starts_with("bgrep: /x: "));
+assert!(!((fmt_errno_msg(("/x").as_bytes(),sys::EACCES)).contains("errno ")));
 assert!((HELP_TEXT).contains("never, always, auto, or ansi"));
 assert!((HELP_TEXT).contains("-uuu binary"));;
 Ok(())
@@ -1060,7 +1060,7 @@ Ok(())
 /// regression: -t/--type, -T/--type-not, --type-list, and streaming -v invert parity
 #[test]
 fn test_output_tests_794() -> Result<(),TestError> {
-let mut tl_err: bool = match (|| -> Result<_,Fault_TypeList> { Ok({
+let mut tl_err: bool = match (|| -> Result<_,Fault> { Ok({
 let _ = (argv_opts(&(["--type-list".to_owned()])))?;
 false
 }) })() {
@@ -1073,7 +1073,7 @@ Err(Fault::Usage{..})=>{false}
 assert!(tl_err);
 let mut tl: String = format_type_list();
 assert!((((tl).contains("blood: *.blood") && (tl).contains("rust: *.rs")) && (tl).contains("ts: *.cts, *.mts, *.ts, *.tsx")));
-let mut bad_t: bool = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut bad_t: bool = match (|| -> Result<_,Fault> { Ok({
 let _ = (argv_opts(&(["-t".to_owned(),"not_a_real_type_xyz".to_owned(),"foo".to_owned()])))?;
 false
 }) })() {
@@ -1084,22 +1084,22 @@ Err(Fault::Version)=>{false},
 Err(Fault::TypeList)=>{false}
 };
 assert!(bad_t);
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemFs,std.os.Libc,FakePipe,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_types".to_owned()))?;
 defer!(t_cleanup(&(root)));
-(std_sys_Fs_write(std_path_join(root.to_owned(),"a.rs".to_owned()),("HIT\n").as_bytes().to_vec()))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"b.blood".to_owned()),("HIT\n").as_bytes().to_vec()))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"c.py".to_owned()),("HIT\n").as_bytes().to_vec()))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"d.h".to_owned()),("HIT\n").as_bytes().to_vec()))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"e.c".to_owned()),("HIT\n").as_bytes().to_vec()))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"Dockerfile.dev".to_owned()),("HIT\n").as_bytes().to_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"a.rs")),&(("HIT\n").as_bytes().to_vec())))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"b.blood")),&(("HIT\n").as_bytes().to_vec())))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"c.py")),&(("HIT\n").as_bytes().to_vec())))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"d.h")),&(("HIT\n").as_bytes().to_vec())))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"e.c")),&(("HIT\n").as_bytes().to_vec())))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"Dockerfile.dev")),&(("HIT\n").as_bytes().to_vec())))?;
 let (m1,_,_,o1) = (run_par_dir(&(root),&((argv_opts(&(["-t".to_owned(),"rs".to_owned(),"-tblood".to_owned(),"HIT".to_owned()])))?),false,2))?;
 assert!((((m1 && (o1).contains("a.rs")) && (o1).contains("b.blood")) && !((o1).contains("c.py"))));
 let (m2,_,_,o2) = (run_par_dir(&(root),&((argv_opts(&(["--type=c".to_owned(),"--type-not=h".to_owned(),"HIT".to_owned()])))?),false,2))?;
 assert!(((m2 && (o2).contains("e.c")) && !((o2).contains("d.h"))));
 let (m3,_,_,o3) = (run_par_dir(&(root),&((argv_opts(&(["-tdocker".to_owned(),"--sort=none".to_owned(),"HIT".to_owned()])))?),false,2))?;
 assert!(((m3 && (o3).contains("Dockerfile.dev")) && !((o3).contains("a.rs"))));
-};
+}};
 let mut big_v: Bytes = Vec::<u8>::new();
 for i in 0..40 {
 if ((i % 5) == 0) {
@@ -1254,10 +1254,10 @@ assert!((glob_prefix_with_cwd("././apps/bgrep/","") == "apps/bgrep"));
 let mut gp_under: String = make_glob_parent(&(glob_prefix_with_cwd("/work/repo/apps/bgrep/","/work/repo")),("").as_bytes());
 let mut gs1: walk_EntryScratch = walk_EntryScratch_new();
 let mut o_g1: Options = (argv_opts(&(["-g".to_owned(),"apps/bgrep/cli.blood".to_owned(),"x".to_owned()])))?;
-assert!(walk_allowed_entry((o_g1.globs).as_slice(),gp_under.to_owned(),"cli.blood".to_owned(),::File,gs1.clone()));
+assert!(walk_allowed_entry(&((o_g1.globs).as_slice()),(gp_under).as_bytes(),("cli.blood").as_bytes(),walk_EntryKind::File,&mut (gs1)));
 let mut o_g2: Options = (argv_opts(&(["-g".to_owned(),"/cli.blood".to_owned(),"x".to_owned()])))?;
-(gs1).reset();
-assert!(!(walk_allowed_entry((o_g2.globs).as_slice(),gp_under.to_owned(),"cli.blood".to_owned(),::File,gs1.clone())));
+walk_EntryScratch_reset(&mut (gs1));
+assert!(!(walk_allowed_entry(&((o_g2.globs).as_slice()),(gp_under).as_bytes(),("cli.blood").as_bytes(),walk_EntryKind::File,&mut (gs1))));
 let mut o_vbr: Options = (argv_opts(&(["--vimgrep".to_owned(),"-b".to_owned(),"-r".to_owned(),"X".to_owned(),"foo".to_owned()])))?;
 apply_output_defaults(&mut (o_vbr),OutputEnv{stdout_tty: false,single_file: false,sole_stdin: false});
 assert!(((whole_out("ééfoo bar foo\n",&(o_vbr)))? == "a.txt:1:5:4:ééX bar X\na.txt:1:11:10:ééX bar X\n"));
@@ -1418,9 +1418,9 @@ assert!((t_dp_for((".\\a\\b.txt").as_bytes(),true,0u8) == ".\\a\\b.txt"));
 assert!((t_dp_for((".\\a\\b.txt").as_bytes(),true,2u8) == "a\\b.txt"));
 assert!((t_dp_for((".\\a\\b.txt").as_bytes(),false,2u8) == ".\\a\\b.txt"));
 if (std_os_target_os() != 2u8) {
-assert!({
+assert!({let _layers = layer("std.os.Libc");{
 std_sys_enable_vt_out()
-});
+}});
 };;
 Ok(())
 }
@@ -1429,13 +1429,13 @@ Ok(())
 /// regression: --crlf terminates -c, --count-matches, and -l records with CRLF
 #[test]
 fn test_output_tests_1153() -> Result<(),TestError> {
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemFs,std.sys.SystemStdio,std.os.Libc,EmptyEnv,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_crlf".to_owned()))?;
 defer!({
-let _ = std_sys_Fs_remove_tree(root.to_owned())
+let _ = std_sys_Fs_remove_tree(&(root));
 });
 let mut f: String = t_host_join(&(root),"c.txt");
-(std_sys_Fs_write(f.to_owned(),text("x\r\nneedle\r\n")))?;
+(std_sys_Fs_write(&(f),&(text("x\r\nneedle\r\n"))))?;
 let mut scratch: Bytes = Vec::<u8>::with_capacity(READ_BLOCK);
 let mut sink: Bytes = Vec::<u8>::new();
 let mut ctx: Ctx = Ctx_new(0,0);
@@ -1450,7 +1450,7 @@ let (m_l,err_l,_t,out_l): (bool,bool,Totals,String) = (run_par_dir(&((root).to_o
 assert!(((m_l && !(err_l)) && (out_l == format!("{}\r\n",f))));
 let (m_f,err_f,_tf,out_f): (bool,bool,Totals,String) = (run_par_dir(&(root),&((argv_opts(&(["--crlf".to_owned(),"--files".to_owned()])))?),false,1))?;
 assert!(((m_f && !(err_f)) && (out_f == format!("{}\n",f))));
-};;
+}};;
 Ok(())
 }
 
@@ -1590,7 +1590,7 @@ Ok(())
 }
 
 // apps/bgrep/output_tests.blood:1326
-pub fn cli_run_slice(mut args: &[String],mut input: &str,mut path: &str,mut single_file: bool) -> Result<(FileHit,String),Fault,Refused,std_os_Errno,NotFound> {
+pub fn cli_run_slice(mut args: &[String],mut input: &str,mut path: &str,mut single_file: bool) -> Result<(FileHit,String),Many> {
 Ok({let mut opts: Options = (argv_opts(&(args)))?;
 apply_output_defaults(&mut (opts),OutputEnv{stdout_tty: false,single_file: single_file,sole_stdin: false});
 let mut e: Engine = (Engine_new(&(opts)))?;
@@ -1608,7 +1608,7 @@ let mut hit: FileHit = (search_slice((path).as_bytes(),&(opts),&(e),color,&((dat
 }
 
 // apps/bgrep/output_tests.blood:1343
-pub fn cli_dir_list(mut root: &str,mut args: &[String]) -> Result<(bool,String),Fault,Refused,std_os_Errno> {
+pub fn cli_dir_list(mut root: &str,mut args: &[String]) -> Result<(bool,String),Many> {
 Ok({let mut opts: Options = (argv_opts(&(args)))?;
 apply_output_defaults(&mut (opts),OutputEnv{stdout_tty: false,single_file: false,sole_stdin: false});
 let mut totals: Totals = Totals{searches: 0,matched_files: 0,bytes: 0,lines: 0,matches: 0,bytes_printed: 0,elapsed_ns: 0};
@@ -1741,7 +1741,7 @@ let (h_nc,o_nc) = (cli_run_slice(&(["--no-config".to_owned(),"--auto-hybrid-rege
 assert!((h_nc.matched && (o_nc == "foo\n")));
 let (h_ea,o_ea) = (cli_run_slice(&(["--engine".to_owned(),"auto".to_owned(),"-o".to_owned(),"(?<=foo)\\d+".to_owned()]),"foo99\n","f.txt",true))?;
 assert!((h_ea.matched && (o_ea == "99\n")));
-let mut bad_eng: bool = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut bad_eng: bool = match (|| -> Result<_,Fault> { Ok({
 let _ = (argv_opts(&(["--engine".to_owned(),"bogus".to_owned(),"foo".to_owned()])))?;
 false
 }) })() {
@@ -1767,13 +1767,13 @@ let (hcm2,ocm2) = (cli_run_slice(&(["--count-matches".to_owned(),"--include-zero
 assert!((hcm2.matched && (ocm2 == "a.txt:2\n")));
 let (hu0,ou0) = (cli_run_slice(&(["-U".to_owned(),"-c".to_owned(),"--include-zero".to_owned(),"foo\\nbar".to_owned()]),"hello\nworld\n","a.txt",false))?;
 assert!((!(hu0.matched) && (ou0 == "a.txt:0\n")));
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemFs,std.os.Libc,FakePipe,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_top8_iz".to_owned()))?;
 defer!(t_cleanup(&(root)));
-(std_sys_Fs_write(std_path_join(root.to_owned(),"a.txt".to_owned()),("hello\n").as_bytes().to_vec()))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"b.txt".to_owned()),("world\n").as_bytes().to_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"a.txt")),&(("hello\n").as_bytes().to_vec())))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"b.txt")),&(("world\n").as_bytes().to_vec())))?;
 let mut bin: Vec<u8> = vec![97u8,0u8,98u8,10u8];
-(std_sys_Fs_write(std_path_join(root.to_owned(),"bin.dat".to_owned()),bin.clone()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"bin.dat")),&(bin)))?;
 let mut opts: Options = (argv_opts(&(["-c".to_owned(),"--include-zero".to_owned(),"hello".to_owned(),(root).to_owned()])))?;
 apply_output_defaults(&mut (opts),OutputEnv{stdout_tty: false,single_file: false,sole_stdin: false});
 let mut tot: Totals = Totals{searches: 0,matched_files: 0,bytes: 0,lines: 0,matches: 0,bytes_printed: 0,elapsed_ns: 0};
@@ -1783,7 +1783,7 @@ let mut res: ParDirOutcome = (par_search_dir((root).as_bytes(),RootPrefix::Keep,
 let mut out: String = String::from_utf8_lossy(&((sink).as_slice())).into_owned();
 assert!(res.matched);
 assert!((((out).contains("a.txt:1\n") && (out).contains("b.txt:0\n")) && !((out).contains("bin.dat"))));
-};;
+}};;
 Ok(())
 }
 
@@ -1909,20 +1909,20 @@ let (_,o_nb) = (cli_run_slice(&(["-U".to_owned(),"-n".to_owned(),"-b".to_owned()
 assert!((o_nb == "1:0:123456alpha\n2:12:line2 beta\n"));
 let (_,o_eol) = (cli_run_slice(&(["[0-9](?!\\s)".to_owned()]),"x1\ny2 \nz3\n","eol.txt",true))?;
 assert!((o_eol == "x1\nz3\n"));
-assert!(matches!(pcre_literal_nl_at("[[a-z]--[x]]".to_owned()),None));
-assert!(matches!(pcre_literal_nl_at("[^a[b]\n]".to_owned()),Some(6)));
-assert!(matches!(pcre_literal_nl_at("[^a[b\n]".to_owned()),None));
-assert!(matches!(pcre_literal_nl_at("(?x) foo # comment\n bar".to_owned()),None));
-{
+assert!(matches!(rx_pcre_literal_nl_at("[[a-z]--[x]]"),None));
+assert!(matches!(rx_pcre_literal_nl_at("[^a[b]\n]"),Some(6)));
+assert!(matches!(rx_pcre_literal_nl_at("[^a[b\n]"),None));
+assert!(matches!(rx_pcre_literal_nl_at("(?x) foo # comment\n bar"),None));
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,FakePipe,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_pass2".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut p_bin: String = std_path_join(root.to_owned(),"ml_bin.bin".to_owned());
+let mut p_bin: String = std_path_join(&(root),"ml_bin.bin");
 let mut bin_bytes: Vec<u8> = ("pre1\npre2\nfoo\nbar\n").as_bytes().to_vec();
 (bin_bytes).push(0u8);
 for b in (("after_nul\nfoo\nbar\n").as_bytes().to_vec()).iter().cloned() {
 (bin_bytes).push(b);
 };
-(std_sys_Fs_write(p_bin.to_owned(),bin_bytes.clone()))?;
+(std_sys_Fs_write(&(p_bin),&(bin_bytes)))?;
 let mut o_bj: Options = (argv_opts(&(["-U".to_owned(),"--json".to_owned(),"foo\\nbar".to_owned(),(p_bin).to_owned()])))?;
 apply_output_defaults(&mut (o_bj),OutputEnv{stdout_tty: false,single_file: true,sole_stdin: false});
 let mut scratch: Bytes = Vec::<u8>::new();
@@ -1935,12 +1935,12 @@ assert!((js_out).contains("\"line_number\":3"));
 assert!((js_out).contains("\"line_number\":6"));
 assert!((js_out).contains("\"binary_offset\":18"));
 assert!((js_out).contains("\"bytes_searched\":18"));
-let mut tdir: String = std_path_join(root.to_owned(),"tdir".to_owned());
+let mut tdir: String = std_path_join(&(root),"tdir");
 (std_sys_Fs_create_dir(tdir.to_owned()))?;
-(std_sys_Fs_write(std_path_join(tdir.to_owned(),"a.html".to_owned()),("needle\n").as_bytes().to_vec()))?;
-(std_sys_Fs_write(std_path_join(tdir.to_owned(),"b.css".to_owned()),("needle\n").as_bytes().to_vec()))?;
-(std_sys_Fs_write(std_path_join(tdir.to_owned(),"c.rs".to_owned()),("needle\n").as_bytes().to_vec()))?;
-(std_sys_Fs_write(std_path_join(tdir.to_owned(),"d.unknownext".to_owned()),("needle\n").as_bytes().to_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(tdir),"a.html")),&(("needle\n").as_bytes().to_vec())))?;
+(std_sys_Fs_write(&(std_path_join(&(tdir),"b.css")),&(("needle\n").as_bytes().to_vec())))?;
+(std_sys_Fs_write(&(std_path_join(&(tdir),"c.rs")),&(("needle\n").as_bytes().to_vec())))?;
+(std_sys_Fs_write(&(std_path_join(&(tdir),"d.unknownext")),&(("needle\n").as_bytes().to_vec())))?;
 let mut o_web2: Options = (argv_opts(&(["--type-add".to_owned(),"web2:include:html,css".to_owned(),"-t".to_owned(),"web2".to_owned(),"needle".to_owned(),(tdir).to_owned()])))?;
 assert!(type_filter_allows_bytes(&(o_web2.types),("a.html").as_bytes()));
 assert!(type_filter_allows_bytes(&(o_web2.types),("b.css").as_bytes()));
@@ -1953,9 +1953,9 @@ assert!(!(type_filter_allows_bytes(&(o_tall.types),("d.unknownext").as_bytes()))
 let mut o_notall: Options = (argv_opts(&(["-T".to_owned(),"all".to_owned(),"--files".to_owned(),(tdir).to_owned()])))?;
 assert!(!(type_filter_allows_bytes(&(o_notall.types),("a.html").as_bytes())));
 assert!(type_filter_allows_bytes(&(o_notall.types),("d.unknownext").as_bytes()));
-let mut p_l1: String = std_path_join(root.to_owned(),"l1.txt".to_owned());
+let mut p_l1: String = std_path_join(&(root),"l1.txt");
 let mut l1_raw: Vec<u8> = vec![0x80u8,10u8];
-(std_sys_Fs_write(p_l1.to_owned(),l1_raw.clone()))?;
+(std_sys_Fs_write(&(p_l1),&(l1_raw)))?;
 (sink).clear();
 let mut o_l1: Options = (argv_opts(&(["-E".to_owned(),"latin1".to_owned(),"€".to_owned(),(p_l1).to_owned()])))?;
 apply_output_defaults(&mut (o_l1),OutputEnv{stdout_tty: false,single_file: true,sole_stdin: false});
@@ -1966,23 +1966,23 @@ let mut o_asc: Options = (argv_opts(&(["-E".to_owned(),"ascii".to_owned(),"€".
 apply_output_defaults(&mut (o_asc),OutputEnv{stdout_tty: false,single_file: true,sole_stdin: false});
 let mut h_asc: FileHit = (search_file((p_l1).as_bytes(),&(o_asc),&((Engine_new(&(o_asc)))?),false,PathOrigin::Explicit,&mut (scratch),&mut (sink),&mut (ctx),SinkMode::Buffer))?;
 assert!((h_asc.matched && (String::from_utf8_lossy(&((sink).as_slice())).into_owned() == "€\n")));
-let mut p_badu8: String = std_path_join(root.to_owned(),"bad_u8.txt".to_owned());
+let mut p_badu8: String = std_path_join(&(root),"bad_u8.txt");
 let mut bad_raw: Vec<u8> = vec![111u8,107u8,0xFFu8,0x80u8,104u8,105u8,116u8,10u8];
-(std_sys_Fs_write(p_badu8.to_owned(),bad_raw.clone()))?;
+(std_sys_Fs_write(&(p_badu8),&(bad_raw)))?;
 (sink).clear();
 let mut o_u8: Options = (argv_opts(&(["-E".to_owned(),"utf-8".to_owned(),"hit".to_owned(),(p_badu8).to_owned()])))?;
 apply_output_defaults(&mut (o_u8),OutputEnv{stdout_tty: false,single_file: true,sole_stdin: false});
 let mut h_u8: FileHit = (search_file((p_badu8).as_bytes(),&(o_u8),&((Engine_new(&(o_u8)))?),false,PathOrigin::Explicit,&mut (scratch),&mut (sink),&mut (ctx),SinkMode::Buffer))?;
 assert!((h_u8.matched && (String::from_utf8_lossy(&((sink).as_slice())).into_owned() == "ok\u{FFFD}\u{FFFD}hit\n")));
-let mut p_be: String = std_path_join(root.to_owned(),"bom_be.txt".to_owned());
+let mut p_be: String = std_path_join(&(root),"bom_be.txt");
 let mut be_raw: Vec<u8> = vec![0xFEu8,0xFFu8,0u8,104u8,0u8,105u8,0u8,10u8];
-(std_sys_Fs_write(p_be.to_owned(),be_raw.clone()))?;
+(std_sys_Fs_write(&(p_be),&(be_raw)))?;
 (sink).clear();
 let mut o_be: Options = (argv_opts(&(["-E".to_owned(),"utf-16le".to_owned(),"hi".to_owned(),(p_be).to_owned()])))?;
 apply_output_defaults(&mut (o_be),OutputEnv{stdout_tty: false,single_file: true,sole_stdin: false});
 let mut h_be: FileHit = (search_file((p_be).as_bytes(),&(o_be),&((Engine_new(&(o_be)))?),false,PathOrigin::Explicit,&mut (scratch),&mut (sink),&mut (ctx),SinkMode::Buffer))?;
 assert!((h_be.matched && (String::from_utf8_lossy(&((sink).as_slice())).into_owned() == "hi\n")));
-};;
+}};;
 Ok(())
 }
 
@@ -2019,20 +2019,20 @@ Ok(())
 #[test]
 fn test_output_tests_1821() -> Result<(),TestError> {
 let mut o_k1: Options = (argv_opts(&(["-P".to_owned(),"-o".to_owned(),"ab(?=cd\\K)c".to_owned()])))?;
-assert!((match (|| -> Result<_,Refused> { Ok({
+assert!((match (|| -> Result<_,rx_Refused> { Ok({
 let _ = (Engine_new(&(o_k1)))?;
 false
 }) })() {
 Ok(value)=>value,
-Err(Refused{..})=>{true}
+Err(rx_Refused{..})=>{true}
 }));
 let mut o_k2: Options = (argv_opts(&(["-P".to_owned(),"-o".to_owned(),"(?=a\\K)".to_owned()])))?;
-assert!((match (|| -> Result<_,Refused> { Ok({
+assert!((match (|| -> Result<_,rx_Refused> { Ok({
 let _ = (Engine_new(&(o_k2)))?;
 false
 }) })() {
 Ok(value)=>value,
-Err(Refused{..})=>{true}
+Err(rx_Refused{..})=>{true}
 }));
 let (h_p02,o_p02) = (cli_run_slice(&(["-P".to_owned(),"x_{20}y(?=z)".to_owned()]),"x____________________yz\n","p02.txt",true))?;
 assert!((h_p02.matched && (o_p02 == "x____________________yz\n")));
@@ -2060,16 +2060,16 @@ let (h_p22a,o_p22a) = (cli_run_slice(&(["-P".to_owned(),"-r".to_owned(),"[$1]".t
 assert!((h_p22a.matched && (o_p22a == "aa[a]aa[]\n")));
 let (h_p22b,o_p22b) = (cli_run_slice(&(["-P".to_owned(),"-r".to_owned(),"[$1]".to_owned(),"(?:(a)b\\K|(b)?(?=a))".to_owned()]),"aba\n","p22.txt",true))?;
 assert!((h_p22b.matched && (o_p22b == "ab[a]a\n")));
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,FakePipe,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_pass3".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut p_nul: String = std_path_join(root.to_owned(),"nul_ml.dat".to_owned());
+let mut p_nul: String = std_path_join(&(root),"nul_ml.dat");
 let mut raw_nul: Vec<u8> = ("foo").as_bytes().to_vec();
 (raw_nul).push(0u8);
 for b in (("bar\nbaz\n").as_bytes().to_vec()).iter().cloned() {
 (raw_nul).push(b);
 };
-(std_sys_Fs_write(p_nul.to_owned(),raw_nul.clone()))?;
+(std_sys_Fs_write(&(p_nul),&(raw_nul)))?;
 let mut scratch: Bytes = Vec::<u8>::new();
 let mut sink: Bytes = Vec::<u8>::new();
 let mut ctx: Ctx = Ctx_new(0,0);
@@ -2098,7 +2098,7 @@ let mut o_ha: Options = (argv_opts(&(["-U".to_owned(),"-a".to_owned(),"bar\\nbaz
 apply_output_defaults(&mut (o_ha),OutputEnv{stdout_tty: false,single_file: true,sole_stdin: false});
 let mut h_ha: FileHit = (search_file((p_nul).as_bytes(),&(o_ha),&((Engine_new(&(o_ha)))?),false,PathOrigin::Explicit,&mut (scratch),&mut (sink),&mut (ctx),SinkMode::Buffer))?;
 assert!((h_ha.matched && ((sink).len() == 12)));
-};;
+}};;
 Ok(())
 }
 
@@ -2117,7 +2117,7 @@ if (colon > 0) {
 };
 assert!(((listed).len() == 249));
 for name in (names).iter().cloned() {
-assert!((listed).contains(name.to_owned()));
+assert!((listed).contains(&(name.to_owned())));
 let _ = (argv_opts(&(["-t".to_owned(),(name).to_owned(),"needle".to_owned()])))?;
 };
 assert!((tl).contains("jsonl: *.jsonl"));
@@ -2209,12 +2209,12 @@ Ok(())
 /// p1: a refused stdout write is the documented I/O status 2, EPIPE included
 #[test]
 fn test_output_tests_2027() -> Result<(),TestError> {
-{
-assert!((errno_exit(std_os::EPIPE) == 2u8));;
-};
-{
-assert!((errno_exit(std_os::ENOSPC) == 2u8));;
-};;
+{let _layers = layer("std.sys.Stdio.BrokenPipe,std.os.Libc");{
+assert!((errno_exit(sys::EPIPE) == 2u8));;
+}};
+{let _layers = layer("std.sys.Stdio.Full,std.os.Libc");{
+assert!((errno_exit(sys::ENOSPC) == 2u8));;
+}};;
 Ok(())
 }
 
@@ -2222,13 +2222,13 @@ Ok(())
 pub fn flags_repeat(mut ch: &str,mut n: usize) -> String {
 let mut out: String = String::with_capacity(n);
 for _i in 0..n {
-(out).push_str(&(ch));
+(out).push_str(ch);
 };
 out.to_owned()
 }
 
 // apps/bgrep/output_tests.blood:2047
-pub fn flags_sorted(mut args: &Vec<String>) -> Result<(bool,String),Fault,Refused,std_os_Errno,NotFound> {
+pub fn flags_sorted(mut args: &Vec<String>) -> Result<(bool,String),Many> {
 Ok({let mut opts: Options = (t_opts(&((*args))))?;
 let mut totals: Totals = Totals{searches: 0,matched_files: 0,bytes: 0,lines: 0,matches: 0,bytes_printed: 0,elapsed_ns: 0};
 let mut sink: Bytes = Vec::<u8>::new();
@@ -2239,68 +2239,68 @@ let mut out: TimeSortOutcome = (search_time_sorted(&(opts),&((Engine_new(&(opts)
 }
 
 // apps/bgrep/output_tests.blood:2058
-pub fn flags_touch(mut path: &str,mut stamp: &str) -> Result<(),std_sys_IoError> {
+pub fn flags_touch(mut path: &str,mut stamp: &str) -> Result<(),IoError> {
 Ok({if (std_os_target_os() == 2u8) {
-let mut cmd: std_sys_Command = std_sys_command("powershell".to_owned());
-std_sys_arg(&mut (cmd),"-NoProfile".to_owned());
-std_sys_arg(&mut (cmd),"-NonInteractive".to_owned());
-std_sys_arg(&mut (cmd),"-Command".to_owned());
-std_sys_arg(&mut (cmd),format!("(Get-Item -LiteralPath '{}').LastWriteTimeUtc = [datetime]::ParseExact('{}', 'yyyyMMddHHmm', $null)",path,stamp));
+let mut cmd: std_sys_Command = std_sys_command("powershell");
+std_sys_arg(&mut (cmd),"-NoProfile");
+std_sys_arg(&mut (cmd),"-NonInteractive");
+std_sys_arg(&mut (cmd),"-Command");
+std_sys_arg(&mut (cmd),&(format!("(Get-Item -LiteralPath '{}').LastWriteTimeUtc = [datetime]::ParseExact('{}', 'yyyyMMddHHmm', $null)",path,stamp)));
 let mut outs: Vec<std_sys_Output> = (std_sys_run_batch([cmd.clone()],1))?;
 if (((outs).len() != 1) || !((matches!(((outs)[0]).status,std_sys_Exit::Code{code: 0u8})))) {
-return Err(std_sys::IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
+return Err(IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
 };
 return Ok(());
 };
-let mut cmd: std_sys_Command = std_sys_command("touch".to_owned());
-std_sys_arg(&mut (cmd),"-t".to_owned());
-std_sys_arg(&mut (cmd),stamp.to_owned());
-std_sys_arg(&mut (cmd),path.to_owned());
+let mut cmd: std_sys_Command = std_sys_command("touch");
+std_sys_arg(&mut (cmd),"-t");
+std_sys_arg(&mut (cmd),stamp);
+std_sys_arg(&mut (cmd),path);
 let mut outs: Vec<std_sys_Output> = (std_sys_run_batch([cmd.clone()],1))?;
 if (((outs).len() != 1) || !((matches!(((outs)[0]).status,std_sys_Exit::Code{code: 0u8})))) {
-return Err(std_sys::IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
+return Err(IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
 };})
 }
 
 // apps/bgrep/output_tests.blood:2084
-pub fn flags_stamp_times(mut path: &str,mut created: &str,mut modified: &str,mut accessed: &str) -> Result<(),std_sys_IoError> {
+pub fn flags_stamp_times(mut path: &str,mut created: &str,mut modified: &str,mut accessed: &str) -> Result<(),IoError> {
 Ok({if (std_os_target_os() == 2u8) {
-let mut cmd: std_sys_Command = std_sys_command("powershell".to_owned());
-std_sys_arg(&mut (cmd),"-NoProfile".to_owned());
-std_sys_arg(&mut (cmd),"-NonInteractive".to_owned());
-std_sys_arg(&mut (cmd),"-Command".to_owned());
-std_sys_arg(&mut (cmd),format!("$it = Get-Item -LiteralPath '{}'; $it.CreationTimeUtc = [datetime]::ParseExact('{}', 'yyyyMMddHHmm', $null); $it.LastWriteTimeUtc = [datetime]::ParseExact('{}', 'yyyyMMddHHmm', $null); $it.LastAccessTimeUtc = [datetime]::ParseExact('{}', 'yyyyMMddHHmm', $null)",path,created,modified,accessed));
+let mut cmd: std_sys_Command = std_sys_command("powershell");
+std_sys_arg(&mut (cmd),"-NoProfile");
+std_sys_arg(&mut (cmd),"-NonInteractive");
+std_sys_arg(&mut (cmd),"-Command");
+std_sys_arg(&mut (cmd),&(format!("$it = Get-Item -LiteralPath '{}'; $it.CreationTimeUtc = [datetime]::ParseExact('{}', 'yyyyMMddHHmm', $null); $it.LastWriteTimeUtc = [datetime]::ParseExact('{}', 'yyyyMMddHHmm', $null); $it.LastAccessTimeUtc = [datetime]::ParseExact('{}', 'yyyyMMddHHmm', $null)",path,created,modified,accessed)));
 let mut outs: Vec<std_sys_Output> = (std_sys_run_batch([cmd.clone()],1))?;
 if (((outs).len() != 1) || !((matches!(((outs)[0]).status,std_sys_Exit::Code{code: 0u8})))) {
-return Err(std_sys::IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
+return Err(IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
 };
 return Ok(());
 };
-let mut c1: std_sys_Command = std_sys_command("touch".to_owned());
-std_sys_arg(&mut (c1),"-t".to_owned());
-std_sys_arg(&mut (c1),created.to_owned());
-std_sys_arg(&mut (c1),path.to_owned());
+let mut c1: std_sys_Command = std_sys_command("touch");
+std_sys_arg(&mut (c1),"-t");
+std_sys_arg(&mut (c1),created);
+std_sys_arg(&mut (c1),path);
 let mut outs1: Vec<std_sys_Output> = (std_sys_run_batch([c1.clone()],1))?;
 if (((outs1).len() != 1) || !((matches!(((outs1)[0]).status,std_sys_Exit::Code{code: 0u8})))) {
-return Err(std_sys::IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
+return Err(IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
 };
-let mut c2: std_sys_Command = std_sys_command("touch".to_owned());
-std_sys_arg(&mut (c2),"-m".to_owned());
-std_sys_arg(&mut (c2),"-t".to_owned());
-std_sys_arg(&mut (c2),modified.to_owned());
-std_sys_arg(&mut (c2),path.to_owned());
+let mut c2: std_sys_Command = std_sys_command("touch");
+std_sys_arg(&mut (c2),"-m");
+std_sys_arg(&mut (c2),"-t");
+std_sys_arg(&mut (c2),modified);
+std_sys_arg(&mut (c2),path);
 let mut outs2: Vec<std_sys_Output> = (std_sys_run_batch([c2.clone()],1))?;
 if (((outs2).len() != 1) || !((matches!(((outs2)[0]).status,std_sys_Exit::Code{code: 0u8})))) {
-return Err(std_sys::IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
+return Err(IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
 };
-let mut c3: std_sys_Command = std_sys_command("touch".to_owned());
-std_sys_arg(&mut (c3),"-a".to_owned());
-std_sys_arg(&mut (c3),"-t".to_owned());
-std_sys_arg(&mut (c3),accessed.to_owned());
-std_sys_arg(&mut (c3),path.to_owned());
+let mut c3: std_sys_Command = std_sys_command("touch");
+std_sys_arg(&mut (c3),"-a");
+std_sys_arg(&mut (c3),"-t");
+std_sys_arg(&mut (c3),accessed);
+std_sys_arg(&mut (c3),path);
 let mut outs3: Vec<std_sys_Output> = (std_sys_run_batch([c3.clone()],1))?;
 if (((outs3).len() != 1) || !((matches!(((outs3)[0]).status,std_sys_Exit::Code{code: 0u8})))) {
-return Err(std_sys::IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
+return Err(IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to_owned()});
 };})
 }
 
@@ -2308,7 +2308,7 @@ return Err(std_sys::IoError{kind: std_sys_IoKind::Other{code: 1},path: (path).to
 /// v0.1.5 R1: --no-unicode makes \\w ASCII-only
 #[test]
 fn test_output_tests_2129() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.sys.SystemStdio,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_v015_uni".to_owned()))?;
 defer!(t_cleanup(&(root)));
 let mut p: String = (t_text(&(root),"u.txt","café word\n"))?;
@@ -2335,7 +2335,7 @@ let (h_skn,out_skn) = (t_search(&(p_sk),&(["-I".to_owned(),"--no-unicode".to_own
 assert!((h_skn.matched && (out_skn == "ss\n")));
 let (h_fix,out_fix) = (t_search(&(p),&(["-I".to_owned(),"-F".to_owned(),"--no-unicode".to_owned(),"café".to_owned()]),PathOrigin::Explicit))?;
 assert!((h_fix.matched && (out_fix).contains("café")));
-};;
+}};;
 Ok(())
 }
 
@@ -2352,7 +2352,7 @@ Ok(())
 }
 
 // apps/bgrep/output_tests.blood:2171
-pub fn flags_search_seq(mut paths: &Vec<String>,mut args: &Vec<String>) -> Result<(bool,String),Fault,Refused,std_os_Errno,NotFound> {
+pub fn flags_search_seq(mut paths: &Vec<String>,mut args: &Vec<String>) -> Result<(bool,String),Many> {
 Ok({let mut opts: Options = (t_opts(&((*args))))?;
 let mut e: Engine = (Engine_new(&(opts)))?;
 let mut color: bool = matches!(opts.color,std_sys_ColorMode::Always);
@@ -2370,9 +2370,9 @@ matched = true;
 }
 
 // apps/bgrep/output_tests.blood:2187
-pub fn flags_dir_filtered(mut root: &str,mut args: &Vec<String>) -> Result<(bool,String),Fault,Refused,std_os_Errno> {
+pub fn flags_dir_filtered(mut root: &str,mut args: &Vec<String>) -> Result<(bool,String),Many> {
 Ok({let mut opts: Options = (t_opts(&((*args))))?;
-let mut wo: walk_Options = walk_opts(&(vec![(root).to_owned()]),&(opts),&(gitignore_policy(&(opts))));
+let mut wo: walk_Options = walk_opts(&(vec![(root).to_owned()]),&(opts),gitignore_policy(&(opts)));
 let mut totals: Totals = Totals{searches: 0,matched_files: 0,bytes: 0,lines: 0,matches: 0,bytes_printed: 0,elapsed_ns: 0};
 let mut sink: Bytes = Vec::<u8>::new();
 let mut ctx: Ctx = Ctx_new(0,0);
@@ -2384,7 +2384,7 @@ let mut res: ParDirOutcome = (par_search_dir((root).as_bytes(),RootPrefix::Keep,
 /// v0.1.5 R1 r4: -P --no-pcre2-unicode folds ASCII only, never rebuilding a Unicode needle
 #[test]
 fn test_output_tests_2197() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.sys.SystemStdio,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_v015_pcrefold".to_owned()))?;
 defer!(t_cleanup(&(root)));
 let mut p: String = (t_text(&(root),"sk.txt","ſſ\n"))?;
@@ -2394,7 +2394,7 @@ let (h_nu,out_nu) = (t_search(&(p),&(["-I".to_owned(),"-P".to_owned(),"--no-unic
 assert!((!(h_nu.matched) && (out_nu.len() == 0)));
 let (h_u,out_u) = (t_search(&(p),&(["-I".to_owned(),"-P".to_owned(),"-i".to_owned(),"ss".to_owned()]),PathOrigin::Explicit))?;
 assert!((h_u.matched && (out_u == "ſſ\n")));
-};;
+}};;
 Ok(())
 }
 
@@ -2414,17 +2414,17 @@ apply_output_defaults(&mut ((*opts)),OutputEnv{stdout_tty: false,single_file: fa
 }
 
 // apps/bgrep/output_tests.blood:2239
-pub fn config_put(mut path: &str,mut text: &str) -> Result<(),std_sys_IoError> {
-Ok({(std_sys_Fs_write(path.to_owned(),(text).as_bytes().to_vec()))?;})
+pub fn config_put(mut path: &str,mut text: &str) -> Result<(),IoError> {
+Ok({(std_sys_Fs_write(path,&((text).as_bytes().to_vec())))?;})
 }
 
 // apps/bgrep/output_tests.blood:2244
-pub fn config_files_par(mut root: &str,mut args: &Vec<String>,mut workers: usize) -> Result<String,Fault,Refused,std_os_Errno> {
+pub fn config_files_par(mut root: &str,mut args: &Vec<String>,mut workers: usize) -> Result<String,Many> {
 Ok({let mut opts: Options = (config_opts(&((*args))))?;
 let mut e: Engine = (Engine_new(&(opts)))?;
 normalize_multiline(&mut (opts));
 config_output_defaults(&mut (opts));
-let mut wo: walk_Options = walk_opts(&(vec![(root).to_owned()]),&(opts),&(gitignore_policy(&(opts))));
+let mut wo: walk_Options = walk_opts(&(vec![(root).to_owned()]),&(opts),gitignore_policy(&(opts)));
 let mut totals: Totals = Totals{searches: 0,matched_files: 0,bytes: 0,lines: 0,matches: 0,bytes_printed: 0,elapsed_ns: 0};
 let mut sink: Bytes = Vec::<u8>::new();
 let mut ctx: Ctx = Ctx_new(opts.before,opts.after);
@@ -2433,7 +2433,7 @@ String::from_utf8_lossy(&((sink).as_slice())).into_owned()})
 }
 
 // apps/bgrep/output_tests.blood:2258
-pub fn config_files_unsorted(mut root: &str,mut args: &Vec<String>) -> Result<String,Fault,Refused,std_os_Errno> {
+pub fn config_files_unsorted(mut root: &str,mut args: &Vec<String>) -> Result<String,Many> {
 Ok({let mut opts: Options = (config_opts(&((*args))))?;
 let mut e: Engine = (Engine_new(&(opts)))?;
 normalize_multiline(&mut (opts));
@@ -2446,7 +2446,7 @@ String::from_utf8_lossy(&((sink).as_slice())).into_owned()})
 }
 
 // apps/bgrep/output_tests.blood:2271
-pub fn config_files_time(mut root: &str,mut args: &Vec<String>) -> Result<String,Fault,Refused,std_os_Errno,NotFound> {
+pub fn config_files_time(mut root: &str,mut args: &Vec<String>) -> Result<String,Many> {
 Ok({let mut opts: Options = (config_opts(&((*args))))?;
 let mut e: Engine = (Engine_new(&(opts)))?;
 normalize_multiline(&mut (opts));
@@ -2460,7 +2460,7 @@ String::from_utf8_lossy(&((sink).as_slice())).into_owned()})
 }
 
 // apps/bgrep/output_tests.blood:2285
-pub fn config_search(mut path: &str,mut args: &Vec<String>,mut origin: PathOrigin) -> Result<(FileHit,String),Fault,Refused,std_os_Errno,NotFound> {
+pub fn config_search(mut path: &str,mut args: &Vec<String>,mut origin: PathOrigin) -> Result<(FileHit,String),Many> {
 Ok({let mut opts: Options = (config_opts(&((*args))))?;
 if ((opts.pattern_files).len() > 0) {
 let _ = (load_pattern_files(&mut (opts)))?;
@@ -2486,37 +2486,37 @@ let mut hit: FileHit = (search_file((path).as_bytes(),&(opts),&(e),color,origin,
 fn test_output_tests_2301() -> Result<(),TestError> {
 let mut win: std_path_PathFlavor = std_path_PathFlavor::Windows;
 let mut px: std_path_PathFlavor = std_path_PathFlavor::Posix;
-assert!((t_msp_in(("C:\\dir").as_bytes(),RootPrefix::Keep,&(win)) == "C:\\dir\\"));
-assert!((t_msp_in(("C:/dir").as_bytes(),RootPrefix::Keep,&(win)) == "C:/dir\\"));
-assert!((t_msp_in(("\\\\server\\share").as_bytes(),RootPrefix::Keep,&(win)) == "\\\\server\\share\\"));
-assert!((t_msp_in(("C:\\dir\\").as_bytes(),RootPrefix::Keep,&(win)) == "C:\\dir\\"));
-assert!((t_msp_in((".").as_bytes(),RootPrefix::StripDot,&(win)) == ""));
-assert!((t_msp_in(("d").as_bytes(),RootPrefix::Keep,&(px)) == "d/"));
-assert!((t_msp_in(("/abs/dir").as_bytes(),RootPrefix::Keep,&(px)) == "/abs/dir/"));
-assert!((t_fsl_in(("C:\\dir\\").as_bytes(),("sub").as_bytes(),b"file.txt",true,&(win)) == "C:\\dir\\sub\\file.txt"));
-assert!((t_fsl_in(("d\\").as_bytes(),("a/b").as_bytes(),b"c.txt",true,&(win)) == "d\\a\\b\\c.txt"));
-assert!((t_fsl_in(("").as_bytes(),("").as_bytes(),b"top.txt",true,&(win)) == "top.txt"));
-assert!((t_fsl_in(("").as_bytes(),("a/b").as_bytes(),b"c.txt",true,&(win)) == "a\\b\\c.txt"));
-assert!((t_fsl_in(("C:\\dir\\").as_bytes(),("sub").as_bytes(),b"file.txt",false,&(win)) == ""));
-assert!((t_fsl_in(("dir/").as_bytes(),("sub").as_bytes(),b"file.txt",true,&(px)) == "dir/sub/file.txt"));
-assert!((t_fsl_in(("").as_bytes(),("").as_bytes(),b"top.txt",true,&(px)) == "top.txt"));;
+assert!((t_msp_in(("C:\\dir").as_bytes(),RootPrefix::Keep,win) == "C:\\dir\\"));
+assert!((t_msp_in(("C:/dir").as_bytes(),RootPrefix::Keep,win) == "C:/dir\\"));
+assert!((t_msp_in(("\\\\server\\share").as_bytes(),RootPrefix::Keep,win) == "\\\\server\\share\\"));
+assert!((t_msp_in(("C:\\dir\\").as_bytes(),RootPrefix::Keep,win) == "C:\\dir\\"));
+assert!((t_msp_in((".").as_bytes(),RootPrefix::StripDot,win) == ""));
+assert!((t_msp_in(("d").as_bytes(),RootPrefix::Keep,px) == "d/"));
+assert!((t_msp_in(("/abs/dir").as_bytes(),RootPrefix::Keep,px) == "/abs/dir/"));
+assert!((t_fsl_in(("C:\\dir\\").as_bytes(),("sub").as_bytes(),b"file.txt",true,win) == "C:\\dir\\sub\\file.txt"));
+assert!((t_fsl_in(("d\\").as_bytes(),("a/b").as_bytes(),b"c.txt",true,win) == "d\\a\\b\\c.txt"));
+assert!((t_fsl_in(("").as_bytes(),("").as_bytes(),b"top.txt",true,win) == "top.txt"));
+assert!((t_fsl_in(("").as_bytes(),("a/b").as_bytes(),b"c.txt",true,win) == "a\\b\\c.txt"));
+assert!((t_fsl_in(("C:\\dir\\").as_bytes(),("sub").as_bytes(),b"file.txt",false,win) == ""));
+assert!((t_fsl_in(("dir/").as_bytes(),("sub").as_bytes(),b"file.txt",true,px) == "dir/sub/file.txt"));
+assert!((t_fsl_in(("").as_bytes(),("").as_bytes(),b"top.txt",true,px) == "top.txt"));;
 Ok(())
 }
 
 // apps/bgrep/output_tests.blood:2325
-pub fn stream_raw(mut root: &str,mut name: &str,mut xs: &[u8]) -> Result<String,std_sys_IoError> {
-Ok({let mut p: String = t_host_join(&(root),&(name));
+pub fn stream_raw(mut root: &str,mut name: &str,mut xs: &[u8]) -> Result<String,IoError> {
+Ok({let mut p: String = t_host_join(root,name);
 let mut v: Vec<u8> = ("").as_bytes().to_vec();
 for i in 0..xs.len() {
 (v).push((xs)[i]);
 };
-(std_sys_Fs_write(p.to_owned(),v.clone()))?;
+(std_sys_Fs_write(&(p),&(v)))?;
 (p).to_owned()})
 }
 
 // apps/bgrep/output_tests.blood:2334
-pub fn stream_utf16(mut root: &str,mut name: &str,mut parts: &[String],mut be: bool,mut bom: bool) -> Result<String,std_sys_IoError> {
-Ok({let mut p: String = t_host_join(&(root),&(name));
+pub fn stream_utf16(mut root: &str,mut name: &str,mut parts: &[String],mut be: bool,mut bom: bool) -> Result<String,IoError> {
+Ok({let mut p: String = t_host_join(root,name);
 let mut v: Vec<u8> = ("").as_bytes().to_vec();
 if bom {
 if be {
@@ -2542,7 +2542,7 @@ if be {
 (v).push(0u8);
 (v).push(0u8);
 };
-(std_sys_Fs_write(p.to_owned(),v.clone()))?;
+(std_sys_Fs_write(&(p),&(v)))?;
 (p).to_owned()})
 }
 
@@ -2561,14 +2561,14 @@ true
 
 // apps/bgrep/output_tests.blood:2361
 pub fn stream_engine_refuses(mut argv: &Vec<String>) -> Result<bool,Fault> {
-Ok({match (|| -> Result<_,Refused> { Ok({
+Ok({match (|| -> Result<_,Many> { Ok({
 let mut o: Options = (t_opts(&((*argv))))?;
 let mut _e: Engine = (Engine_new(&(o)))?;
 false
 }) })() {
 Ok(value)=>value,
-Err(Refused{..})=>{true},
-Err(Fault::Usage{..})=>{false},
+Err(Many::rx_Refused(rx_Refused{..}))=>{true},
+Err(Many::Fault(Fault::Usage{..}))=>{false},
 Err(Fault::Help|Fault::Version|Fault::TypeList)=>{false}
 }})
 }
@@ -2585,7 +2585,7 @@ None=>{"".to_owned()}
 /// v0.1.6: --no-unicode matches raw bytes and (?u) restores Unicode
 #[test]
 fn test_output_tests_2382() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.sys.SystemStdio,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_v016_nouni".to_owned()))?;
 defer!(t_cleanup(&(root)));
 let mut ff: String = (stream_raw(&(root),"ff",b"\xff\n"))?;
@@ -2611,7 +2611,7 @@ let (h_p,out_p) = (t_search(&(eacute),&(["--no-unicode".to_owned(),"--pcre2-unic
 assert!((h_p.matched && (out_p == "é\n")));
 let (h_r,out_r) = (t_search(&(eacute),&(["--pcre2-unicode".to_owned(),"--no-unicode".to_owned(),"-I".to_owned(),"-o".to_owned(),"\\w+".to_owned()]),PathOrigin::Explicit))?;
 assert!((!(h_r.matched) && (out_r.len() == 0)));
-};;
+}};;
 Ok(())
 }
 
@@ -2619,7 +2619,7 @@ Ok(())
 /// v0.1.6 R3a: -F stays literal under byte-mode -w
 #[test]
 fn test_output_tests_2420() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.sys.SystemStdio,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_v016_r3a".to_owned()))?;
 defer!(t_cleanup(&(root)));
 let mut axb: String = (t_text(&(root),"axb","axb\n"))?;
@@ -2637,7 +2637,7 @@ let (h_cs,out_cs) = (t_search(&(iflag),&(["--no-unicode".to_owned(),"-I".to_owne
 assert!((h_cs.matched && (out_cs == "1\n")));
 let (h_ci,out_ci) = (t_search(&(iflag),&(["--no-unicode".to_owned(),"-I".to_owned(),"-w".to_owned(),"-F".to_owned(),"-i".to_owned(),"--count-matches".to_owned(),"(?i)ABC".to_owned()]),PathOrigin::Explicit))?;
 assert!((h_ci.matched && (out_ci == "2\n")));
-};;
+}};;
 Ok(())
 }
 
@@ -2645,7 +2645,7 @@ Ok(())
 /// v0.1.6 R3b: byte-mode -w accepts an ill-formed byte as a non-word neighbour
 #[test]
 fn test_output_tests_2445() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.sys.SystemStdio,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_v016_r3b".to_owned()))?;
 defer!(t_cleanup(&(root)));
 let mut ff1: String = (stream_raw(&(root),"ff1",b"\xfffoo\n"))?;
@@ -2654,7 +2654,7 @@ let (h_ff1,out_ff1) = (t_search(&(ff1),&(["--no-unicode".to_owned(),"-a".to_owne
 assert!((h_ff1.matched && (out_ff1 == "1\n")));
 let (h_ff2,out_ff2) = (t_search(&(ff2),&(["--no-unicode".to_owned(),"-a".to_owned(),"-I".to_owned(),"-w".to_owned(),"--count-matches".to_owned(),"foo".to_owned()]),PathOrigin::Explicit))?;
 assert!((h_ff2.matched && (out_ff2 == "1\n")));
-};;
+}};;
 Ok(())
 }
 
@@ -2662,9 +2662,9 @@ Ok(())
 /// v0.1.6 R3c: --crlf PCRE2 fallback validates the byte dialect
 #[test]
 fn test_output_tests_2461() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.sys.SystemStdio,std.os.Libc,std.tasks.Tasks.Deterministic");{
 assert!((stream_engine_refuses(&(vec!["--crlf".to_owned(),"-x".to_owned(),"--no-unicode".to_owned(),"[é]".to_owned()])))?);
-};;
+}};;
 Ok(())
 }
 
@@ -2672,7 +2672,7 @@ Ok(())
 /// v0.1.6 R3d: byte-mode empty matches step one byte, lazy or replaced
 #[test]
 fn test_output_tests_2469() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.sys.SystemStdio,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_v016_r3d".to_owned()))?;
 defer!(t_cleanup(&(root)));
 let mut eacute: String = (t_text(&(root),"eacute","é\n"))?;
@@ -2680,7 +2680,7 @@ let (h_lazy,out_lazy) = (t_search(&(eacute),&(["--no-unicode".to_owned(),"-I".to
 assert!((h_lazy.matched && (out_lazy == "3\n")));
 let (h_rep,out_rep) = (t_search(&(eacute),&(["--no-unicode".to_owned(),"-I".to_owned(),"-r".to_owned(),"X".to_owned(),"a*".to_owned()]),PathOrigin::Explicit))?;
 assert!((h_rep.matched && (out_rep == String::from_utf8_lossy(b"X\xc3X\xa9X\n").into_owned())));
-};;
+}};;
 Ok(())
 }
 
@@ -2688,7 +2688,7 @@ Ok(())
 /// P0: --vimgrep emits one exact row per match on a 2048-match line (buffered and live)
 #[test]
 fn test_output_tests_2484() -> Result<(),TestError> {
-{
+{let _layers = layer("std.os.Libc");{
 let mut line: Vec<u8> = vec![65u8;2048];
 (line).push(10u8);
 let mut data: &[u8] = (line).as_slice();
@@ -2723,7 +2723,7 @@ assert!((got == want));
 assert!((std_text_count(&(got),"\n".to_owned()) == 200));
 assert!((got).starts_with("a.txt:1:1:AAAA"));
 assert!((got).contains("a.txt:1:200:"));
-};;
+}};;
 Ok(())
 }
 
@@ -2731,7 +2731,7 @@ Ok(())
 /// P1: --json base64s an invalid-UTF-8 giant line identically buffered and streamed
 #[test]
 fn test_output_tests_2529() -> Result<(),TestError> {
-{
+{let _layers = layer("std.os.Libc");{
 let mut pad: Vec<u8> = vec![128u8;6000];
 let mut hitv: Vec<u8> = ("hit\n").as_bytes().to_vec();
 (pad).extend_from_slice(&((hitv).as_slice()));
@@ -2750,7 +2750,7 @@ let mut live: Bytes = Vec::<u8>::new();
 let mut emitted: usize = (render_scan_block_live(&mut (live),("a.txt").as_bytes(),data,&(found),1,0,&(o),&(e),false,SinkMode::Flush))?;
 assert!((emitted == want.len()));
 assert!(((utf8(&((live))))? == want));
-};;
+}};;
 Ok(())
 }
 
@@ -2817,7 +2817,7 @@ None=>{false}
 }
 
 // apps/bgrep/output_tests.blood:2619
-pub fn passthru_stream_two(mut args: &[String],mut p1: &[u8],mut p2: &[u8]) -> Result<(FileHit,StreamState,String),Fault,Refused,std_os_Errno,NotFound> {
+pub fn passthru_stream_two(mut args: &[String],mut p1: &[u8],mut p2: &[u8]) -> Result<(FileHit,StreamState,String),Many> {
 Ok({let mut opts: Options = (argv_opts(&(args)))?;
 let mut e: Engine = (Engine_new(&(opts)))?;
 let mut shape: Shape = file_shape(&(opts));
@@ -2891,7 +2891,7 @@ assert!((h_ndj.matched && (h_ndj.matched_lines == 1)));
 assert!((std_text_count(&(out_ndj),"\"type\":\"match\"".to_owned()) == 1));
 assert!((std_text_count(&(out_ndj),"\"type\":\"context\"".to_owned()) == 3));
 assert!((out_ndj).contains("\"matched_lines\":1,\"matches\":0"));
-{
+{let _layers = layer("std.os.Libc");{
 let (hs,sts,os) = (passthru_stream_two(&(["--passthru".to_owned(),"-n".to_owned(),"-v".to_owned(),"-m".to_owned(),"1".to_owned(),"-I".to_owned(),"x".to_owned()]),b"a\n",b"x\nb\nc\n"))?;
 assert!(((hs.matched && (hs.matched_lines == 1)) && (hs.matches == 0)));
 assert!((((sts.matched_lines == 1) && passthru_opt_eq(sts.remaining,0)) && !(sts.done)));
@@ -2912,7 +2912,7 @@ let (hsnd,stnd,osnd) = (passthru_stream_two(&(["--null-data".to_owned(),"--passt
 assert!(((hsnd.matched && (hsnd.matched_lines == 1)) && passthru_opt_eq(stnd.remaining,0)));
 let mut bsnd: Vec<u8> = (osnd).as_bytes().to_vec();
 assert!(std_bytes_eq(&((bsnd).as_slice()),want_nd));
-};;
+}};;
 Ok(())
 }
 
@@ -2970,7 +2970,7 @@ Ok(())
 /// homebrew-tap #36: --mmap/--no-mmap parse last-wins and the run settles ripgrep's map choice
 #[test]
 fn test_output_tests_2775() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc");{
 assert!(matches!(((parse_argv(&(["x".to_owned()])))?).mmap,MmapMode::Auto));
 assert!(matches!(((parse_argv(&(["--mmap".to_owned(),"x".to_owned()])))?).mmap,MmapMode::Always));
 assert!(matches!(((parse_argv(&(["--mmap".to_owned(),"--no-mmap".to_owned(),"x".to_owned()])))?).mmap,MmapMode::Never));
@@ -2999,7 +2999,7 @@ assert!(matches!(mmap_for_run(&(o),0u8),MmapMode::Never));
 o.implicit_root = true;
 o.roots = vec![path_bytes(b".")];
 assert!(matches!(mmap_for_run(&(o),0u8),MmapMode::Never));
-};;
+}};;
 Ok(())
 }
 
@@ -3007,7 +3007,7 @@ Ok(())
 /// homebrew-tap #36: a mapped stop prints owed -B lines and counts its match like rg --stats
 #[test]
 fn test_output_tests_2815() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_n36_stop".to_owned()))?;
 defer!(t_cleanup(&(root)));
 let mut fill: Bytes = Vec::<u8>::new();
@@ -3049,7 +3049,7 @@ let mut st_read: Options = named_opts(MmapMode::Never);
 st_read.stats = true;
 let (hit_read,_out_read) = (named_hit(&((late2).as_slice()),&(st_read)))?;
 assert!(((hit_read.matched_lines == 5554) && (hit_read.searched == 65529)));
-};;
+}};;
 Ok(())
 }
 

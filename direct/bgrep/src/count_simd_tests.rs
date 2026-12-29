@@ -44,7 +44,7 @@ count
 /// count_literal_lines_simd matches naive across lengths, start offsets, overlaps, and multi-chunk borrows
 #[test]
 fn test_count_simd_tests_31() -> Result<(),TestError> {
-let mut needles: Vec<[u8]> = vec![b"x",b"fn",b"fn ",b"hot,",b"hot,2",b"aaaaaa",b"0123456789abcdefX"];
+let mut needles: Vec<&[u8]> = vec![b"x",b"fn",b"fn ",b"hot,",b"hot,2",b"aaaaaa",b"0123456789abcdefX"];
 let mut sample: Bytes = Vec::<u8>::new();
 for rep in 0usize..4usize {
 (sample).extend_from_slice(b"redhot,21\nhot,hot,hot,2\naaaaaaaaaa\n");
@@ -80,18 +80,18 @@ Ok(())
 /// par_search_explicit_roots matches -j1 lines, preserves mixed deferred order, and excludes amplifying modes
 #[test]
 fn test_count_simd_tests_59() -> Result<(),TestError> {
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemFs,std.sys.SystemEnv,std.sys.SystemStdio,std.sys.SystemProcess,std.sys.ProcSys,std.os.Libc,std.tasks.Tasks=std.tasks.PoolTasks,std.sys.Clock.Live");{
 let mut dir: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_par_exp".to_owned()))?;
 defer!({
 let _ = std_os_remove_all(dir.to_owned());
-()
+();
 });
 let mut d1: String = format!("{}/d1",dir);
 let mut d2: String = format!("{}/d2",dir);
 (std_sys_Fs_create_dir(d1.to_owned()))?;
 (std_sys_Fs_create_dir(d2.to_owned()))?;
-(std_sys_write_text(format!("{}/n1.txt",d1),"needle D1_MARK\n".to_owned()))?;
-(std_sys_write_text(format!("{}/n2.txt",d2),"needle D2_MARK\n".to_owned()))?;
+(std_sys_write_text(&(format!("{}/n1.txt",d1)),"needle D1_MARK\n"))?;
+(std_sys_write_text(&(format!("{}/n2.txt",d2)),"needle D2_MARK\n"))?;
 let mut big1_p: String = format!("{}/big1.txt",dir);
 let mut big2_p: String = format!("{}/big2.txt",dir);
 let mut b1: Bytes = Vec::<u8>::with_capacity(140_000usize);
@@ -99,23 +99,23 @@ let mut b1: Bytes = Vec::<u8>::with_capacity(140_000usize);
 for _ in 0usize..14_000usize {
 (b1).extend_from_slice(b"padding12\n");
 };
-(std_sys_write_text((big1_p).to_owned(),(utf8(&(b1)))?))?;
+(std_sys_write_text(&((big1_p).to_owned()),&((utf8(&(b1)))?)))?;
 let mut b2: Bytes = Vec::<u8>::with_capacity(140_000usize);
 (b2).extend_from_slice(b"needle B2_MARK\n");
 for _ in 0usize..14_000usize {
 (b2).extend_from_slice(b"padding12\n");
 };
-(std_sys_write_text((big2_p).to_owned(),(utf8(&(b2)))?))?;
+(std_sys_write_text(&((big2_p).to_owned()),&((utf8(&(b2)))?)))?;
 let mut roots: Vec<Bytes> = vec![];
 (roots).push(t_raw_b(&(d1)));
 (roots).push(t_raw_b(&(big1_p)));
 for i in 0usize..20usize {
 let mut p: String = format!("{}/f{}.txt",dir,i);
-(std_sys_write_text((p).to_owned(),if ((i % 2usize) == 0usize) {
+(std_sys_write_text(&((p).to_owned()),&(if ((i % 2usize) == 0usize) {
 format!("alpha\nneedle {}\n",i)
 } else {
 "alpha\nbeta\n".to_owned()
-}))?;
+})))?;
 (roots).push(t_raw_b(&(p)));
 };
 (roots).push(t_raw_b(&(format!("{}/f0.txt",dir))));
@@ -203,7 +203,7 @@ let mut o_b1: usize = t_find_sub(dv,b"B1_MARK");
 let mut o_d2: usize = t_find_sub(dv,b"D2_MARK");
 let mut o_b2: usize = t_find_sub(dv,b"B2_MARK");
 assert!(((((o_d1 < o_b1) && (o_b1 < o_d2)) && (o_d2 < o_b2)) && (o_b2 < dv.len())));
-};;
+}};;
 Ok(())
 }
 
@@ -211,11 +211,11 @@ Ok(())
 /// par_search_explicit_roots preserves earlier matches on PCRE match limit (whole-file and -m1 streaming)
 #[test]
 fn test_count_simd_tests_158() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.sys.SystemEnv,std.sys.SystemStdio,std.sys.SystemProcess,std.os.Libc,std.tasks.Tasks=std.tasks.PoolTasks");{
 let mut dir: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_par_pcre".to_owned()))?;
 defer!({
 let _ = std_os_remove_all(dir.to_owned());
-()
+();
 });
 let mut evil_b: Bytes = Vec::<u8>::with_capacity(43usize);
 for _ in 0usize..40usize {
@@ -226,9 +226,9 @@ let mut roots: Vec<Bytes> = vec![];
 for i in 0usize..16usize {
 let mut p: String = format!("{}/f{}.txt",dir,i);
 if ((i == 7usize) || (i == 15usize)) {
-(std_sys_write_text((p).to_owned(),(utf8(&(evil_b)))?))?;
+(std_sys_write_text(&((p).to_owned()),&((utf8(&(evil_b)))?)))?;
 } else {
-(std_sys_write_text(p.to_owned(),format!("aabaa {}\n",i)))?;
+(std_sys_write_text(&(p),&(format!("aabaa {}\n",i))))?;
 };
 (roots).push(t_raw_b(&(p)));
 };
@@ -271,7 +271,7 @@ let _ = std_sync_Atomic_into_inner(sf.clone());
 let mut first_err: i32 = std_sync_Mutex_into_inner(mx.clone());
 assert!(((((first_err == 0i32) && wout.had_error) && wout.matched) && ((wout.errs).len() == 2usize)));
 assert!(((((wout.errs)[0]).code == ERR_PCRE_MATCH_LIMIT) && (((wout.errs)[1]).code == ERR_PCRE_MATCH_LIMIT)));
-};;
+}};;
 Ok(())
 }
 
@@ -279,25 +279,25 @@ Ok(())
 /// try_par_pread_count_fast counts 2 MiB file, falls back on long line, and lets PCRE error override earlier fallback
 #[test]
 fn test_count_simd_tests_216() -> Result<(),TestError> {
-{
+{let _layers = layer("std.os.Libc,std.sys.SystemFs,std.tasks.Tasks=std.tasks.PoolTasks");{
 let mut dir: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_pfast".to_owned()))?;
 defer!({
 let _ = std_os_remove_all(dir.to_owned());
-()
+();
 });
 let mut p_ok: String = format!("{}/ok.txt",dir);
 let mut buf: Bytes = Vec::<u8>::with_capacity(2_200_000usize);
 for _ in 0usize..220_000usize {
 (buf).extend_from_slice(b"redhot,21\n");
 };
-(std_sys_write_text((p_ok).to_owned(),(utf8(&(buf)))?))?;
+(std_sys_write_text(&((p_ok).to_owned()),&((utf8(&(buf)))?)))?;
 let mut opts: Options = Options_new();
 opts.fixed = true;
 opts.query = "hot,".to_owned();
 opts.patterns = vec!["hot,".to_owned()];
 opts.mode = Mode::Count;
 let mut e: Engine = (Engine_new(&(opts)))?;
-let mut fd: std_os_Fd = (std_os_open(p_ok.to_owned(),std_os::O_RDONLY,0u32))?;
+let mut fd: std_os_Fd = (std_os_open(p_ok.to_owned(),sys::O_RDONLY,0u32))?;
 defer!(std_os_close_quiet(fd.clone()));
 let mut got: Option<usize> = (try_par_pread_count_fast(((fd).borrow()).raw_fd(),(buf).len(),4usize,&(opts),&(e)))?;
 assert!((got == Some(220_000usize)));
@@ -306,8 +306,8 @@ let mut lbuf: Bytes = Vec::<u8>::with_capacity(2_200_000usize);
 for _ in 0usize..2_200_000usize {
 (lbuf).push(b'a');
 };
-(std_sys_write_text((p_long).to_owned(),(utf8(&(lbuf)))?))?;
-let mut lfd: std_os_Fd = (std_os_open(p_long.to_owned(),std_os::O_RDONLY,0u32))?;
+(std_sys_write_text(&((p_long).to_owned()),&((utf8(&(lbuf)))?)))?;
+let mut lfd: std_os_Fd = (std_os_open(p_long.to_owned(),sys::O_RDONLY,0u32))?;
 defer!(std_os_close_quiet(lfd.clone()));
 assert!(matches!((try_par_pread_count_fast(((lfd).borrow()).raw_fd(),(lbuf).len(),4usize,&(opts),&(e)))?,None));
 let mut p_mix: String = format!("{}/mix.txt",dir);
@@ -329,20 +329,20 @@ for _ in 0usize..40usize {
 while ((mbuf).len() < 2_200_000usize) {
 (mbuf).extend_from_slice(b"x\n");
 };
-(std_sys_write_text((p_mix).to_owned(),(utf8(&(mbuf)))?))?;
+(std_sys_write_text(&((p_mix).to_owned()),&((utf8(&(mbuf)))?)))?;
 let mut p_opts: Options = (argv_opts(&(["-c".to_owned(),"-P".to_owned(),"((a+)+)b\\1".to_owned()])))?;
 let mut p_eng: Engine = (Engine_new(&(p_opts)))?;
-let mut mfd: std_os_Fd = (std_os_open(p_mix.to_owned(),std_os::O_RDONLY,0u32))?;
+let mut mfd: std_os_Fd = (std_os_open(p_mix.to_owned(),sys::O_RDONLY,0u32))?;
 defer!(std_os_close_quiet(mfd.clone()));
-let mut err_code: i32 = match (|| -> Result<_,Refused> { Ok({
+let mut err_code: i32 = match (|| -> Result<_,Errno> { Ok({
 let _ = (try_par_pread_count_fast(((mfd).borrow()).raw_fd(),(mbuf).len(),4usize,&(p_opts),&(p_eng)))?;
 0i32
 }) })() {
 Ok(value)=>value,
-Err(std_os::Errno{code: code})=>{code}
+Err(Errno{code: code})=>{code}
 };
 assert!((err_code == ERR_PCRE_MATCH_LIMIT));
-};;
+}};;
 Ok(())
 }
 
@@ -371,7 +371,7 @@ let mut n17: &[u8] = b"qrstuvwxyz0123456";
 let mut n32: &[u8] = b"qrstuvwxyz0123456789abcdefghijkl";
 let mut n64: &[u8] = b"qrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789abcdefgh";
 let mut n65: &[u8] = b"qrstuvwxyz0123456789abcdefghijklmnopqrstuvwxyz0123456789abcdefghi";
-let mut needles: Vec<[u8]> = vec![n1,n2,n3,n4,n5,n8,n9,n16,n17,n32,n64,n65];
+let mut needles: Vec<&[u8]> = vec![n1,n2,n3,n4,n5,n8,n9,n16,n17,n32,n64,n65];
 let mut pad: usize = 200usize;
 let mut boundary_starts: Vec<usize> = vec![31usize,32usize,33usize,63usize,64usize,65usize,95usize,96usize,127usize,128usize,129usize,130usize,191usize,192usize];
 let mut nls: Vec<usize> = vec![31usize,32usize,63usize,64usize,95usize,96usize,127usize,128usize];
@@ -449,7 +449,7 @@ for zlen in 0usize..=260usize {
 assert!((count_literal_lines_simd(&((&(ev)[0usize..zlen])),nd,pr) == 0usize));
 };
 };
-let mut fp_needles: Vec<[u8]> = vec![n5,n8,n9,n16,n17];
+let mut fp_needles: Vec<&[u8]> = vec![n5,n8,n9,n16,n17];
 let mut fp_offs: Vec<usize> = vec![0usize,31usize,32usize,63usize,64usize,127usize,128usize];
 for fi in 0usize..(fp_needles).len() {
 let mut nd: &[u8] = (fp_needles)[fi];
@@ -602,7 +602,7 @@ assert!(((count_block(&((&(fv)[0usize..zlen])),&(o_alt3),&(e_alt3),None))? == 0u
 assert!(((count_block(&((&(fv)[0usize..zlen])),&(o_pair2),&(e_pair2),None))? == 0usize));
 assert!(((count_block(&((&(fv)[0usize..zlen])),&(o_trip3),&(e_trip3),None))? == 0usize));
 };
-let mut branches: Vec<[u8]> = vec![b"foobar",b"barbaz",b"bazqux"];
+let mut branches: Vec<&[u8]> = vec![b"foobar",b"barbaz",b"bazqux"];
 let mut fp_offs: Vec<usize> = vec![0usize,31usize,32usize,63usize,64usize,96usize,127usize,128usize];
 for bi in 0usize..(branches).len() {
 let mut br: &[u8] = (branches)[bi];
@@ -1504,11 +1504,11 @@ for ci in 0usize..(ch).len() {
 let (dc,da) = count_lit_fold_rare_prefix(&((dense).as_slice()),b"warn",0usize,b'w',32u8);
 assert!(((da < ((dense).len() - 3usize)) && (dc > 0usize)));
 assert!((count_lit_fold_lines_simd(&((dense).as_slice()),b"warn",make_lit_probe(b"warn",true)) == ref_count_lines_naive(&((dlow).as_slice()),b"warn")));
-{
+{let _layers = layer("std.os.Libc,std.sys.SystemFs");{
 let mut dir: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_w5_pcre".to_owned()))?;
 defer!({
 let _ = std_os_remove_all(dir.to_owned());
-()
+();
 });
 let mut o_ln: Options = (argv_opts(&(["--mmap".to_owned(),"-j1".to_owned(),"-I".to_owned(),"-n".to_owned(),"-P".to_owned(),"((a+)+)b\\1".to_owned()])))?;
 let mut o_tx: Options = (argv_opts(&(["--mmap".to_owned(),"-j1".to_owned(),"-I".to_owned(),"-a".to_owned(),"-n".to_owned(),"-P".to_owned(),"((a+)+)b\\1".to_owned()])))?;
@@ -1541,23 +1541,23 @@ while ((buf).len() < HUGE) {
 (buf).extend_from_slice(b"x\n");
 };
 {
-let mut wf: std_os_Fd = (std_sys_Fs_open(p.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut wf: std_os_Fd = (std_sys_Fs_open(&(p),std_sys_OpenHow::Truncate))?;
 defer!(std_os_close_quiet(wf.clone()));
 (std_sys_Fs_write_all(wf.clone(),(buf).as_slice()))?;
 };
-let mut fd: std_os_Fd = (std_os_open(p.to_owned(),std_os::O_RDONLY,0u32))?;
+let mut fd: std_os_Fd = (std_os_open(p.to_owned(),sys::O_RDONLY,0u32))?;
 defer!(std_os_close_quiet(fd.clone()));
 let mut carry: Bytes = Vec::<u8>::new();
 let mut sink: Bytes = Vec::<u8>::new();
 (sink).extend_from_slice(b"pre\n");
 let mut ctx: Ctx = Ctx_new(0usize,0usize);
 let mut pv: Vec<u8> = (p).as_bytes().to_vec();
-let mut code: i32 = match (|| -> Result<_,Refused> { Ok({
+let mut code: i32 = match (|| -> Result<_,Errno> { Ok({
 let _ = (try_search_huge_mapped_lines(&((pv).as_slice()),&(o_ln),&(e_ln),&(fd),(buf).len(),PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(make_paint(&((pv).as_slice()),&(o_ln),false,file_shape(&(o_ln)))),file_shape(&(o_ln)),SinkMode::Buffer))?;
 0i32
 }) })() {
 Ok(value)=>value,
-Err(std_os::Errno{code: c})=>{c},
+Err(Errno{code: c})=>{c},
 Err(_)=>{?}
 };
 assert!((code == ERR_PCRE_MATCH_LIMIT));
@@ -1571,18 +1571,18 @@ if (kind == 1usize) {
 (carry).clear();
 (sink).clear();
 (sink).extend_from_slice(b"pre\n");
-let mut tcode: i32 = match (|| -> Result<_,Refused> { Ok({
+let mut tcode: i32 = match (|| -> Result<_,Errno> { Ok({
 let _ = (try_search_huge_mapped_lines(&((pv).as_slice()),&(o_tx),&(e_tx),&(fd),(buf).len(),PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(make_paint(&((pv).as_slice()),&(o_tx),false,file_shape(&(o_tx)))),file_shape(&(o_tx)),SinkMode::Buffer))?;
 0i32
 }) })() {
 Ok(value)=>value,
-Err(std_os::Errno{code: c})=>{c},
+Err(Errno{code: c})=>{c},
 Err(_)=>{?}
 };
 assert!((tcode == ERR_PCRE_MATCH_LIMIT));
 assert!(std_bytes_eq(&((sink).as_slice()),b"pre\n131073:aabaa\x00\n"));
 };
 };
-};;
+}};;
 Ok(())
 }

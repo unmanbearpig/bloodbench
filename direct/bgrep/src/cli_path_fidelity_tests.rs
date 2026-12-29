@@ -10,7 +10,7 @@ let mut parsed_opts: Options = (parse_argv_bytes(&([f_attached.clone(),ig_eq.clo
 assert!((((parsed_opts.raw_pattern_files).len() == 1) && std_bytes_eq(&(((parsed_opts.raw_pattern_files)[0]).as_slice()),b"pat-\xff")));
 assert!((((parsed_opts.raw_ignore_files).len() == 1) && std_bytes_eq(&(((parsed_opts.raw_ignore_files)[0]).as_slice()),b"ig-\xfe")));
 let mut hyphen_raw: Bytes = cli_testing_raw_arg("-".to_owned(),[0xffu8]);
-let mut bare_hyphen_err: String = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut bare_hyphen_err: String = match (|| -> Result<_,Fault> { Ok({
 (check_argv_utf8_cli(&([(hyphen_raw).clone()]),0u8))?;
 "<ok>".to_owned()
 }) })() {
@@ -19,7 +19,7 @@ Err(Fault::Usage{msg: msg})=>{msg.to_owned()},
 Err(e)=>{return Err(e.clone())}
 };
 assert!((bare_hyphen_err == cli_testing_bad_utf8_prefixed("bgrep".to_owned(),1usize,1usize,0xffu8)));
-let mut dd_hyphen_err: String = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut dd_hyphen_err: String = match (|| -> Result<_,Fault> { Ok({
 (check_argv_utf8_cli(&([cli_testing_raw_arg("--".to_owned(),[]),(hyphen_raw).clone()]),0u8))?;
 "<ok>".to_owned()
 }) })() {
@@ -28,7 +28,7 @@ Err(Fault::Usage{msg: msg})=>{msg.to_owned()},
 Err(e)=>{return Err(e.clone())}
 };
 assert!((dd_hyphen_err == "bgrep: pattern given is not valid UTF-8"));
-let mut hyphen_err: String = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut hyphen_err: String = match (|| -> Result<_,Fault> { Ok({
 (check_argv_utf8_cli(&([cli_testing_raw_arg("-e".to_owned(),[]),cli_testing_raw_arg("alpha".to_owned(),[]),(hyphen_raw).clone(),cli_testing_raw_arg(".".to_owned(),[])]),0u8))?;
 "<ok>".to_owned()
 }) })() {
@@ -37,7 +37,7 @@ Err(Fault::Usage{msg: msg})=>{msg.to_owned()},
 Err(e)=>{return Err(e.clone())}
 };
 assert!((hyphen_err == cli_testing_bad_utf8_prefixed("bgrep".to_owned(),3usize,1usize,0xffu8)));
-let mut help_hyphen_err: String = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut help_hyphen_err: String = match (|| -> Result<_,Fault> { Ok({
 (check_argv_utf8_cli(&([cli_testing_raw_arg("--help".to_owned(),[]),hyphen_raw.clone()]),0u8))?;
 "<ok>".to_owned()
 }) })() {
@@ -47,7 +47,7 @@ Err(e)=>{return Err(e.clone())}
 };
 assert!((help_hyphen_err == cli_testing_bad_utf8_prefixed("bgrep".to_owned(),2usize,1usize,0xffu8)));
 let mut bad_m: Bytes = cli_testing_raw_arg("-m".to_owned(),[0xffu8]);
-let mut bad_err: String = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut bad_err: String = match (|| -> Result<_,Fault> { Ok({
 (check_argv_utf8_cli(&([bad_m.clone()]),0u8))?;
 "<ok>".to_owned()
 }) })() {
@@ -56,7 +56,7 @@ Err(Fault::Usage{msg: msg})=>{msg.to_owned()},
 Err(e)=>{return Err(e.clone())}
 };
 cli_testing_assert_bad_utf8_named(bad_err.to_owned(),1usize);
-let mut bad_g_err: String = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut bad_g_err: String = match (|| -> Result<_,Fault> { Ok({
 (check_argv_utf8_cli(&([cli_testing_raw_arg("-g".to_owned(),[]),cli_testing_raw_arg("sub-".to_owned(),[0xffu8]),cli_testing_raw_arg("alpha".to_owned(),[])]),0u8))?;
 "<ok>".to_owned()
 }) })() {
@@ -65,7 +65,7 @@ Err(Fault::Usage{msg: msg})=>{msg.to_owned()},
 Err(e)=>{return Err(e.clone())}
 };
 assert!((bad_g_err == cli_testing_bad_utf8_prefixed("bgrep".to_owned(),2usize,4usize,0xffu8)));
-let mut win_f_err: String = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut win_f_err: String = match (|| -> Result<_,Fault> { Ok({
 (check_argv_utf8_cli(&([cli_testing_raw_arg("-f".to_owned(),[]),cli_testing_raw_arg("pat-".to_owned(),[0xffu8])]),2u8))?;
 "<ok>".to_owned()
 }) })() {
@@ -76,24 +76,24 @@ Err(e)=>{return Err(e.clone())}
 assert!((win_f_err == cli_testing_bad_utf8_prefixed("bgrep".to_owned(),2usize,4usize,0xffu8)));
 let mut gp_raw: Bytes = make_glob_parent_bytes(b"",b"sub-\xff");
 let mut gp_fffd: Bytes = make_glob_parent_bytes(b"",&(("sub-\u{FFFD}").as_bytes().to_vec()));
-let mut pos_glob: Vec<walk_Glob> = vec![walk_Glob_parse("**/sub-\u{FFFD}/**".to_owned())];
-let mut neg_glob: Vec<walk_Glob> = vec![walk_Glob_parse("!**/sub-\u{FFFD}/**".to_owned())];
+let mut pos_glob: Vec<walk_Glob> = vec![walk_Glob_parse("**/sub-\u{FFFD}/**")];
+let mut neg_glob: Vec<walk_Glob> = vec![walk_Glob_parse("!**/sub-\u{FFFD}/**")];
 let mut gs: walk_EntryScratch = walk_EntryScratch_new();
-assert!(walk_allowed_entry((pos_glob).as_slice(),(gp_fffd).as_slice(),b"a.txt",::File,gs.clone()));
-(gs).reset();
-assert!(!(walk_allowed_entry((pos_glob).as_slice(),(gp_raw).as_slice(),b"a.txt",::File,gs.clone())));
-(gs).reset();
-assert!(matches!(walk_exclude_verdict_entry((pos_glob).as_slice(),(gp_fffd).as_slice(),b"a.txt",::File,gs.clone()),Some(true)));
-(gs).reset();
-assert!(matches!(walk_exclude_verdict_entry((pos_glob).as_slice(),(gp_raw).as_slice(),b"a.txt",::File,gs.clone()),None));
-(gs).reset();
-assert!(matches!(walk_exclude_verdict_entry((neg_glob).as_slice(),(gp_fffd).as_slice(),b"a.txt",::File,gs.clone()),Some(false)));
-(gs).reset();
-assert!(matches!(walk_exclude_verdict_entry((neg_glob).as_slice(),(gp_raw).as_slice(),b"a.txt",::File,gs.clone()),None));
+assert!(walk_allowed_entry(&((pos_glob).as_slice()),&((gp_fffd).as_slice()),b"a.txt",walk_EntryKind::File,&mut (gs)));
+walk_EntryScratch_reset(&mut (gs));
+assert!(!(walk_allowed_entry(&((pos_glob).as_slice()),&((gp_raw).as_slice()),b"a.txt",walk_EntryKind::File,&mut (gs))));
+walk_EntryScratch_reset(&mut (gs));
+assert!(matches!(walk_exclude_verdict_entry(&((pos_glob).as_slice()),&((gp_fffd).as_slice()),b"a.txt",walk_EntryKind::File,&mut (gs)),Some(true)));
+walk_EntryScratch_reset(&mut (gs));
+assert!(matches!(walk_exclude_verdict_entry(&((pos_glob).as_slice()),&((gp_raw).as_slice()),b"a.txt",walk_EntryKind::File,&mut (gs)),None));
+walk_EntryScratch_reset(&mut (gs));
+assert!(matches!(walk_exclude_verdict_entry(&((neg_glob).as_slice()),&((gp_fffd).as_slice()),b"a.txt",walk_EntryKind::File,&mut (gs)),Some(false)));
+walk_EntryScratch_reset(&mut (gs));
+assert!(matches!(walk_exclude_verdict_entry(&((neg_glob).as_slice()),&((gp_raw).as_slice()),b"a.txt",walk_EntryKind::File,&mut (gs)),None));
 if !(std_os_linux()) {
 return Ok(());
 };
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemProcess,std.sys.SystemFs,std.sys.SystemEnv,std.os.Libc,std.tasks.Tasks=std.tasks.Tasks.Deterministic,std.sys.Stdio.Capture,std.sys.Clock.Live");{
 let mut td = (std_test_TempDir_with_prefix("bgrep-raw-pf".to_owned()))?;
 defer!(std_test_TempDir_close_quiet(td));
 let mut dir: String = std_test_TempDir_path(td);
@@ -102,9 +102,9 @@ let mut fffd_pf: String = format!("{}/pat-\u{{FFFD}}",dir);
 let mut target_raw: String = format!("{}/only_raw.txt",dir);
 let mut target_fffd: String = format!("{}/only_fffd.txt",dir);
 (std_sys_Fs_write_atomic_os(std_path_OsPath_from_bytes((raw_pf).as_slice()),b"NEEDLE_RAW\n"))?;
-(std_sys_write_text(fffd_pf.to_owned(),"WRONG_FFFD\n".to_owned()))?;
-(std_sys_write_text(target_raw.to_owned(),"NEEDLE_RAW\n".to_owned()))?;
-(std_sys_write_text(target_fffd.to_owned(),"WRONG_FFFD\n".to_owned()))?;
+(std_sys_write_text(&(fffd_pf),"WRONG_FFFD\n"))?;
+(std_sys_write_text(&(target_raw),"NEEDLE_RAW\n"))?;
+(std_sys_write_text(&(target_fffd),"WRONG_FFFD\n"))?;
 let mut no_cfg: Bytes = cli_testing_raw_arg("--no-config".to_owned(),[]);
 let mut q_flag: Bytes = cli_testing_raw_arg("-q".to_owned(),[]);
 let mut f_flag: Bytes = cli_testing_raw_arg("-f".to_owned(),[]);
@@ -117,17 +117,17 @@ assert!((!(res2.matched) && !(res2.had_error)));
 let mut walk_dir: String = format!("{}/walk",dir);
 let mut sub_raw: Bytes = cli_testing_raw_arg(format!("{}/sub-",walk_dir),[0xffu8]);
 let mut sub_fffd: String = format!("{}/sub-\u{{FFFD}}",walk_dir);
-(std_sys_Fs_make_dir_all(walk_dir.to_owned()))?;
+(std_sys_Fs_make_dir_all(&(walk_dir)))?;
 (std_sys_Fs_create_dir_mode_os(std_path_OsPath_from_bytes((sub_raw).as_slice()),493u32))?;
-(std_sys_Fs_make_dir_all(sub_fffd.to_owned()))?;
+(std_sys_Fs_make_dir_all(&(sub_fffd)))?;
 let mut file_raw: Bytes = cli_testing_raw_arg(format!("{}/sub-",walk_dir),[0xffu8,47u8,97u8,46u8,116u8,120u8,116u8]);
 (std_sys_Fs_write_atomic_os(std_path_OsPath_from_bytes((file_raw).as_slice()),b"ONLY_IN_RAW_SUB\n"))?;
-(std_sys_write_text(format!("{}/a.txt",sub_fffd),"ONLY_IN_FFFD_SUB\n".to_owned()))?;
+(std_sys_write_text(&(format!("{}/a.txt",sub_fffd)),"ONLY_IN_FFFD_SUB\n"))?;
 let mut pos_g: RunResult = (run_with_raw_args(&(vec![(no_cfg).clone(),cli_testing_raw_arg("-q".to_owned(),[]),cli_testing_raw_arg("-g".to_owned(),[]),cli_testing_raw_arg("**/sub-\u{FFFD}/**".to_owned(),[]),cli_testing_raw_arg("ONLY_IN_RAW_SUB".to_owned(),[]),cli_testing_raw_arg(walk_dir.to_owned(),[])])))?;
 assert!((!(pos_g.matched) && !(pos_g.had_error)));
 let mut neg_g: RunResult = (run_with_raw_args(&(vec![no_cfg.clone(),cli_testing_raw_arg("-q".to_owned(),[]),cli_testing_raw_arg("-g".to_owned(),[]),cli_testing_raw_arg("!**/sub-\u{FFFD}/**".to_owned(),[]),cli_testing_raw_arg("ONLY_IN_RAW_SUB".to_owned(),[]),cli_testing_raw_arg(walk_dir.to_owned(),[])])))?;
 assert!((neg_g.matched && !(neg_g.had_error)));
-};;
+}};;
 Ok(())
 }
 

@@ -2,10 +2,6 @@
 // apps/bgrep/parallel_tests.blood:17
 #[derive(Clone,Debug,PartialEq,Copy)]
 pub enum WorkerPhase {
-@,
-verify,
-_,
-Statechart { value: terminal },
 Idle,
 ParkedReorder,
 ParkedHoldFd,
@@ -317,7 +313,7 @@ pub fn is_terminated_cleanly(mut s: ParState) -> bool {
 }
 
 // apps/bgrep/parallel_tests.blood:309
-pub fn BgrepParSpec_canonical(mut _m: &Self,mut s: ParState) -> ParState {
+pub fn BgrepParSpec_canonical(mut _m: BgrepParSpec,mut s: ParState) -> ParState {
 if (s.w1 < s.w0) {
 ParState{w0: s.w1,w1: s.w0,..s}
 } else {
@@ -326,8 +322,8 @@ s
 }
 
 // apps/bgrep/parallel_tests.blood:319
-pub fn BgrepParSpec_init(mut m: &Self,mut out: &mut Vec<ParState>) -> () {
-match (*m).sort_mode {
+pub fn BgrepParSpec_init(mut m: BgrepParSpec,mut out: &mut Vec<ParState>) -> () {
+match m.sort_mode {
 Some(sp)=>{((*out)).push(make_init_state(sp))},
 None=>{{
 ((*out)).push(make_init_state(true));
@@ -337,7 +333,7 @@ None=>{{
 }
 
 // apps/bgrep/parallel_tests.blood:329
-pub fn BgrepParSpec_actions(mut m: &Self,mut s: ParState,mut out: &mut Vec<ParAct>) -> () {
+pub fn BgrepParSpec_actions(mut m: BgrepParSpec,mut s: ParState,mut out: &mut Vec<ParAct>) -> () {
 if is_terminated_cleanly(s) {
 ((*out)).push(ParAct::IdleDone);
 return ();
@@ -358,7 +354,7 @@ if (s.fd_avail > 0) && (((s.fd_waiters == 0) || (s.fd_wake_tokens > 0))) {
 WorkerPhase::ExecUnit{..}=>{((*out)).push(ParAct::WorkerExecComplete{w: w})},
 WorkerPhase::Flushing{..}=>{{
 ((*out)).push(ParAct::WorkerFlushStep{w: w});
-if (*m).allow_epipe && !(s.epipe) {
+if m.allow_epipe && !(s.epipe) {
 ((*out)).push(ParAct::WorkerFlushEpipe{w: w});
 };
 }},
@@ -368,7 +364,7 @@ WorkerPhase::Exited=>{()}
 }
 
 // apps/bgrep/parallel_tests.blood:359
-pub fn BgrepParSpec_step(mut m: &Self,mut s: ParState,mut a: ParAct) -> Option<ParState> {
+pub fn BgrepParSpec_step(mut m: BgrepParSpec,mut s: ParState,mut a: ParAct) -> Option<ParState> {
 match a {
 ParAct::IdleDone=>{if is_terminated_cleanly(s) {
 Some(s)
@@ -384,13 +380,13 @@ let mut es: ParState = s;
 es.stack_bits = 0u16;
 es.stack_len = 0u8;
 es.pending_units = 0u8;
-if !((matches!((*m).fault,ParFault::EpipeForgetWakeClose))) {
+if !((matches!(m.fault,ParFault::EpipeForgetWakeClose))) {
 es.wake_closed = true;
 };
 return Some(set_worker(es,w,WorkerPhase::Exited));
 };
 if (s.pending_units == 0) {
-let mut done_s: ParState = spec_drain_frontier(s,(*m).fault);
+let mut done_s: ParState = spec_drain_frontier(s,m.fault);
 if !(done_s.flushing) && (((done_s.coalesce_cost > 0) || (done_s.coalesce_errs > 0))) {
 done_s.flushing = true;
 let mut chunk: u8 = done_s.coalesce_cost;
@@ -405,7 +401,7 @@ return Some(set_worker(done_s,w,WorkerPhase::Exited));
 done_s.parked_waiters += 1u8;
 return Some(set_worker(done_s,w,WorkerPhase::ParkedReorder));
 };
-if (matches!((*m).fault,ParFault::HoldFdAcrossReorderWait)) && let None = (spec_find_admissible(s,(*m).fault)) {
+if (matches!(m.fault,ParFault::HoldFdAcrossReorderWait)) && let None = (spec_find_admissible(s,m.fault)) {
 if (s.fd_avail > 0) {
 let mut inv: ParState = s;
 inv.fd_avail -= 1u8;
@@ -414,7 +410,7 @@ inv.parked_waiters += 1u8;
 return Some(set_worker(inv,w,WorkerPhase::ParkedHoldFd));
 };
 };
-match spec_find_admissible(s,(*m).fault) {
+match spec_find_admissible(s,m.fault) {
 Some((idx,is_exact))=>{{
 let (nb,nl,u) = stack_swap_pop(s.stack_bits,s.stack_len,idx);
 let mut resv: u8 = if ((u == 0) || is_exact) {
@@ -507,7 +503,7 @@ if ns.epipe {
 ns.stack_bits = 0u16;
 ns.stack_len = 0u8;
 ns.pending_units = 0u8;
-return Some(spec_claim_flush_and_wakes(ns,w,(*m).fault));
+return Some(spec_claim_flush_and_wakes(ns,w,m.fault));
 };
 if (unit == 0) {
 let (nb,nl) = stack_push(ns.stack_bits,ns.stack_len,1u8);
@@ -516,7 +512,7 @@ ns.stack_len = nl;
 ns.dir1_listed = true;
 if ns.sort_paths {
 ns.dir1_err_pending = true;
-} else if !((matches!((*m).fault,ParFault::SortNoneDropWalkErrors))) {
+} else if !((matches!(m.fault,ParFault::SortNoneDropWalkErrors))) {
 ns.had_error = true;
 ns.coalesce_errs += 1u8;
 } else {
@@ -535,7 +531,7 @@ ns.coalesce_cost += c;
 ns.emitted_count += 1u8;
 };
 };
-Some(spec_claim_flush_and_wakes(ns,w,(*m).fault))
+Some(spec_claim_flush_and_wakes(ns,w,m.fault))
 }},
 ParAct::WorkerFlushStep{w: w}=>{{
 if !((matches!(get_worker(s,w),WorkerPhase::Flushing{..}))) {
@@ -543,10 +539,10 @@ return None;
 };
 let mut ns: ParState = s;
 ns.flushing = false;
-Some(spec_claim_flush_and_wakes(ns,w,(*m).fault))
+Some(spec_claim_flush_and_wakes(ns,w,m.fault))
 }},
 ParAct::WorkerFlushEpipe{w: w}=>{{
-if ((!((*m).allow_epipe) || s.epipe) || !((matches!(get_worker(s,w),WorkerPhase::Flushing{..})))) {
+if ((!(m.allow_epipe) || s.epipe) || !((matches!(get_worker(s,w),WorkerPhase::Flushing{..})))) {
 return None;
 };
 let mut ns: ParState = s;
@@ -555,7 +551,7 @@ ns.flushing = false;
 ns.stack_bits = 0u16;
 ns.stack_len = 0u8;
 ns.pending_units = 0u8;
-if !((matches!((*m).fault,ParFault::EpipeForgetWakeClose))) {
+if !((matches!(m.fault,ParFault::EpipeForgetWakeClose))) {
 ns.wake_closed = true;
 };
 Some(set_worker(ns,w,WorkerPhase::Idle))
@@ -564,7 +560,7 @@ Some(set_worker(ns,w,WorkerPhase::Idle))
 }
 
 // apps/bgrep/parallel_tests.blood:538
-pub fn BgrepParSpec_check(mut _m: &Self,mut s: ParState,mut broken: &mut Vec<verify_FailureId>) -> () {
+pub fn BgrepParSpec_check(mut _m: BgrepParSpec,mut s: ParState,mut broken: &mut Vec<verify_FailureId>) -> () {
 let mut fd_holders: u8 = ((if ((matches!(s.w0,WorkerPhase::ExecUnit{..})) || (matches!(s.w0,WorkerPhase::ParkedHoldFd))) {
 1u8
 } else {
@@ -617,7 +613,7 @@ if !(s.epipe) && ((((s.dir1_err_pending || (s.coalesce_errs != 0)) || !(s.had_er
 }
 
 // apps/bgrep/parallel_tests.blood:568
-pub fn BgrepParSpec_action_name(mut _m: &Self,mut a: ParAct) -> String {
+pub fn BgrepParSpec_action_name(mut _m: BgrepParSpec,mut a: ParAct) -> String {
 match a {
 ParAct::WorkerPop{w: w}=>{format!("w{}_pop",w)},
 ParAct::WorkerRecvWake{w: w}=>{format!("w{}_recv_wake",w)},
@@ -648,7 +644,7 @@ FlushStep,
 }
 
 // apps/bgrep/parallel_tests.blood:598
-pub fn BgrepParSpec_holds(mut _m: &Self,mut p: ParPred,mut s: ParState) -> bool {
+pub fn BgrepParSpec_holds(mut _m: BgrepParSpec,mut p: ParPred,mut s: ParState) -> bool {
 match p {
 ParPred::TerminatedCleanly=>{is_terminated_cleanly(s)},
 ParPred::AnyParkedReorder=>{((matches!(s.w0,WorkerPhase::ParkedReorder)) || (matches!(s.w1,WorkerPhase::ParkedReorder)))},
@@ -659,7 +655,7 @@ ParPred::FdProgress=>{(!((((matches!(s.w0,WorkerPhase::WaitFd{..})) || (matches!
 }
 
 // apps/bgrep/parallel_tests.blood:608
-pub fn BgrepParSpec_law(mut _m: &Self,mut a: ParAct) -> Option<ParLaw> {
+pub fn BgrepParSpec_law(mut _m: BgrepParSpec,mut a: ParAct) -> Option<ParLaw> {
 match a {
 ParAct::WorkerPop{..}|ParAct::WorkerRecvWake{..}|ParAct::WorkerExecComplete{..}=>{Some(ParLaw::WorkerStep)},
 ParAct::WorkerAcquireFd{..}=>{Some(ParLaw::FdStep)},
@@ -669,7 +665,7 @@ ParAct::IdleDone=>{None}
 }
 
 // apps/bgrep/parallel_tests.blood:617
-pub fn BgrepParSpec_law_bit(mut _m: &Self,mut law: ParLaw) -> u8 {
+pub fn BgrepParSpec_law_bit(mut _m: BgrepParSpec,mut law: ParLaw) -> u8 {
 match law {
 ParLaw::WorkerStep=>{0},
 ParLaw::FdStep=>{1},
@@ -678,7 +674,7 @@ ParLaw::FlushStep=>{2}
 }
 
 // apps/bgrep/parallel_tests.blood:625
-pub fn BgrepParSpec_properties(mut _m: &Self,mut props: &mut Vec<verify_Property<ParPred>>,mut fair: &mut Vec<verify_Fairness<ParLaw>>) -> () {
+pub fn BgrepParSpec_properties(mut _m: BgrepParSpec,mut props: &mut Vec<verify_Property<ParPred>>,mut fair: &mut Vec<verify_Fairness<ParLaw>>) -> () {
 ((*props)).push(verify_Property::EventuallyAlways{pred: ParPred::TerminatedCleanly});
 ((*props)).push(verify_Property::LeadsTo{trigger: ParPred::AnyParkedReorder,response: ParPred::ReorderProgress});
 ((*props)).push(verify_Property::LeadsTo{trigger: ParPred::AnyWaitFd,response: ParPred::FdProgress});
@@ -907,12 +903,12 @@ pub fn sink_spec_terminated(mut s: ReorderSpecState) -> bool {
 }
 
 // apps/bgrep/parallel_tests.blood:847
-pub fn ReorderSinkSpec_init(mut _m: &Self,mut out: &mut Vec<ReorderSpecState>) -> () {
+pub fn ReorderSinkSpec_init(mut _m: ReorderSinkSpec,mut out: &mut Vec<ReorderSpecState>) -> () {
 ((*out)).push(sink_spec_init());
 }
 
 // apps/bgrep/parallel_tests.blood:851
-pub fn ReorderSinkSpec_actions(mut _m: &Self,mut s: ReorderSpecState,mut out: &mut Vec<ReorderAct>) -> () {
+pub fn ReorderSinkSpec_actions(mut _m: ReorderSinkSpec,mut s: ReorderSpecState,mut out: &mut Vec<ReorderAct>) -> () {
 if sink_spec_terminated(s) {
 ((*out)).push(ReorderAct::IdleDone);
 return ();
@@ -933,7 +929,7 @@ SinkWorkerObs::Exited=>{()}
 }
 
 // apps/bgrep/parallel_tests.blood:871
-pub fn ReorderSinkSpec_step(mut _m: &Self,mut s: ReorderSpecState,mut a: ReorderAct) -> Option<ReorderSpecState> {
+pub fn ReorderSinkSpec_step(mut _m: ReorderSinkSpec,mut s: ReorderSpecState,mut a: ReorderAct) -> Option<ReorderSpecState> {
 match a {
 ReorderAct::IdleDone=>{if sink_spec_terminated(s) {
 Some(s)
@@ -1018,7 +1014,7 @@ Some(sink_spec_claim(ns,w))
 }
 
 // apps/bgrep/parallel_tests.blood:935
-pub fn ReorderSinkSpec_check(mut _m: &Self,mut s: ReorderSpecState,mut broken: &mut Vec<verify_FailureId>) -> () {
+pub fn ReorderSinkSpec_check(mut _m: ReorderSinkSpec,mut s: ReorderSpecState,mut broken: &mut Vec<verify_FailureId>) -> () {
 let mut expected_1234: u16 = (((1u16 | ((2u16 << 3u16))) | ((3u16 << 6u16))) | ((4u16 << 9u16)));
 for i in 0u8..s.flushed_len {
 let mut got_d: u8 = (((((s.flushed_seq >> (((i as u16) * 3u16)))) & 7u16)) as u8);
@@ -1051,7 +1047,7 @@ if ((((((s.flushed_len != 4u8) || (s.flushed_seq != expected_1234)) || (s.flushe
 }
 
 // apps/bgrep/parallel_tests.blood:961
-pub fn ReorderSinkSpec_action_name(mut _m: &Self,mut a: ReorderAct) -> String {
+pub fn ReorderSinkSpec_action_name(mut _m: ReorderSinkSpec,mut a: ReorderAct) -> String {
 match a {
 ReorderAct::Pop{w: w}=>{format!("w{}_pop",w)},
 ReorderAct::RecvWake{w: w}=>{format!("w{}_recv_wake",w)},
@@ -1155,7 +1151,7 @@ pub fn make_dummy_file_batch(mut order_pos: u32) -> FileBatch {
 let mut names: Bytes = Vec::<u8>::with_capacity(3);
 (names).push(b'f');
 (names).push(0u8);
-FileBatch{names: names.clone(),spans: vec![walk::RawDirItem{off: 0u32,len: 1u32,kind: std_sys_FileKind::File}],order_pos: order_pos}
+FileBatch{names: names.clone(),spans: vec![walk_RawDirItem{off: 0u32,len: 1u32,kind: std_sys_FileKind::File,hidden: false,ino: 0usize,meta: BulkMeta{present:false,size:0,disk:0,mtime_ns:0,mode:0}}],order_pos: order_pos}
 }
 
 // apps/bgrep/parallel_tests.blood:1068
@@ -1216,9 +1212,9 @@ let mut opts: Options = Options_new();
 opts.sort_mode = SortMode::Path;
 let mut cfg: WalkRunCfg = WalkRunCfg{color: false,sink_mode: SinkMode::Buffer,caps: ReorderCaps{soft_cap: (SPEC_SOFT_CAP as usize),hard_cap: (SPEC_HARD_CAP as usize),flush_bytes: (SPEC_FLUSH_BYTES as usize)},sub_batch_cap: 16,unit_reserve: 1,max_free_bufs: 4};
 let mut ws: WalkState = WalkState{dirs: vec![new_dir_slot(0,0,0,ROOT_DFS_HI)],dig_bank: walk_DigBank_new(),work_heap: vec![],frontier: vec![FrontierFrame{dir_id: 0,step_idx: 0}],coalesce_out: Vec::<u8>::new(),spare_out: Vec::<u8>::new(),free_bufs: vec![],coalesce_err: vec![],buffered_bytes: 0,in_flight_reserved: 0,active_flush_bytes: 0,peak_buffered_bytes: 0,pending_units: 0,parked_waiters: 0,flushing: false,printed_any: false,totals: Totals{searches: 0,matched_files: 0,bytes: 0,lines: 0,matches: 0,bytes_printed: 0,elapsed_ns: 0},matched: false,had_error: false,epipe: false,write_errno: 0,flushes_done: 0,heap_scan_queue: vec![]};
-let mut subdirs: Vec<PendingChildDir> = vec![PendingChildDir{rel: path_bytes(b"d1"),path_cstr: walk_new_cstr("root/d1".to_owned()),rel_off: 5u32,order_pos: 0u32}];
+let mut subdirs: Vec<PendingChildDir> = vec![PendingChildDir{rel: path_bytes(b"d1"),path_cstr: walk_new_cstr("root/d1"),rel_off: 5u32,order_pos: 0u32}];
 let mut batches: Vec<FileBatch> = vec![make_dummy_file_batch(1u32),make_dummy_file_batch(2u32),make_dummy_file_batch(3u32)];
-publish_dir_plan(&mut (ws),0u32,0u32,Vec::<u8>::new(),walk_new_cstr("root".to_owned()),5u32,walk_DirIgnore_root(false),vec![],vec![],subdirs.clone(),batches.clone(),4u32,None,false,&(opts),cfg.max_free_bufs);
+publish_dir_plan(&mut (ws),0u32,0u32,Vec::<u8>::new(),walk_new_cstr("root"),5u32,walk_DirIgnore_root(false),vec![],vec![],subdirs.clone(),batches.clone(),4u32,None,false,&(opts),cfg.max_free_bufs);
 ReorderSinkSut{ws: ws.clone(),opts: opts.clone(),cfg: cfg,w0: RealWorkerSlot::Idle,w1: RealWorkerSlot::Idle,wake_tokens: 0u8,wake_closed: false,flushed_seq: 0u16,flushed_len: 0u8,flushed_errs: 0u8}
 }
 
@@ -1303,7 +1299,7 @@ match cur.clone() {
 RealWorkerSlot::ExecDir{dir_id: dir_id,depth: depth}=>{{
 let mut b1: Vec<FileBatch> = vec![make_dummy_file_batch(0u32)];
 let mut errs: Vec<String> = vec!["bgrep: root/d1: Permission denied".to_owned()];
-publish_dir_plan(&mut ((*sut).ws),dir_id,depth,path_bytes(b"d1"),walk_new_cstr("root/d1".to_owned()),5u32,walk_DirIgnore_root(false),vec![],errs.clone(),vec![],b1.clone(),1u32,None,true,&((*sut).opts),(*sut).cfg.max_free_bufs);
+publish_dir_plan(&mut ((*sut).ws),dir_id,depth,path_bytes(b"d1"),walk_new_cstr("root/d1"),5u32,walk_DirIgnore_root(false),vec![],errs.clone(),vec![],b1.clone(),1u32,None,true,&((*sut).opts),(*sut).cfg.max_free_bufs);
 let mut lease: FlushLease = claim_flush_and_wakes(&mut ((*sut).ws),&((*sut).opts),(*sut).cfg);
 apply_real_lease(&mut ((*sut)),w,lease.clone());
 }},
@@ -1390,12 +1386,12 @@ WorkerSlotSnap::Exited=>{RealWorkerSlot::Exited}
 }
 
 // apps/bgrep/parallel_tests.blood:1332
-pub fn ReorderSinkSut_save(mut sut: &Self) -> ReorderSnap {
+pub fn ReorderSinkSut_save(mut sut: &ReorderSinkSut) -> ReorderSnap {
 let mut dirs: Vec<DirSlotSnap> = Vec::<DirSlotSnap>::with_capacity(((*sut).ws.dirs).len());
 for di in 0..((*sut).ws.dirs).len() {
 let mut bs: Vec<Option<Vec<u8>>> = Vec::<Option<Vec<u8>>>::with_capacity(((((*sut).ws.dirs)[di]).batches).len());
 for bi in 0..((((*sut).ws.dirs)[di]).batches).len() {
-match ((((*sut).ws.dirs)[di]).batches)[bi] {
+match ((((*sut).ws.dirs)[di]).batches)[bi].clone() {
 None=>{(bs).push(None)},
 Some(br)=>{(bs).push(Some(vec_from_bytes_view(&((br.out).as_slice()))))}
 };
@@ -1404,16 +1400,16 @@ Some(br)=>{(bs).push(Some(vec_from_bytes_view(&((br.out).as_slice()))))}
 };
 let mut wh: Vec<WorkItemSnap> = Vec::<WorkItemSnap>::with_capacity(((*sut).ws.work_heap).len());
 for hi in 0..((*sut).ws.work_heap).len() {
-match ((*sut).ws.work_heap)[hi] {
-WorkItemSnap::Dir{dir_id: dt,..}=>{(wh).push(WorkItemSnap::Dir{dir_id: dt.dir_id,dfs_key: dt.dfs_key,depth: dt.depth})},
-WorkItemSnap::Files{dir_id: ft,..}=>{(wh).push(WorkItemSnap::Files{dir_id: ft.dir_id,dfs_key: ft.dfs_key,step_idx: ft.step_idx,batch_idx: ft.batch_idx,reserved: ft.reserved})}
+match ((*sut).ws.work_heap)[hi].clone() {
+WorkItem::Dir{value: dt}=>{(wh).push(WorkItemSnap::Dir{dir_id: dt.dir_id,dfs_key: dt.dfs_key,depth: dt.depth})},
+WorkItem::Files{value: ft}=>{(wh).push(WorkItemSnap::Files{dir_id: ft.dir_id,dfs_key: ft.dfs_key,step_idx: ft.step_idx,batch_idx: ft.batch_idx,reserved: ft.reserved})}
 };
 };
 ReorderSnap{dirs: dirs.clone(),work_heap: wh.clone(),frontier: ((*sut).ws.frontier).clone(),coalesce_out: vec_from_bytes_view(&(((*sut).ws.coalesce_out).as_slice())),coalesce_err: ((*sut).ws.coalesce_err).clone(),buffered_bytes: (*sut).ws.buffered_bytes,in_flight_reserved: (*sut).ws.in_flight_reserved,active_flush_bytes: (*sut).ws.active_flush_bytes,peak_buffered_bytes: (*sut).ws.peak_buffered_bytes,pending_units: (*sut).ws.pending_units,parked_waiters: (*sut).ws.parked_waiters,flushing: (*sut).ws.flushing,printed_any: (*sut).ws.printed_any,matched: (*sut).ws.matched,had_error: (*sut).ws.had_error,flushes_done: (*sut).ws.flushes_done,w0: save_worker_slot(&((*sut).w0)),w1: save_worker_slot(&((*sut).w1)),wake_tokens: (*sut).wake_tokens,wake_closed: (*sut).wake_closed,flushed_seq: (*sut).flushed_seq,flushed_len: (*sut).flushed_len,flushed_errs: (*sut).flushed_errs}
 }
 
 // apps/bgrep/parallel_tests.blood:1394
-pub fn ReorderSinkSut_restore(mut sut: &mut Self,mut snap: ReorderSnap) -> () {
+pub fn ReorderSinkSut_restore(mut sut: &mut ReorderSinkSut,mut snap: ReorderSnap) -> () {
 let mut dirs: Vec<DirSlot> = Vec::<DirSlot>::with_capacity((snap.dirs).len());
 for di in 0..(snap.dirs).len() {
 let mut bs: Vec<Option<BatchResult>> = Vec::<Option<BatchResult>>::with_capacity((((snap.dirs)[di]).batches).len());
@@ -1434,7 +1430,7 @@ if ((((snap.dirs)[di]).dir_rel).len() > 0) {
 let mut wh: Vec<WorkItem> = Vec::<WorkItem>::with_capacity((snap.work_heap).len());
 for hi in 0..(snap.work_heap).len() {
 match (snap.work_heap)[hi] {
-WorkItemSnap::Dir{dir_id: dir_id,dfs_key: dfs_key,depth: depth}=>{(wh).push(WorkItem::Dir{value: DirTask{dir_id: dir_id,dfs_key: dfs_key,depth: depth,rel: path_bytes(b"d1"),path_cstr: walk_new_cstr("root/d1".to_owned()),rel_off: 5u32,dig_id: 0usize,ancestors: vec![],inline_ok: false}})},
+WorkItemSnap::Dir{dir_id: dir_id,dfs_key: dfs_key,depth: depth}=>{(wh).push(WorkItem::Dir{value: DirTask{dir_id: dir_id,dfs_key: dfs_key,depth: depth,rel: path_bytes(b"d1"),path_cstr: walk_new_cstr("root/d1"),rel_off: 5u32,dig_id: 0usize,ancestors: vec![],inline_ok: false}})},
 WorkItemSnap::Files{dir_id: dir_id,dfs_key: dfs_key,step_idx: step_idx,batch_idx: batch_idx,reserved: reserved}=>{{
 let mut fb: FileBatch = make_dummy_file_batch(step_idx);
 (wh).push(WorkItem::Files{value: FileTask{dir_id: dir_id,dfs_key: dfs_key,step_idx: step_idx,batch_idx: batch_idx,at: 0u32,names: fb.names.clone(),spans: fb.spans.clone(),reserved: reserved,deferred_huge: false}});
@@ -1452,12 +1448,12 @@ let mut fb: FileBatch = make_dummy_file_batch(step_idx);
 }
 
 // apps/bgrep/parallel_tests.blood:1482
-pub fn ReorderSinkSut_reset(mut sut: &mut Self) -> () {
+pub fn ReorderSinkSut_reset(mut sut: &mut ReorderSinkSut) -> () {
 (*sut) = ReorderSinkSut_fresh();
 }
 
 // apps/bgrep/parallel_tests.blood:1486
-pub fn ReorderSinkSut_observe(mut sut: &Self) -> ReorderSpecState {
+pub fn ReorderSinkSut_observe(mut sut: &ReorderSinkSut) -> ReorderSpecState {
 let mut heap_mask: u8 = 0u8;
 for i in 0..((*sut).ws.work_heap).len() {
 let mut u: u8 = unit_for_work_item(&(((*sut).ws.work_heap)[i]));
@@ -1470,7 +1466,7 @@ if (((*sut).ws.dirs).len() > 1) && (((((*sut).ws.dirs)[1]).batch_done).len() > 0
 ready_mask = (ready_mask | ((1u8 << 1u8)));
 };
 for bi in 0..((((*sut).ws.dirs)[0]).batches).len() {
-if let Some(_) = (((((*sut).ws.dirs)[0]).batches)[bi]) {
+if let Some(_) = (((((*sut).ws.dirs)[0]).batches)[bi].clone()) {
 ready_mask = (ready_mask | ((1u8 << (((bi + 2)) as u8))));
 };
 };
@@ -1497,7 +1493,7 @@ ReorderSpecState{w0: observe_worker_slot(&((*sut).w0)),w1: observe_worker_slot(&
 }
 
 // apps/bgrep/parallel_tests.blood:1542
-pub fn ReorderSinkSut_apply(mut sut: &mut Self,mut a: ReorderAct) -> Result<(),verify_Refused> {
+pub fn ReorderSinkSut_apply(mut sut: &mut ReorderSinkSut,mut a: ReorderAct) -> Result<(),verify_Refused> {
 Ok({(step_real_reorder_sut(&mut ((*sut)),a))?;})
 }
 
@@ -1584,7 +1580,7 @@ Ok(())
 #[test]
 fn test_parallel_tests_1636() -> Result<(),TestError> {
 assert!((PAR_AUTO_MAX_WORKERS == 16));
-{
+{let _layers = layer("std.os.Libc");{
 let mut cpus: usize = std_os_cpu_count();
 let mut max_auto: usize = if (cpus <= 1) {
 1
@@ -1599,7 +1595,7 @@ assert!((par_threads(1) == 1));
 assert!((par_threads(7) == 7));
 assert!((par_threads(16) == 16));
 assert!((par_threads((PAR_MAX_WORKERS + 10)) == PAR_MAX_WORKERS));
-};
+}};
 let mut warm: Bytes = Vec::<u8>::with_capacity(WALKED_WHOLE_MAX);
 let mut warm_cap: usize = (warm).capacity();
 shrink_scratch_if_large(&mut (warm));
@@ -1648,7 +1644,7 @@ Ok(())
 /// par_threads resolves auto, single-thread, explicit, and clamped worker counts
 #[test]
 fn test_parallel_tests_1695() -> Result<(),TestError> {
-{
+{let _layers = layer("std.os.Libc");{
 assert!((par_threads(1) == 1));
 assert!((par_threads(2) == 2));
 assert!((par_threads(4) == 4));
@@ -1657,7 +1653,7 @@ assert!((par_threads(32) == 32));
 assert!((par_threads(9999) == PAR_MAX_WORKERS));
 let mut auto_w: usize = par_threads(0);
 assert!(((auto_w >= 1) && (auto_w <= PAR_AUTO_MAX_WORKERS)));
-};;
+}};;
 Ok(())
 }
 
@@ -1665,12 +1661,12 @@ Ok(())
 /// parallel DirFd multi-file search matches sequential byte-for-byte across -j 1, 2, 4, 8
 #[test]
 fn test_parallel_tests_1708() -> Result<(),TestError> {
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemProcess,std.sys.SystemFs,std.os.Libc,FakePipe,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_par".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut sub: String = std_path_join(root.to_owned(),"sub".to_owned());
-let mut deep: String = std_path_join(sub.to_owned(),"nested".to_owned());
-(std_sys_Fs_make_dir_all(deep.to_owned()))?;
+let mut sub: String = std_path_join(&(root),"sub");
+let mut deep: String = std_path_join(&(sub),"nested");
+(std_sys_Fs_make_dir_all(&(deep)))?;
 for i in 0..24 {
 let mut name: String = if (i < 10) {
 format!("f0{}.txt",i)
@@ -1678,29 +1674,29 @@ format!("f0{}.txt",i)
 format!("f{}.txt",i)
 };
 let mut p: String = if ((i % 5) == 0) {
-std_path_join(deep.to_owned(),name.to_owned())
+std_path_join(&(deep),&(name))
 } else if ((i % 3) == 0) {
-std_path_join(sub.to_owned(),name.to_owned())
+std_path_join(&(sub),&(name))
 } else {
-std_path_join(root.to_owned(),name.to_owned())
+std_path_join(&(root),&(name))
 };
 if (i == 5) {
-(std_sys_Fs_write(p.to_owned(),("").as_bytes().to_vec()))?;
+(std_sys_Fs_write(&(p),&(("").as_bytes().to_vec())))?;
 } else if (i == 11) {
 let mut bin: Vec<u8> = ("fn alpha Option warning\n").as_bytes().to_vec();
 (bin)[4] = 0u8;
-(std_sys_Fs_write(p.to_owned(),bin.clone()))?;
+(std_sys_Fs_write(&(p),&(bin)))?;
 } else if (i == 17) {
-(std_sys_Fs_write(p.to_owned(),("header\r\nOption foo OptionBox\r\nfn helper_17(x) alpha").as_bytes().to_vec()))?;
+(std_sys_Fs_write(&(p),&(("header\r\nOption foo OptionBox\r\nfn helper_17(x) alpha").as_bytes().to_vec())))?;
 } else if ((i % 4) == 0) {
-(std_sys_Fs_write(p.to_owned(),(format!("nothing interesting here\nplain line {}\n",i)).as_bytes().to_vec()))?;
+(std_sys_Fs_write(&(p),&((format!("nothing interesting here\nplain line {}\n",i)).as_bytes().to_vec())))?;
 } else {
 let mut extra: String = if ((i % 2) == 0) {
 "WARNING Beta delta\n".to_owned()
 } else {
 format!("warning gamma fn bar_{}()\n",i)
 };
-(std_sys_Fs_write(p.to_owned(),(format!("top {}\nOption one OptionTwo Option\nmid {}\n{}tail {}\n",i,i,extra,i)).as_bytes().to_vec()))?;
+(std_sys_Fs_write(&(p),&((format!("top {}\nOption one OptionTwo Option\nmid {}\n{}tail {}\n",i,i,extra,i)).as_bytes().to_vec())))?;
 };
 };
 assert!((par_parity_ok(&(root),&(vec!["Option".to_owned()])))?);
@@ -1732,7 +1728,7 @@ assert!((par_parity_ok(&(root),&(vec!["fn [a-z0-9_]+\\(".to_owned()])))?);
 assert!((par_parity_ok(&(root),&(vec!["alpha|beta|gamma|delta".to_owned()])))?);
 assert!((par_parity_ok(&(root),&(vec!["-q".to_owned(),"gamma".to_owned()])))?);
 assert!((par_parity_ok(&(root),&(vec!["-q".to_owned(),"definitely_absent_token".to_owned()])))?);
-};;
+}};;
 Ok(())
 }
 
@@ -1740,7 +1736,7 @@ Ok(())
 /// parallel single-file window scan matches sequential across -j 1, 2, 4, 8 and dense render wave
 #[test]
 fn test_parallel_tests_1771() -> Result<(),TestError> {
-{
+{let _layers = layer("std.tasks.Tasks.Deterministic");{
 let mut buf: Bytes = Vec::<u8>::with_capacity(65536);
 for i in 0..1300 {
 if ((i % 7) == 0) {
@@ -1775,7 +1771,7 @@ assert!((stw.line_no == st1.line_no));
 let mut single: Vec<u8> = ("one_giant_unbroken_line_without_newline").as_bytes().to_vec();
 let mut ranges: Vec<SliceRange> = split_line_slices(&((single).as_slice()),8);
 assert!(((((ranges).len() == 1) && (((ranges)[0]).start == 0)) && (((ranges)[0]).end == (single).len())));
-};;
+}};;
 Ok(())
 }
 
@@ -1786,14 +1782,14 @@ fn test_parallel_tests_1831() -> Result<(),TestError> {
 if (std_os_target_os() == 2u8) {
 return Ok(());
 };
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemFs,std.os.Libc,FakePipe,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_fd".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut match_path: String = std_path_join(root.to_owned(),"a_hit.txt".to_owned());
-(std_sys_Fs_write(match_path.to_owned(),("Option pending\n").as_bytes().to_vec()))?;
-let mut huge_path: String = std_path_join(root.to_owned(),"b_huge.txt".to_owned());
+let mut match_path: String = std_path_join(&(root),"a_hit.txt");
+(std_sys_Fs_write(&(match_path),&(("Option pending\n").as_bytes().to_vec())))?;
+let mut huge_path: String = std_path_join(&(root),"b_huge.txt");
 let mut big: Vec<u8> = vec![97u8;(HUGE + 64)];
-(std_sys_Fs_write(huge_path.to_owned(),big.clone()))?;
+(std_sys_Fs_write(&(huge_path),&(big)))?;
 let mut argv: Vec<String> = vec!["Option".to_owned()];
 let mut opts: Options = (parse_argv(&((argv).as_slice())))?;
 let mut e: Engine = (Engine_new(&(opts)))?;
@@ -1805,12 +1801,12 @@ std_os_close_quiet(std_os_from_raw(1));
 let mut ro: i32 = (std_os_Libc_open("/dev/null".to_owned(),0,0u32))?;
 let mut probe_before: i32 = (std_os_Libc_open("/dev/null".to_owned(),0,0u32))?;
 std_os_close_quiet(std_os_from_raw(probe_before));
-let mut failed: bool = match (|| -> Result<_,Refused> { Ok({
+let mut failed: bool = match (|| -> Result<_,Errno> { Ok({
 let mut _out: ParDirOutcome = (par_search_dir((root).as_bytes(),RootPrefix::Keep,&(None),&([]),&(opts),&(e),false,4,SinkMode::Flush,&mut (totals),&mut (sink),&mut (ctx)))?;
 false
 }) })() {
 Ok(value)=>value,
-Err(std_os::Errno)=>{true}
+Err(Errno{..})=>{true}
 };
 let mut probe_after: i32 = (std_os_Libc_open("/dev/null".to_owned(),0,0u32))?;
 std_os_close_quiet(std_os_from_raw(probe_after));
@@ -1820,7 +1816,7 @@ std_os_close_quiet(std_os_from_raw(saved));
 assert!(((ro == 1) && (restored == 1)));
 assert!(failed);
 assert!((probe_after == probe_before));
-};;
+}};;
 Ok(())
 }
 
@@ -1828,10 +1824,10 @@ Ok(())
 /// huge_search_par matches -j 1 byte-for-byte on >= 8 MiB file including --json -c
 #[test]
 fn test_parallel_tests_1871() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_huge".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut path: String = std_path_join(root.to_owned(),"big.log".to_owned());
+let mut path: String = std_path_join(&(root),"big.log");
 let mut big: Bytes = Vec::<u8>::with_capacity((PAR_HUGE_MIN + 262144));
 let mut pad: String = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n".to_owned();
 let mut i: usize = 0;
@@ -1844,7 +1840,7 @@ if ((i % 8192) == 0) {
 i = (i + 1);
 };
 (big).extend_from_slice(("tail Option without newline").as_bytes());
-let mut wf: std_os_Fd = (std_sys_Fs_open(path.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut wf: std_os_Fd = (std_sys_Fs_open(&(path),std_sys_OpenHow::Truncate))?;
 defer!(std_sys_close_quiet(wf.clone()));
 (std_sys_Fs_write_all(wf.clone(),(big).as_slice()))?;
 let mut cases: Vec<Vec<String>> = vec![vec!["Option".to_owned()],vec!["-c".to_owned(),"Option".to_owned()],vec!["-l".to_owned(),"Option".to_owned()],vec!["--json".to_owned(),"Option".to_owned()],vec!["-c".to_owned(),"--json".to_owned(),"Option".to_owned()],vec!["-l".to_owned(),"--json".to_owned(),"Option".to_owned()],vec!["[0-9]{4} Option".to_owned()]];
@@ -1868,7 +1864,7 @@ let (hc,oc): (FileHit,String) = (huge_file_run(&(path),&(vec!["-c".to_owned(),"-
 let (hl,ol): (FileHit,String) = (huge_file_run(&(path),&(vec!["-l".to_owned(),"--json".to_owned(),"Option".to_owned()]),1))?;
 assert!(((hc.matched_lines == hj.matched_lines) && ((strip_json_elapsed(&(oc)))? == (strip_json_elapsed(&(oj)))?)));
 assert!(((hl.matched_lines == hj.matched_lines) && ((strip_json_elapsed(&(ol)))? == (strip_json_elapsed(&(oj)))?)));
-};;
+}};;
 Ok(())
 }
 
@@ -1895,15 +1891,15 @@ let mut p_st: Paint = make_paint(("m.txt").as_bytes(),&(o_st),false,sh_st);
 let mut ml_bytes: Vec<u8> = (ml_doc).as_bytes().to_vec();
 let mut h_st: FileHit = (search_multiline_slice(("m.txt").as_bytes(),&(o_st),&((Engine_new(&(o_st)))?),false,&((ml_bytes).as_slice()),BinaryCheck::Checked,&mut (s_st),&mut (c_st),&(p_st),sh_st))?;
 assert!((((h_st.matched && (h_st.matches == 2)) && (h_st.matched_lines == 4)) && ((utf8(&((s_st))))? == "2\n")));
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,EmptyEnv,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_up_mmap".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut big_p: String = std_path_join(root.to_owned(),"huge_ml.txt".to_owned());
+let mut big_p: String = std_path_join(&(root),"huge_ml.txt");
 let mut big_b: Bytes = Vec::<u8>::with_capacity(2_200_000);
 for _i in 0..105_000 {
 (big_b).extend_from_slice(("alpha\n  detail: beta\n").as_bytes());
 };
-(std_sys_Fs_write((big_p).to_owned(),text(&((utf8(&((big_b))))?))))?;
+(std_sys_Fs_write(&((big_p).to_owned()),&(text(&((utf8(&((big_b))))?)))))?;
 let mut scratch: Bytes = Vec::<u8>::new();
 let mut sink: Bytes = Vec::<u8>::new();
 let mut ctx: Ctx = Ctx_new(0,0);
@@ -1918,7 +1914,7 @@ assert!((h_hl.matched && ((utf8(&((sink))))? == format!("{}\n",big_p))));
 let mut o_hm: Options = (argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-U".to_owned(),"-P".to_owned(),"-m".to_owned(),"2".to_owned(),"(alpha)\\n  (detail)+: (?=beta)".to_owned()])))?;
 let mut h_hm: FileHit = (search_file((big_p).as_bytes(),&(o_hm),&((Engine_new(&(o_hm)))?),false,PathOrigin::Explicit,&mut (scratch),&mut (sink),&mut (ctx),SinkMode::Buffer))?;
 assert!((h_hm.matched && ((utf8(&((sink))))? == "alpha\n  detail: beta\nalpha\n  detail: beta\n")));
-};;
+}};;
 Ok(())
 }
 
@@ -1926,7 +1922,7 @@ Ok(())
 /// v0.1.1 all 9 fixes: par_threads(0), -P UCP word, (?-u) raw bytes, -w invalid UTF-8, >1024 bounds, --stats/--json -q, -L -t, (?|...) -r, and P0 match limit
 #[test]
 fn test_parallel_tests_1981() -> Result<(),TestError> {
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemFs,std.sys.SystemStdio,std.sys.SystemProcess,std.os.Libc,EmptyEnv,std.tasks.Tasks.Deterministic");{
 let mut cpus: usize = std_os_cpu_count();
 let mut exp_auto: usize = if (cpus <= 1) {
 1
@@ -1973,7 +1969,7 @@ assert!(((Options_stop_on_match(&(o_q)) && !(Options_stop_on_match(&(o_sq)))) &&
 assert!((((matches!(file_limit(&(o_q)),Some(1usize))) && (matches!(file_limit(&(o_sq)),None))) && (matches!(file_limit(&(o_jq)),None))));
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_v011".to_owned()))?;
 defer!({
-let _ = std_sys_Fs_remove_tree(root.to_owned())
+let _ = std_sys_Fs_remove_tree(&(root));
 });
 let mut sym_ok: bool = (t_try_make_file_link("nowhere",&(t_host_join(&(root),".x"))))?;
 let mut broken_sym_checked: bool = if sym_ok {
@@ -1986,7 +1982,7 @@ let mut ctx_lt: Ctx = Ctx_new(0,0);
 let mut out_lt: ParDirOutcome = (par_search_dir(((root).to_owned()).as_bytes(),RootPrefix::Keep,&(None),&([]),&(o_lt),&((Engine_new(&(o_lt)))?),false,1,SinkMode::Buffer,&mut (totals_lt),&mut (sink_lt),&mut (ctx_lt)))?;
 let mut root_clean: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_v011_clean".to_owned()))?;
 defer!({
-let _ = std_sys_Fs_remove_tree(root_clean.to_owned())
+let _ = std_sys_Fs_remove_tree(&(root_clean));
 });
 let _ = (t_try_make_file_link("nowhere",&(t_host_join(&(root_clean),".x"))))?;
 let _ = (t_try_make_file_link("nowhere",&(t_host_join(&(root_clean),"y"))))?;
@@ -2002,28 +1998,28 @@ true
 assert!(broken_sym_checked);
 assert!(((whole_out("x y\n",&((argv_opts(&(["-I".to_owned(),"-N".to_owned(),"-P".to_owned(),"(?|(?<a>x)|(?<b>y))".to_owned(),"-r".to_owned(),"[$a|$b]".to_owned()])))?)))? == "[x|x] [y|y]\n"));
 assert!((fmt_errno_msg(("evil.txt").as_bytes(),ERR_PCRE_MATCH_LIMIT) == "bgrep: evil.txt: PCRE2: error matching: match limit exceeded"));
-let mut evil_p: String = std_path_join(root.to_owned(),"evil.txt".to_owned());
+let mut evil_p: String = std_path_join(&(root),"evil.txt");
 let mut evil_b: Vec<u8> = vec![b'a';43];
 (evil_b)[40] = b'!';
 (evil_b)[41] = b'b';
 (evil_b)[42] = b'\n';
-(std_sys_Fs_write(evil_p.to_owned(),evil_b.clone()))?;
+(std_sys_Fs_write(&(evil_p),&(evil_b)))?;
 let mut o_ev: Options = (argv_opts(&(["-P".to_owned(),"((a+)+)b\\1".to_owned(),(evil_p).to_owned()])))?;
 let mut sc_ev: Bytes = Vec::<u8>::new();
 let mut sk_ev: Bytes = Vec::<u8>::new();
 let mut cx_ev: Ctx = Ctx_new(0,0);
 let mut got_code: i32 = 0;
-match (|| -> Result<_,Refused> { Ok({
+match (|| -> Result<_,Errno> { Ok({
 let _ = (search_file((evil_p).as_bytes(),&(o_ev),&((Engine_new(&(o_ev)))?),false,PathOrigin::Explicit,&mut (sc_ev),&mut (sk_ev),&mut (cx_ev),SinkMode::Buffer))?;
 }) })() {
 Ok(value)=>value,
-Err(std_os::Errno{code: code})=>{{
+Err(Errno{code: code})=>{{
 got_code = code;
 }},
 Err(_)=>{?}
 };
 assert!((got_code == ERR_PCRE_MATCH_LIMIT));
-};;
+}};;
 Ok(())
 }
 
@@ -2063,7 +2059,7 @@ Ok(())
 }
 
 // apps/bgrep/parallel_tests.blood:2110
-pub fn explicit_huge_run(mut path: &str,mut argv: &Vec<String>,mut threads: usize) -> Result<(FileHit,String),Fault,Malformed,std_os_Errno,NotFound,Refused> {
+pub fn explicit_huge_run(mut path: &str,mut argv: &Vec<String>,mut threads: usize) -> Result<(FileHit,String),Many> {
 Ok({let mut opts: Options = (parse_argv(&(((*argv)).as_slice())))?;
 opts.threads = threads;
 let mut e: Engine = (Engine_new(&(opts)))?;
@@ -2082,12 +2078,12 @@ fn test_parallel_tests_2122() -> Result<(),TestError> {
 if (std_os_windows() || (std_os_target_os() == 3u8)) {
 return Ok(());
 };
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_huge_nul".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut path: String = std_path_join(root.to_owned(),"big.txt".to_owned());
-let mut nul_path: String = std_path_join(root.to_owned(),"big_nul.bin".to_owned());
-let mut late_path: String = std_path_join(root.to_owned(),"late_nul.bin".to_owned());
+let mut path: String = std_path_join(&(root),"big.txt");
+let mut nul_path: String = std_path_join(&(root),"big_nul.bin");
+let mut late_path: String = std_path_join(&(root),"late_nul.bin");
 let mut pad: String = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n".to_owned();
 let mut big: Bytes = Vec::<u8>::with_capacity((PAR_HUGE_MIN + 131072));
 let mut i: usize = 0;
@@ -2113,13 +2109,13 @@ while ((late).len() < (PAR_HUGE_MIN + 65536)) {
 };
 let mut _ln: &mut [u8] = {let end=100001;&mut (late)[100000..end]};
 (_ln)[0] = 0u8;
-let mut w1: std_os_Fd = (std_sys_Fs_open(path.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut w1: std_os_Fd = (std_sys_Fs_open(&(path),std_sys_OpenHow::Truncate))?;
 defer!(std_sys_close_quiet(w1.clone()));
 (std_sys_Fs_write_all(w1.clone(),(big).as_slice()))?;
-let mut w2: std_os_Fd = (std_sys_Fs_open(nul_path.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut w2: std_os_Fd = (std_sys_Fs_open(&(nul_path),std_sys_OpenHow::Truncate))?;
 defer!(std_sys_close_quiet(w2.clone()));
 (std_sys_Fs_write_all(w2.clone(),(bn).as_slice()))?;
-let mut w3: std_os_Fd = (std_sys_Fs_open(late_path.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut w3: std_os_Fd = (std_sys_Fs_open(&(late_path),std_sys_OpenHow::Truncate))?;
 defer!(std_sys_close_quiet(w3.clone()));
 (std_sys_Fs_write_all(w3.clone(),(late).as_slice()))?;
 let mut files: Vec<String> = vec![path.to_owned(),nul_path.to_owned(),(late_path).to_owned()];
@@ -2147,7 +2143,7 @@ let (_hzl,ozl): (FileHit,String) = (explicit_huge_run(&(late_path),&(vec!["-l".t
 assert!((ozl == ""));
 let (_hzw,ozw): (FileHit,String) = (explicit_huge_run(&(late_path),&(vec!["--files-without-match".to_owned(),"zzz".to_owned()]),4))?;
 assert!((ozw == late_line));
-};;
+}};;
 Ok(())
 }
 
@@ -2155,18 +2151,18 @@ Ok(())
 /// flat_dir_wants_par gates small flat directories by size and preserves sorted/unsorted parity
 #[test]
 fn test_parallel_tests_2196() -> Result<(),TestError> {
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemProcess,std.sys.SystemFs,std.os.Libc,FakePipe,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_flatpar".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut d_tiny: String = std_path_join(root.to_owned(),"tiny".to_owned());
-let mut d_one: String = std_path_join(root.to_owned(),"one_big".to_owned());
-let mut d_big: String = std_path_join(root.to_owned(),"multi_big".to_owned());
-(std_sys_Fs_make_dir_all(d_tiny.to_owned()))?;
-(std_sys_Fs_make_dir_all(d_one.to_owned()))?;
-(std_sys_Fs_make_dir_all(d_big.to_owned()))?;
+let mut d_tiny: String = std_path_join(&(root),"tiny");
+let mut d_one: String = std_path_join(&(root),"one_big");
+let mut d_big: String = std_path_join(&(root),"multi_big");
+(std_sys_Fs_make_dir_all(&(d_tiny)))?;
+(std_sys_Fs_make_dir_all(&(d_one)))?;
+(std_sys_Fs_make_dir_all(&(d_big)))?;
 for i in 0..10 {
-(std_sys_Fs_write(std_path_join(d_tiny.to_owned(),format!("f{}.txt",i)),("alpha beta\n").as_bytes().to_vec()))?;
-(std_sys_Fs_write(std_path_join(d_one.to_owned(),format!("f{}.txt",i)),("alpha beta\n").as_bytes().to_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(d_tiny),&(format!("f{}.txt",i)))),&(("alpha beta\n").as_bytes().to_vec())))?;
+(std_sys_Fs_write(&(std_path_join(&(d_one),&(format!("f{}.txt",i)))),&(("alpha beta\n").as_bytes().to_vec())))?;
 };
 let mut line64: String = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde\n".to_owned();
 let mut big_1200k: Bytes = Vec::<u8>::with_capacity(1_228_864usize);
@@ -2181,10 +2177,10 @@ for _ in 0usize..4_800usize {
 };
 (mid_300k).extend_from_slice(("NEEDLE_TWO\nNEEDLE_TWO\n").as_bytes());
 let mut mid_vec: Vec<u8> = ((utf8(&(mid_300k)))?).as_bytes().to_vec();
-(std_sys_Fs_write(std_path_join(d_one.to_owned(),"huge.txt".to_owned()),big_vec.clone()))?;
-(std_sys_Fs_write(std_path_join(d_big.to_owned(),"a_small.txt".to_owned()),("NEEDLE_THREE\n").as_bytes().to_vec()))?;
-(std_sys_Fs_write(std_path_join(d_big.to_owned(),"b_mid.txt".to_owned()),mid_vec.clone()))?;
-(std_sys_Fs_write(std_path_join(d_big.to_owned(),"c_big.txt".to_owned()),big_vec.clone()))?;
+(std_sys_Fs_write(&(std_path_join(&(d_one),"huge.txt")),&(big_vec)))?;
+(std_sys_Fs_write(&(std_path_join(&(d_big),"a_small.txt")),&(("NEEDLE_THREE\n").as_bytes().to_vec())))?;
+(std_sys_Fs_write(&(std_path_join(&(d_big),"b_mid.txt")),&(mid_vec)))?;
+(std_sys_Fs_write(&(std_path_join(&(d_big),"c_big.txt")),&(big_vec)))?;
 let mut opts_def: Options = (argv_opts(&(["-c".to_owned(),"NEEDLE".to_owned()])))?;
 let mut opts_files: Options = (argv_opts(&(["--files".to_owned()])))?;
 let mut opts_max: Options = (argv_opts(&(["-c".to_owned(),"--max-filesize".to_owned(),"500K".to_owned(),"NEEDLE".to_owned()])))?;
@@ -2207,7 +2203,7 @@ assert!(flat_dir_wants_par(&(fd_big),&(names),&((spans).as_slice()),&(opts_def))
 assert!(!(flat_dir_wants_par(&(fd_big),&(names),&((spans).as_slice()),&(opts_files))));
 assert!(!(flat_dir_wants_par(&(fd_big),&(names),&((spans).as_slice()),&(opts_max))));
 let mut imax: usize = 0x7fff_ffff_ffff_ffffusize;
-let mut huge3: [walk_RawDirItem;3] = [walk::RawDirItem{off: 0u32,len: 0u32,kind: std_sys_FileKind::File,meta: walk::BulkMeta{present: true,size: 2usize,mode: 0x81A4u16}},walk::RawDirItem{off: 0u32,len: 0u32,kind: std_sys_FileKind::File,meta: walk::BulkMeta{present: true,size: imax,mode: 0x81A4u16}},walk::RawDirItem{off: 0u32,len: 0u32,kind: std_sys_FileKind::File,meta: walk::BulkMeta{present: true,size: imax,mode: 0x81A4u16}}];
+let mut huge3: [walk_RawDirItem;3] = [walk_RawDirItem{off: 0u32,len: 0u32,kind: std_sys_FileKind::File,meta: walk_BulkMeta{present: true,size: 2usize,mode: 0x81A4u16,disk: 0usize,mtime_ns: 0i64},hidden: false,ino: 0usize},walk_RawDirItem{off: 0u32,len: 0u32,kind: std_sys_FileKind::File,meta: walk_BulkMeta{present: true,size: imax,mode: 0x81A4u16,disk: 0usize,mtime_ns: 0i64},hidden: false,ino: 0usize},walk_RawDirItem{off: 0u32,len: 0u32,kind: std_sys_FileKind::File,meta: walk_BulkMeta{present: true,size: imax,mode: 0x81A4u16,disk: 0usize,mtime_ns: 0i64},hidden: false,ino: 0usize}];
 assert!(flat_dir_wants_par(&(fd_tiny),&(names),&(huge3),&(opts_def)));
 let mut opts_max_1g: Options = (argv_opts(&(["-c".to_owned(),"--max-filesize".to_owned(),"1G".to_owned(),"NEEDLE".to_owned()])))?;
 assert!(!(flat_dir_wants_par(&(fd_tiny),&(names),&(huge3),&(opts_max_1g))));
@@ -2224,7 +2220,7 @@ assert!((par_parity_ok(&(d_big),&(vec!["--no-ignore".to_owned(),"--sort".to_owne
 assert!((par_parity_ok(&(d_big),&(vec!["NEEDLE".to_owned()])))?);
 assert!((par_parity_ok(&(d_big),&(vec!["--no-ignore".to_owned(),"NEEDLE".to_owned()])))?);
 assert!((par_parity_ok(&(d_tiny),&(vec!["-c".to_owned(),"alpha".to_owned()])))?);
-};;
+}};;
 Ok(())
 }
 
@@ -2235,7 +2231,7 @@ fn test_parallel_tests_2279() -> Result<(),TestError> {
 if (std_os_windows() || (std_os_target_os() == 3u8)) {
 return Ok(());
 };
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemFs,std.os.Libc,FakePipe,std.tasks.Tasks.Deterministic");{
 let mut o_c: Options = (argv_opts(&(["-c".to_owned(),"needle".to_owned()])))?;
 let mut o_h: Options = (argv_opts(&(["-N".to_owned(),"needle".to_owned()])))?;
 let mut o_hn: Options = (argv_opts(&(["-n".to_owned(),"needle".to_owned()])))?;
@@ -2269,14 +2265,14 @@ assert!(matches!(find_next_nl_fd(-(1i32),umax,umax,umax,&mut (peek)),None));
 assert!(matches!(find_next_nl_fd(-(1i32),0usize,100usize,4096usize,&mut (peek)),None));
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_w3guard".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut fpath: String = std_path_join(root.to_owned(),"lines.txt".to_owned());
+let mut fpath: String = std_path_join(&(root),"lines.txt");
 let mut content: Bytes = Vec::<u8>::with_capacity(9000usize);
 for _ in 0usize..8200usize {
 (content).push(b'x');
 };
 (content).push(NL);
 (content).extend_from_slice(b"tail");
-let mut wf1: std_os_Fd = (std_sys_Fs_open(fpath.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut wf1: std_os_Fd = (std_sys_Fs_open(&(fpath),std_sys_OpenHow::Truncate))?;
 defer!(std_os_close_quiet(wf1.clone()));
 (std_sys_Fs_write_all(wf1.clone(),(content).as_slice()))?;
 let mut dir: std_os_DirFd = (open_dir_cstr(&(make_cstr_bytes((root).as_bytes())),true))?;
@@ -2290,19 +2286,19 @@ let mut raw_fd: i32 = ((fd).borrow()).raw_fd();
 assert!((find_next_nl_fd(raw_fd,0usize,(content).len(),65536usize,&mut (peek)) == Some(8201usize)));
 assert!(matches!(find_next_nl_fd(raw_fd,0usize,(content).len(),4096usize,&mut (peek)),None));
 assert!(matches!(find_next_nl_fd(raw_fd,8201usize,(content).len(),65536usize,&mut (peek)),None));
-let mut sp_oob: walk_RawDirItem = walk::RawDirItem{off: 20u32,len: 5u32,kind: std_sys_FileKind::File,meta: walk::BulkMeta{present: false,size: 0usize,mode: 0u16}};
-let mut sp_ok: walk_RawDirItem = walk::RawDirItem{off: 0u32,len: 9u32,kind: std_sys_FileKind::File,meta: walk::BulkMeta{present: false,size: (content).len(),mode: 0u16}};
+let mut sp_oob: walk_RawDirItem = walk_RawDirItem{off: 20u32,len: 5u32,kind: std_sys_FileKind::File,meta: walk_BulkMeta{present: false,size: 0usize,mode: 0u16,disk: 0usize,mtime_ns: 0i64},hidden: false,ino: 0usize};
+let mut sp_ok: walk_RawDirItem = walk_RawDirItem{off: 0u32,len: 9u32,kind: std_sys_FileKind::File,meta: walk_BulkMeta{present: false,size: (content).len(),mode: 0u16,disk: 0usize,mtime_ns: 0i64},hidden: false,ino: 0usize};
 let mut rbuf: Bytes = Vec::<u8>::new();
 let mut pbuf: Bytes = Vec::<u8>::new();
 let mut e_c: Engine = (Engine_new(&(o_c)))?;
 let mut used_a: std_sync_Atomic<usize> = std_sync_Atomic_new(0usize);
 let mut peak_a: std_sync_Atomic<usize> = std_sync_Atomic_new(0usize);
-assert!(((run_flat_stripe_one(&(dir),&(names),&(sp_oob),FlatStripe{file_idx: 0usize,start: 0usize,end: 1usize},&(used_a),&(peak_a),4096usize,b"",FlatStripeMode::Count,&(o_c),&(e_c),&mut (rbuf),&mut (pbuf))).err == COUNT_RANGE_FALLBACK));
-assert!(((run_flat_stripe_one(&(dir),&(names),&(sp_ok),FlatStripe{file_idx: 0usize,start: 5usize,end: 3usize},&(used_a),&(peak_a),4096usize,b"",FlatStripeMode::Count,&(o_c),&(e_c),&mut (rbuf),&mut (pbuf))).err == COUNT_RANGE_FALLBACK));
-let mut r_empty: FlatStripeOut = run_flat_stripe_one(&(dir),&(names),&(sp_ok),FlatStripe{file_idx: 0usize,start: 4usize,end: 4usize},&(used_a),&(peak_a),4096usize,b"",FlatStripeMode::Count,&(o_c),&(e_c),&mut (rbuf),&mut (pbuf));
+assert!(((run_flat_stripe_one(&(dir),&(names),sp_oob,FlatStripe{file_idx: 0usize,start: 0usize,end: 1usize},&(used_a),&(peak_a),4096usize,b"",FlatStripeMode::Count,&(o_c),&(e_c),&mut (rbuf),&mut (pbuf))).err == COUNT_RANGE_FALLBACK));
+assert!(((run_flat_stripe_one(&(dir),&(names),sp_ok,FlatStripe{file_idx: 0usize,start: 5usize,end: 3usize},&(used_a),&(peak_a),4096usize,b"",FlatStripeMode::Count,&(o_c),&(e_c),&mut (rbuf),&mut (pbuf))).err == COUNT_RANGE_FALLBACK));
+let mut r_empty: FlatStripeOut = run_flat_stripe_one(&(dir),&(names),sp_ok,FlatStripe{file_idx: 0usize,start: 4usize,end: 4usize},&(used_a),&(peak_a),4096usize,b"",FlatStripeMode::Count,&(o_c),&(e_c),&mut (rbuf),&mut (pbuf));
 assert!((((r_empty.err == 0i32) && (r_empty.count == 0usize)) && ((r_empty.out).len() == 0usize)));
 let mut e_h: Engine = (Engine_new(&(o_h)))?;
-let mut r_zcap: FlatStripeOut = run_flat_stripe_one(&(dir),&(names),&(sp_ok),FlatStripe{file_idx: 0usize,start: 0usize,end: (content).len()},&(used_a),&(peak_a),0usize,b"",FlatStripeMode::Human,&(o_h),&(e_h),&mut (rbuf),&mut (pbuf));
+let mut r_zcap: FlatStripeOut = run_flat_stripe_one(&(dir),&(names),sp_ok,FlatStripe{file_idx: 0usize,start: 0usize,end: (content).len()},&(used_a),&(peak_a),0usize,b"",FlatStripeMode::Human,&(o_h),&(e_h),&mut (rbuf),&mut (pbuf));
 assert!(((r_zcap.err == COUNT_RANGE_FALLBACK) && ((r_zcap.out).len() == 0usize)));
 let mut next_a: std_sync_Atomic<usize> = std_sync_Atomic_new(0usize);
 let mut all_d: Vec<Vec<FlatStripeDone>> = Vec::<Vec<FlatStripeDone>>::new();
@@ -2329,15 +2325,15 @@ let mut t_sink: Bytes = Vec::<u8>::new();
 let mut t_ctx: Ctx = Ctx_new(0usize,0usize);
 let mut dflt_caps: ReorderCaps = default_reorder_caps();
 assert!(matches!((try_search_flat_striped(&(dir),&(names),&([]),b"",&([]),&(walk_RootIgnore_empty()),&(walk_DirIgnore_root(false)),&(o_c),&(e_c),FlatStripeCfg{workers: umax,color: false,sink_mode: SinkMode::Buffer,caps: dflt_caps},&([]),&mut (t_tot),&mut (t_sink),&mut (t_ctx)))?,None));
-let mut sdir: String = std_path_join(root.to_owned(),"stripe_big".to_owned());
-(std_sys_Fs_make_dir_all(sdir.to_owned()))?;
+let mut sdir: String = std_path_join(&(root),"stripe_big");
+(std_sys_Fs_make_dir_all(&(sdir)))?;
 let mut filler: String = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde\n".to_owned();
 let mut pad_blk: Bytes = Vec::<u8>::with_capacity(CHUNK);
 while ((pad_blk).len() < CHUNK) {
 (pad_blk).extend_from_slice((filler).as_bytes());
 };
-let mut fa_path: String = std_path_join(sdir.to_owned(),"a.txt".to_owned());
-let mut fa: std_os_Fd = (std_sys_Fs_open(fa_path.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut fa_path: String = std_path_join(&(sdir),"a.txt");
+let mut fa: std_os_Fd = (std_sys_Fs_open(&(fa_path),std_sys_OpenHow::Truncate))?;
 defer!(std_os_close_quiet(fa.clone()));
 (std_sys_Fs_write_all(fa.clone(),b"first needle line\n"))?;
 for _ in 0usize..33usize {
@@ -2347,8 +2343,8 @@ for _ in 0usize..33usize {
 for _ in 0usize..33usize {
 (std_sys_Fs_write_all(fa.clone(),(pad_blk).as_slice()))?;
 };
-let mut fb_path: String = std_path_join(sdir.to_owned(),"b.txt".to_owned());
-let mut fb: std_os_Fd = (std_sys_Fs_open(fb_path.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut fb_path: String = std_path_join(&(sdir),"b.txt");
+let mut fb: std_os_Fd = (std_sys_Fs_open(&(fb_path),std_sys_OpenHow::Truncate))?;
 defer!(std_os_close_quiet(fb.clone()));
 (std_sys_Fs_write_all(fb.clone(),b"third needle line\n"))?;
 for _ in 0usize..64usize {
@@ -2363,7 +2359,7 @@ let mut o_cs: Options = (argv_opts(&(["-H".to_owned(),"-c".to_owned(),"--sort".t
 let _ = (bgrep_list_dir_raw(&(sfd),&(o_cs),ListCfg{has_excludes: false,sort_entries: true},&mut (sdent),&mut (snames),&mut (sspans)))?;
 assert!(matches!((try_search_flat_striped(&(sfd),&(snames),&((sspans).as_slice()),b"",&([]),&(walk_RootIgnore_empty()),&(walk_DirIgnore_root(false)),&(o_cs),&(e_c),FlatStripeCfg{workers: 4usize,color: false,sink_mode: SinkMode::LineFlush,caps: dflt_caps},&([]),&mut (t_tot),&mut (t_sink),&mut (t_ctx)))?,None));
 let mut c_out: Option<ParDirOutcome> = (try_search_flat_striped(&(sfd),&(snames),&((sspans).as_slice()),b"",&([]),&(walk_RootIgnore_empty()),&(walk_DirIgnore_root(false)),&(o_cs),&(e_c),FlatStripeCfg{workers: umax,color: false,sink_mode: SinkMode::Buffer,caps: dflt_caps},&([]),&mut (t_tot),&mut (t_sink),&mut (t_ctx)))?;
-let Some{value: co} = (c_out) else {
+let Some(co) = (c_out) else {
 assert!(false);
 return Ok(());
 };
@@ -2374,7 +2370,7 @@ let mut h_tot: Totals = Totals{searches: 0,matched_files: 0,bytes: 0,lines: 0,ma
 let mut h_sink: Bytes = Vec::<u8>::new();
 let mut h_ctx: Ctx = Ctx_new(0usize,0usize);
 let mut h_out: Option<ParDirOutcome> = (try_search_flat_striped(&(sfd),&(snames),&((sspans).as_slice()),b"",&([]),&(walk_RootIgnore_empty()),&(walk_DirIgnore_root(false)),&(o_hs),&((Engine_new(&(o_hs)))?),FlatStripeCfg{workers: 4usize,color: false,sink_mode: SinkMode::Buffer,caps: dflt_caps},&([]),&mut (h_tot),&mut (h_sink),&mut (h_ctx)))?;
-let Some{value: ho} = (h_out) else {
+let Some(ho) = (h_out) else {
 assert!(false);
 return Ok(());
 };
@@ -2392,7 +2388,7 @@ assert!(matches!((try_search_huge_mapped_lines((fpath).as_bytes(),&(o_mm),&(e_c)
 assert!(matches!((try_search_huge_mapped_lines((fpath).as_bytes(),&(o_mm),&(e_c),&(fd),umax,PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(paint),file_shape(&(o_mm)),SinkMode::Buffer))?,None));
 assert!(matches!((try_search_huge_mapped_lines((fpath).as_bytes(),&(o_mm),&(e_c),&(fd),HUGE,PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),file_shape(&(o_mm)),SinkMode::Buffer))?,None));
 assert!(matches!((try_search_huge_mapped_lines((fpath).as_bytes(),&(o_nm),&(e_c),&(fd),HUGE,PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(paint),file_shape(&(o_nm)),SinkMode::Buffer))?,None));
-let mut hpath: String = std_path_join(root.to_owned(),"huge_late.bin".to_owned());
+let mut hpath: String = std_path_join(&(root),"huge_late.bin");
 let mut hbuf: Bytes = Vec::<u8>::with_capacity((HUGE + 131_072usize));
 (hbuf).extend_from_slice(b"first needle line\n");
 while ((hbuf).len() < (HUGE / 2usize)) {
@@ -2402,7 +2398,7 @@ while ((hbuf).len() < (HUGE / 2usize)) {
 while ((hbuf).len() < (HUGE + 65_536usize)) {
 (hbuf).extend_from_slice((filler).as_bytes());
 };
-let mut wf2: std_os_Fd = (std_sys_Fs_open(hpath.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut wf2: std_os_Fd = (std_sys_Fs_open(&(hpath),std_sys_OpenHow::Truncate))?;
 defer!(std_os_close_quiet(wf2.clone()));
 (std_sys_Fs_write_all(wf2.clone(),(hbuf).as_slice()))?;
 let (hm_c,om_c) = (explicit_huge_run(&(hpath),&(vec!["--mmap".to_owned(),"-c".to_owned(),"needle".to_owned()]),1usize))?;
@@ -2414,7 +2410,7 @@ assert!((((hm_hb.matched == hn_hb.matched) && (om_hb == on_hb)) && ((om_hb).len(
 let (hm_h,om_h) = (explicit_huge_run(&(hpath),&(vec!["--mmap".to_owned(),"-a".to_owned(),"-n".to_owned(),"needle".to_owned()]),1usize))?;
 let (hn_h,on_h) = (explicit_huge_run(&(hpath),&(vec!["--no-mmap".to_owned(),"-a".to_owned(),"-n".to_owned(),"needle".to_owned()]),1usize))?;
 assert!(((hm_h.matched == hn_h.matched) && (om_h == on_h)));
-};;
+}};;
 Ok(())
 }
 
@@ -2425,21 +2421,21 @@ fn test_parallel_tests_2453() -> Result<(),TestError> {
 if (std_os_windows() || (std_os_target_os() == 3u8)) {
 return Ok(());
 };
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemProcess,std.sys.SystemFs,std.os.Libc,FakePipe,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_w3cap".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut ddir: String = std_path_join(root.to_owned(),"dense".to_owned());
-(std_sys_Fs_make_dir_all(ddir.to_owned()))?;
-let mut xdir: String = std_path_join(root.to_owned(),"unit".to_owned());
-(std_sys_Fs_make_dir_all(xdir.to_owned()))?;
+let mut ddir: String = std_path_join(&(root),"dense");
+(std_sys_Fs_make_dir_all(&(ddir)))?;
+let mut xdir: String = std_path_join(&(root),"unit");
+(std_sys_Fs_make_dir_all(&(xdir)))?;
 let mut xchunk: Bytes = Vec::<u8>::with_capacity(CHUNK);
 while ((xchunk).len() < CHUNK) {
 (xchunk).extend_from_slice(b"x\n");
 };
-let mut xf: std_os_Fd = (std_sys_Fs_open(std_path_join(xdir.to_owned(),"x.txt".to_owned()),std_sys_OpenHow::Truncate))?;
+let mut xf: std_os_Fd = (std_sys_Fs_open(&(std_path_join(&(xdir),"x.txt")),std_sys_OpenHow::Truncate))?;
 defer!(std_os_close_quiet(xf.clone()));
 (std_sys_Fs_write_all(xf.clone(),(xchunk).as_slice()))?;
-let mut nf: std_os_Fd = (std_sys_Fs_open(std_path_join(xdir.to_owned(),"nul.bin".to_owned()),std_sys_OpenHow::Truncate))?;
+let mut nf: std_os_Fd = (std_sys_Fs_open(&(std_path_join(&(xdir),"nul.bin")),std_sys_OpenHow::Truncate))?;
 defer!(std_os_close_quiet(nf.clone()));
 let mut pad: String = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde\n".to_owned();
 let mut pad_blk: Bytes = Vec::<u8>::with_capacity(CHUNK);
@@ -2457,9 +2453,9 @@ let mut xnames: Bytes = Vec::<u8>::new();
 let mut nul_off: u32 = ((xnames).len() as u32);
 (xnames).extend_from_slice(b"nul.bin");
 (xnames).push(0u8);
-let mut sp_x: walk_RawDirItem = walk::RawDirItem{off: 0u32,len: 5u32,kind: std_sys_FileKind::File,meta: walk::BulkMeta{present: false,size: CHUNK,mode: 0u16}};
+let mut sp_x: walk_RawDirItem = walk_RawDirItem{off: 0u32,len: 5u32,kind: std_sys_FileKind::File,meta: walk_BulkMeta{present: false,size: CHUNK,mode: 0u16,disk: 0usize,mtime_ns: 0i64},hidden: false,ino: 0usize};
 let mut nul_sz: usize = ((14usize + (pad_blk).len()) + 9usize);
-let mut sp_n: walk_RawDirItem = walk::RawDirItem{off: nul_off,len: 7u32,kind: std_sys_FileKind::File,meta: walk::BulkMeta{present: false,size: nul_sz,mode: 0u16}};
+let mut sp_n: walk_RawDirItem = walk_RawDirItem{off: nul_off,len: 7u32,kind: std_sys_FileKind::File,meta: walk_BulkMeta{present: false,size: nul_sz,mode: 0u16,disk: 0usize,mtime_ns: 0i64},hidden: false,ino: 0usize};
 let mut long_pfx: Bytes = Vec::<u8>::with_capacity(200usize);
 for _ in 0usize..199usize {
 (long_pfx).push(b'p');
@@ -2471,10 +2467,10 @@ let mut used_u: std_sync_Atomic<usize> = std_sync_Atomic_new(0usize);
 let mut peak_u: std_sync_Atomic<usize> = std_sync_Atomic_new(0usize);
 let mut rbuf: Bytes = Vec::<u8>::new();
 let mut pbuf: Bytes = Vec::<u8>::new();
-let mut rx: FlatStripeOut = run_flat_stripe_one(&(xfd),&(xnames),&(sp_x),FlatStripe{file_idx: 0usize,start: 0usize,end: CHUNK},&(used_u),&(peak_u),8192usize,&((long_pfx).as_slice()),FlatStripeMode::Human,&(o_x),&(e_x),&mut (rbuf),&mut (pbuf));
+let mut rx: FlatStripeOut = run_flat_stripe_one(&(xfd),&(xnames),sp_x,FlatStripe{file_idx: 0usize,start: 0usize,end: CHUNK},&(used_u),&(peak_u),8192usize,&((long_pfx).as_slice()),FlatStripeMode::Human,&(o_x),&(e_x),&mut (rbuf),&mut (pbuf));
 assert!(((rx.err == COUNT_RANGE_FALLBACK) && ((rx.out).len() == 0usize)));
 assert!((((used_u).load(std_sync_Ordering::Acquire) == 0usize) && ((peak_u).load(std_sync_Ordering::Acquire) == 0usize)));
-let mut rn: FlatStripeOut = run_flat_stripe_one(&(xfd),&(xnames),&(sp_n),FlatStripe{file_idx: 1usize,start: 0usize,end: nul_sz},&(used_u),&(peak_u),8192usize,b"",FlatStripeMode::Human,&(o_x),&(e_x),&mut (rbuf),&mut (pbuf));
+let mut rn: FlatStripeOut = run_flat_stripe_one(&(xfd),&(xnames),sp_n,FlatStripe{file_idx: 1usize,start: 0usize,end: nul_sz},&(used_u),&(peak_u),8192usize,b"",FlatStripeMode::Human,&(o_x),&(e_x),&mut (rbuf),&mut (pbuf));
 assert!(((rn.err == COUNT_RANGE_FALLBACK) && ((rn.out).len() == 0usize)));
 assert!((std_sync_Atomic_into_inner(used_u.clone()) == 0usize));
 let mut pk_u: usize = std_sync_Atomic_into_inner(peak_u.clone());
@@ -2483,7 +2479,7 @@ let mut hit_blk: Bytes = Vec::<u8>::with_capacity(65_536usize);
 for _ in 0usize..1024usize {
 (hit_blk).extend_from_slice(b"DENSE_HIT payload=0123456789abcdef0123456789abcdef0123456789ab\n");
 };
-let mut da: std_os_Fd = (std_sys_Fs_open(std_path_join(ddir.to_owned(),"a.txt".to_owned()),std_sys_OpenHow::Truncate))?;
+let mut da: std_os_Fd = (std_sys_Fs_open(&(std_path_join(&(ddir),"a.txt")),std_sys_OpenHow::Truncate))?;
 defer!(std_os_close_quiet(da.clone()));
 (std_sys_Fs_write_all(da.clone(),(hit_blk).as_slice()))?;
 for _ in 0usize..33usize {
@@ -2493,7 +2489,7 @@ for _ in 0usize..33usize {
 for _ in 0usize..33usize {
 (std_sys_Fs_write_all(da.clone(),(pad_blk).as_slice()))?;
 };
-let mut db: std_os_Fd = (std_sys_Fs_open(std_path_join(ddir.to_owned(),"b.txt".to_owned()),std_sys_OpenHow::Truncate))?;
+let mut db: std_os_Fd = (std_sys_Fs_open(&(std_path_join(&(ddir),"b.txt")),std_sys_OpenHow::Truncate))?;
 defer!(std_os_close_quiet(db.clone()));
 (std_sys_Fs_write_all(db.clone(),b"DENSE_HIT single sparse stripe 0\n"))?;
 for _ in 0usize..33usize {
@@ -2515,7 +2511,7 @@ assert!((res.matched && !(res.had_error)));
 assert!((res.peak_buffered_bytes <= 8192usize));
 assert!(totals_eq(t_par,t_seq));
 assert!(((utf8(&((sink_par))))? == out_seq));
-};;
+}};;
 Ok(())
 }
 
@@ -2526,12 +2522,12 @@ fn test_parallel_tests_2536() -> Result<(),TestError> {
 if (std_os_windows() || (std_os_target_os() == 3u8)) {
 return Ok(());
 };
-{
+{let _layers = layer("walk.DarwinBulkSys,std.sys.SystemProcess,std.sys.SystemFs,std.os.Libc,FakePipe,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_w4wm".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut wdir: String = std_path_join(root.to_owned(),"walk".to_owned());
-(std_sys_Fs_make_dir_all(wdir.to_owned()))?;
-let mut hpath: String = std_path_join(wdir.to_owned(),"blob.bin".to_owned());
+let mut wdir: String = std_path_join(&(root),"walk");
+(std_sys_Fs_make_dir_all(&(wdir)))?;
+let mut hpath: String = std_path_join(&(wdir),"blob.bin");
 let mut filler: String = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde\n".to_owned();
 assert!(((filler).len() == 64usize));
 let mut hbuf: Bytes = Vec::<u8>::with_capacity((HUGE + 256usize));
@@ -2547,19 +2543,19 @@ for _ in 0usize..16_385usize {
 let mut hlen: usize = (hbuf).len();
 assert!((hlen == (HUGE + 142usize)));
 {
-let mut hf_w: std_os_Fd = (std_sys_Fs_open(hpath.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut hf_w: std_os_Fd = (std_sys_Fs_open(&(hpath),std_sys_OpenHow::Truncate))?;
 defer!(std_os_close_quiet(hf_w.clone()));
 (std_sys_Fs_write_all(hf_w.clone(),(hbuf).as_slice()))?;
 };
-let mut spath: String = std_path_join(wdir.to_owned(),"small.txt".to_owned());
+let mut spath: String = std_path_join(&(wdir),"small.txt");
 {
-let mut sf_w: std_os_Fd = (std_sys_Fs_open(spath.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut sf_w: std_os_Fd = (std_sys_Fs_open(&(spath),std_sys_OpenHow::Truncate))?;
 defer!(std_os_close_quiet(sf_w.clone()));
 (std_sys_Fs_write_all(sf_w.clone(),b"companion NEEDLE_MMAP_W4 line\n"))?;
 };
-let mut hfd: std_os_Fd = (std_sys_Fs_open(hpath.to_owned(),std_sys_OpenHow::Read))?;
+let mut hfd: std_os_Fd = (std_sys_Fs_open(&(hpath),std_sys_OpenHow::Read))?;
 defer!(std_os_close_quiet(hfd.clone()));
-let mut sfd: std_os_Fd = (std_sys_Fs_open(spath.to_owned(),std_sys_OpenHow::Read))?;
+let mut sfd: std_os_Fd = (std_sys_Fs_open(&(spath),std_sys_OpenHow::Read))?;
 defer!(std_os_close_quiet(sfd.clone()));
 let mut base_o: Options = (argv_opts(&(["-a".to_owned(),"-c".to_owned(),"-F".to_owned(),"NEEDLE_MMAP_W4".to_owned()])))?;
 base_o.walk_mmap = true;
@@ -2601,7 +2597,7 @@ let mut exp_h: Bytes = Vec::<u8>::new();
 (exp_h).extend_from_slice(b":32772:tail NEEDLE_MMAP_W4 no nl\n");
 (carry).clear();
 (sink).clear();
-assert!((((hfd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
+assert!((((hfd).lseek(0i64,sys::SEEK_SET))? == 0usize));
 let mut pos_c: Option<FileHit> = (try_search_walked_mapped(hp,&(base_o),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?;
 if on_linux {
 match pos_c {
@@ -2616,7 +2612,7 @@ let mut o_enc_none: Options = copy_options(&(base_o));
 o_enc_none.encoding = Encoding::None;
 (carry).clear();
 (sink).clear();
-assert!((((hfd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
+assert!((((hfd).lseek(0i64,sys::SEEK_SET))? == 0usize));
 let mut pos_en: Option<FileHit> = (try_search_walked_mapped(hp,&(o_enc_none),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?;
 if on_linux {
 match pos_en {
@@ -2629,7 +2625,7 @@ assert!((((matches!(pos_en,None)) && ((sink).len() == 0usize)) && ((carry).len()
 };
 (carry).clear();
 (sink).clear();
-assert!((((hfd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
+assert!((((hfd).lseek(0i64,sys::SEEK_SET))? == 0usize));
 let mut pos_h: Option<FileHit> = (try_search_walked_mapped(hp,&(base_h),&(e_h),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint_h),sh_h,SinkMode::Buffer))?;
 if on_linux {
 match pos_h {
@@ -2642,7 +2638,7 @@ assert!((((matches!(pos_h,None)) && ((sink).len() == 0usize)) && ((carry).len() 
 };
 (carry).clear();
 (sink).clear();
-assert!((((hfd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
+assert!((((hfd).lseek(0i64,sys::SEEK_SET))? == 0usize));
 let mut pos_lo: Option<FileHit> = (try_search_walked_mapped(hp,&(base_o),&(e),&(hfd),HUGE,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?;
 if on_linux {
 match pos_lo {
@@ -2655,7 +2651,7 @@ assert!((((matches!(pos_lo,None)) && ((sink).len() == 0usize)) && ((carry).len()
 };
 (carry).clear();
 (sink).clear();
-assert!((((hfd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
+assert!((((hfd).lseek(0i64,sys::SEEK_SET))? == 0usize));
 let mut pos_iw: Option<FileHit> = (search_mapped_lines_inner(hp,&(base_o),&(e),&(hfd),hlen,PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?;
 if on_linux {
 match pos_iw {
@@ -2670,7 +2666,7 @@ let mut o_exp_mm: Options = copy_options(&(base_o));
 o_exp_mm.mmap = MmapMode::Always;
 (carry).clear();
 (sink).clear();
-assert!((((hfd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
+assert!((((hfd).lseek(0i64,sys::SEEK_SET))? == 0usize));
 let mut pos_ie: Option<FileHit> = (search_mapped_lines_inner(hp,&(o_exp_mm),&(e),&(hfd),hlen,PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?;
 match pos_ie {
 Some(hit)=>{assert!(((hit.matched && (hit.matched_lines == 3usize)) && (hit.searched == hlen)))},
@@ -2714,33 +2710,33 @@ o_enc_w1252.encoding = Encoding::Windows1252;
 let mut umax: usize = usize::MAX;
 (carry).clear();
 (sink).clear();
-assert!((((hfd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
-assert!(((((matches!((try_search_walked_mapped(hp,&(base_f),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(o_notext),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(o_h_notext),&(e_h),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint_h),sh_h,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(o_bin),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(o_ml),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(o_nd),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(o_js),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(o_st),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(base_o),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::LineFlush))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(o_frag),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(o_enc_utf8),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(o_enc_u16),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(o_enc_u16le),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(o_enc_u16be),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(o_enc_lat1),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(o_enc_w1252),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(base_o),&(e),&(hfd),0usize,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(base_o),&(e),&(hfd),(HUGE - 1usize),&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(base_o),&(e),&(hfd),(WALK_MMAP_MAX + 1usize),&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(base_o),&(e),&(hfd),umax,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(base_o),&(e),&(hfd),(hlen + 1usize),&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(base_o),&(e),&(hfd),(hlen + 4096usize),&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(sp,&(base_o),&(e),&(sfd),HUGE,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(o_h_om),&(e_h),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint_h),sh_h,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(o_h_crlf),&(e_h),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint_h),sh_h,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(hp,&(base_h),&(e_h),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint_h_color),sh_h,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
+assert!((((hfd).lseek(0i64,sys::SEEK_SET))? == 0usize));
+assert!(((((matches!((try_search_walked_mapped(hp,&(base_f),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(o_notext),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(o_h_notext),&(e_h),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint_h),sh_h,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(o_bin),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(o_ml),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(o_nd),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(o_js),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(o_st),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(base_o),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::LineFlush))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(o_frag),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(o_enc_utf8),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(o_enc_u16),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(o_enc_u16le),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(o_enc_u16be),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(o_enc_lat1),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(o_enc_w1252),&(e),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(base_o),&(e),&(hfd),0usize,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(base_o),&(e),&(hfd),(HUGE - 1usize),&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(base_o),&(e),&(hfd),(WALK_MMAP_MAX + 1usize),&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(base_o),&(e),&(hfd),umax,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(base_o),&(e),&(hfd),(hlen + 1usize),&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(base_o),&(e),&(hfd),(hlen + 4096usize),&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(sp,&(base_o),&(e),&(sfd),HUGE,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(o_h_om),&(e_h),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint_h),sh_h,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(o_h_crlf),&(e_h),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint_h),sh_h,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(hp,&(base_h),&(e_h),&(hfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint_h_color),sh_h,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
 assert!((((matches!((search_mapped_lines_inner(hp,&(base_o),&(e),&(hfd),0usize,PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)));
 assert!((((matches!((search_mapped_lines_inner(hp,&(base_o),&(e),&(hfd),(HUGE - 1usize),PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)));
 assert!((((matches!((search_mapped_lines_inner(hp,&(base_o),&(e),&(hfd),(WALK_MMAP_MAX + 1usize),PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)));
@@ -2757,7 +2753,7 @@ assert!((((matches!((search_mapped_lines_inner(hp,&(o_st),&(e),&(hfd),hlen,PathO
 assert!((((matches!((search_mapped_lines_inner(hp,&(base_o),&(e),&(hfd),hlen,PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::LineFlush))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)));
 assert!((((matches!((search_mapped_lines_inner(hp,&(o_enc_u16le),&(e),&(hfd),hlen,PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)));
 assert!((((matches!((search_mapped_lines_inner(hp,&(o_h_om),&(e_h),&(hfd),hlen,PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint_h),sh_h,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)));
-assert!(((((matches!((search_mapped_lines_inner(hp,&(base_o),&(e),&(hfd),(hlen + 4096usize),PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((search_mapped_lines_inner(hp,&(base_o),&(e),&(hfd),(hlen + 4096usize),PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((hfd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
 let mut o_exp_nm: Options = copy_options(&(base_o));
 o_exp_nm.mmap = MmapMode::Never;
 let mut o_exp_auto: Options = copy_options(&(base_o));
@@ -2772,76 +2768,76 @@ let mut sm_max_len: usize = MMAP_STREAM_MAX;
 let mut sm_over_len: usize = (MMAP_STREAM_MAX + 1usize);
 let mut sp_line: &[u8] = b"top NEEDLE_MMAP_W4 line\n";
 assert!(((sp_line).len() == 24usize));
-let mut sw_max_path: String = std_path_join(root.to_owned(),"sparse_walk_max.bin".to_owned());
+let mut sw_max_path: String = std_path_join(&(root),"sparse_walk_max.bin");
 {
-let mut wf: std_os_Fd = (std_sys_Fs_open(sw_max_path.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut wf: std_os_Fd = (std_sys_Fs_open(&(sw_max_path),std_sys_OpenHow::Truncate))?;
 defer!(std_os_close_quiet(wf.clone()));
 (std_sys_Fs_write_all(wf.clone(),sp_line))?;
-assert!((((wf).lseek((((sw_max_len - 1usize)) as i64),std_os::SEEK_SET))? == (sw_max_len - 1usize)));
+assert!((((wf).lseek((((sw_max_len - 1usize)) as i64),sys::SEEK_SET))? == (sw_max_len - 1usize)));
 (std_sys_Fs_write_all(wf.clone(),b"\n"))?;
 };
-let mut sw_over_path: String = std_path_join(root.to_owned(),"sparse_walk_over.bin".to_owned());
+let mut sw_over_path: String = std_path_join(&(root),"sparse_walk_over.bin");
 {
-let mut wf: std_os_Fd = (std_sys_Fs_open(sw_over_path.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut wf: std_os_Fd = (std_sys_Fs_open(&(sw_over_path),std_sys_OpenHow::Truncate))?;
 defer!(std_os_close_quiet(wf.clone()));
 (std_sys_Fs_write_all(wf.clone(),sp_line))?;
-assert!((((wf).lseek((((sw_over_len - 1usize)) as i64),std_os::SEEK_SET))? == (sw_over_len - 1usize)));
+assert!((((wf).lseek((((sw_over_len - 1usize)) as i64),sys::SEEK_SET))? == (sw_over_len - 1usize)));
 (std_sys_Fs_write_all(wf.clone(),b"\n"))?;
 };
-let mut sm_max_path: String = std_path_join(root.to_owned(),"sparse_stream_max.bin".to_owned());
+let mut sm_max_path: String = std_path_join(&(root),"sparse_stream_max.bin");
 {
-let mut wf: std_os_Fd = (std_sys_Fs_open(sm_max_path.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut wf: std_os_Fd = (std_sys_Fs_open(&(sm_max_path),std_sys_OpenHow::Truncate))?;
 defer!(std_os_close_quiet(wf.clone()));
 (std_sys_Fs_write_all(wf.clone(),sp_line))?;
-assert!((((wf).lseek((((sm_max_len - 1usize)) as i64),std_os::SEEK_SET))? == (sm_max_len - 1usize)));
+assert!((((wf).lseek((((sm_max_len - 1usize)) as i64),sys::SEEK_SET))? == (sm_max_len - 1usize)));
 (std_sys_Fs_write_all(wf.clone(),b"\n"))?;
 };
-let mut sm_over_path: String = std_path_join(root.to_owned(),"sparse_stream_over.bin".to_owned());
+let mut sm_over_path: String = std_path_join(&(root),"sparse_stream_over.bin");
 {
-let mut wf: std_os_Fd = (std_sys_Fs_open(sm_over_path.to_owned(),std_sys_OpenHow::Truncate))?;
+let mut wf: std_os_Fd = (std_sys_Fs_open(&(sm_over_path),std_sys_OpenHow::Truncate))?;
 defer!(std_os_close_quiet(wf.clone()));
 (std_sys_Fs_write_all(wf.clone(),sp_line))?;
-assert!((((wf).lseek((((sm_over_len - 1usize)) as i64),std_os::SEEK_SET))? == (sm_over_len - 1usize)));
+assert!((((wf).lseek((((sm_over_len - 1usize)) as i64),sys::SEEK_SET))? == (sm_over_len - 1usize)));
 (std_sys_Fs_write_all(wf.clone(),b"\n"))?;
 };
-let mut sw_max_fd: std_os_Fd = (std_sys_Fs_open(sw_max_path.to_owned(),std_sys_OpenHow::Read))?;
+let mut sw_max_fd: std_os_Fd = (std_sys_Fs_open(&(sw_max_path),std_sys_OpenHow::Read))?;
 defer!(std_os_close_quiet(sw_max_fd.clone()));
-let mut sw_over_fd: std_os_Fd = (std_sys_Fs_open(sw_over_path.to_owned(),std_sys_OpenHow::Read))?;
+let mut sw_over_fd: std_os_Fd = (std_sys_Fs_open(&(sw_over_path),std_sys_OpenHow::Read))?;
 defer!(std_os_close_quiet(sw_over_fd.clone()));
-let mut sm_max_fd: std_os_Fd = (std_sys_Fs_open(sm_max_path.to_owned(),std_sys_OpenHow::Read))?;
+let mut sm_max_fd: std_os_Fd = (std_sys_Fs_open(&(sm_max_path),std_sys_OpenHow::Read))?;
 defer!(std_os_close_quiet(sm_max_fd.clone()));
-let mut sm_over_fd: std_os_Fd = (std_sys_Fs_open(sm_over_path.to_owned(),std_sys_OpenHow::Read))?;
+let mut sm_over_fd: std_os_Fd = (std_sys_Fs_open(&(sm_over_path),std_sys_OpenHow::Read))?;
 defer!(std_os_close_quiet(sm_over_fd.clone()));
 assert!((std_sys_stat_size(((sw_max_fd).fstat())?) == (sw_max_len as i64)));
-assert!((((sw_max_fd).lseek(0i64,std_os::SEEK_END))? == sw_max_len));
-assert!((((sw_max_fd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
+assert!((((sw_max_fd).lseek(0i64,sys::SEEK_END))? == sw_max_len));
+assert!((((sw_max_fd).lseek(0i64,sys::SEEK_SET))? == 0usize));
 assert!((std_sys_stat_size(((sw_over_fd).fstat())?) == (sw_over_len as i64)));
-assert!((((sw_over_fd).lseek(0i64,std_os::SEEK_END))? == sw_over_len));
-assert!((((sw_over_fd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
+assert!((((sw_over_fd).lseek(0i64,sys::SEEK_END))? == sw_over_len));
+assert!((((sw_over_fd).lseek(0i64,sys::SEEK_SET))? == 0usize));
 assert!((std_sys_stat_size(((sm_max_fd).fstat())?) == (sm_max_len as i64)));
-assert!((((sm_max_fd).lseek(0i64,std_os::SEEK_END))? == sm_max_len));
-assert!((((sm_max_fd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
+assert!((((sm_max_fd).lseek(0i64,sys::SEEK_END))? == sm_max_len));
+assert!((((sm_max_fd).lseek(0i64,sys::SEEK_SET))? == 0usize));
 assert!((std_sys_stat_size(((sm_over_fd).fstat())?) == (sm_over_len as i64)));
-assert!((((sm_over_fd).lseek(0i64,std_os::SEEK_END))? == sm_over_len));
-assert!((((sm_over_fd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
+assert!((((sm_over_fd).lseek(0i64,sys::SEEK_END))? == sm_over_len));
+assert!((((sm_over_fd).lseek(0i64,sys::SEEK_SET))? == 0usize));
 {
 let mut probe_w: std_ReadMap = (std_os_mmap_ro_fd((sw_over_fd).borrow(),sw_over_len))?;
 defer!({
 let _ = std_ReadMap_close(probe_w.clone());
-()
+();
 });
 assert!(((std_ReadMap_view_of(probe_w.clone())).len() == sw_over_len));
 };
-assert!((((sw_over_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize));
+assert!((((sw_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize));
 {
 let mut probe_m: std_ReadMap = (std_os_mmap_ro_fd((sm_over_fd).borrow(),sm_over_len))?;
 defer!({
 let _ = std_ReadMap_close(probe_m.clone());
-()
+();
 });
 assert!(((std_ReadMap_view_of(probe_m.clone())).len() == sm_over_len));
 };
-assert!((((sm_over_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize));
+assert!((((sm_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize));
 let mut swm_v: Vec<u8> = (sw_max_path).as_bytes().to_vec();
 let mut swm_p: &[u8] = (swm_v).as_slice();
 let mut swo_v: Vec<u8> = (sw_over_path).as_bytes().to_vec();
@@ -2870,7 +2866,7 @@ let mut o_exp_m1: Options = copy_options(&(o_exp_mm));
 o_exp_m1.limit = Some(1usize);
 (carry).clear();
 (sink).clear();
-assert!((((sw_max_fd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
+assert!((((sw_max_fd).lseek(0i64,sys::SEEK_SET))? == 0usize));
 let mut pos_swm_full: Option<FileHit> = (try_search_walked_mapped(swm_p,&(base_o),&(e),&(sw_max_fd),sw_max_len,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?;
 if on_linux {
 match pos_swm_full {
@@ -2881,10 +2877,10 @@ assert!(std_bytes_eq(&((sink).as_slice()),&((exp_swm_c).as_slice())));
 } else {
 assert!((((matches!(pos_swm_full,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)));
 };
-assert!((((sw_max_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize));
+assert!((((sw_max_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize));
 (carry).clear();
 (sink).clear();
-assert!((((sw_max_fd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
+assert!((((sw_max_fd).lseek(0i64,sys::SEEK_SET))? == 0usize));
 let mut pos_swm_m1: Option<FileHit> = (try_search_walked_mapped(swm_p,&(o_m1),&(e),&(sw_max_fd),sw_max_len,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?;
 if on_linux {
 match pos_swm_m1 {
@@ -2895,10 +2891,10 @@ assert!(std_bytes_eq(&((sink).as_slice()),&((exp_swm_c).as_slice())));
 } else {
 assert!((((matches!(pos_swm_m1,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)));
 };
-assert!((((sw_max_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize));
+assert!((((sw_max_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize));
 (carry).clear();
 (sink).clear();
-assert!((((sw_max_fd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
+assert!((((sw_max_fd).lseek(0i64,sys::SEEK_SET))? == 0usize));
 let mut pos_swm_h: Option<FileHit> = (try_search_walked_mapped(swm_p,&(o_h_m1),&(e_h),&(sw_max_fd),sw_max_len,&mut (carry),&mut (sink),&mut (ctx),&(paint_h),sh_h,SinkMode::Buffer))?;
 if on_linux {
 match pos_swm_h {
@@ -2909,10 +2905,10 @@ assert!(std_bytes_eq(&((sink).as_slice()),&((exp_swm_h).as_slice())));
 } else {
 assert!((((matches!(pos_swm_h,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)));
 };
-assert!((((sw_max_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize));
+assert!((((sw_max_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize));
 (carry).clear();
 (sink).clear();
-assert!((((sw_max_fd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
+assert!((((sw_max_fd).lseek(0i64,sys::SEEK_SET))? == 0usize));
 let mut pos_swm_iw: Option<FileHit> = (search_mapped_lines_inner(swm_p,&(o_m1),&(e),&(sw_max_fd),sw_max_len,PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?;
 if on_linux {
 match pos_swm_iw {
@@ -2923,54 +2919,54 @@ assert!(std_bytes_eq(&((sink).as_slice()),&((exp_swm_c).as_slice())));
 } else {
 assert!((((matches!(pos_swm_iw,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)));
 };
-assert!((((sw_max_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize));
+assert!((((sw_max_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize));
 (carry).clear();
 (sink).clear();
-assert!((((sw_over_fd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
-assert!(((((matches!((try_search_walked_mapped(swo_p,&(base_o),&(e),&(sw_over_fd),sw_over_len,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sw_over_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(swo_p,&(o_m1),&(e),&(sw_over_fd),sw_over_len,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sw_over_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(swo_p,&(base_h),&(e_h),&(sw_over_fd),sw_over_len,&mut (carry),&mut (sink),&mut (ctx),&(paint_h),sh_h,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sw_over_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_walked_mapped(swo_p,&(o_h_m1),&(e_h),&(sw_over_fd),sw_over_len,&mut (carry),&mut (sink),&mut (ctx),&(paint_h),sh_h,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sw_over_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((search_mapped_lines_inner(swo_p,&(base_o),&(e),&(sw_over_fd),sw_over_len,PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sw_over_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((search_mapped_lines_inner(swo_p,&(o_m1),&(e),&(sw_over_fd),sw_over_len,PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sw_over_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
+assert!((((sw_over_fd).lseek(0i64,sys::SEEK_SET))? == 0usize));
+assert!(((((matches!((try_search_walked_mapped(swo_p,&(base_o),&(e),&(sw_over_fd),sw_over_len,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sw_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(swo_p,&(o_m1),&(e),&(sw_over_fd),sw_over_len,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sw_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(swo_p,&(base_h),&(e_h),&(sw_over_fd),sw_over_len,&mut (carry),&mut (sink),&mut (ctx),&(paint_h),sh_h,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sw_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_walked_mapped(swo_p,&(o_h_m1),&(e_h),&(sw_over_fd),sw_over_len,&mut (carry),&mut (sink),&mut (ctx),&(paint_h),sh_h,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sw_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((search_mapped_lines_inner(swo_p,&(base_o),&(e),&(sw_over_fd),sw_over_len,PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sw_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((search_mapped_lines_inner(swo_p,&(o_m1),&(e),&(sw_over_fd),sw_over_len,PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sw_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
 let mut pos_swo_exp: Option<FileHit> = (search_mapped_lines_inner(swo_p,&(o_exp_m1),&(e),&(sw_over_fd),sw_over_len,PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?;
 match pos_swo_exp {
 Some(hit)=>{assert!(((hit.matched && (hit.matched_lines == 1usize)) && (hit.searched == sw_over_len)))},
 None=>{assert!(false)}
 };
-assert!((std_bytes_eq(&((sink).as_slice()),&((exp_swo_c).as_slice())) && (((sw_over_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
+assert!((std_bytes_eq(&((sink).as_slice()),&((exp_swo_c).as_slice())) && (((sw_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
 (carry).clear();
 (sink).clear();
-assert!((((sm_max_fd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
+assert!((((sm_max_fd).lseek(0i64,sys::SEEK_SET))? == 0usize));
 let mut pos_smm_ie: Option<FileHit> = (search_mapped_lines_inner(smm_p,&(o_exp_m1),&(e),&(sm_max_fd),sm_max_len,PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?;
 match pos_smm_ie {
 Some(hit)=>{assert!(((hit.matched && (hit.matched_lines == 1usize)) && (hit.searched == sm_max_len)))},
 None=>{assert!(false)}
 };
-assert!((std_bytes_eq(&((sink).as_slice()),&((exp_smm_c).as_slice())) && (((sm_max_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
+assert!((std_bytes_eq(&((sink).as_slice()),&((exp_smm_c).as_slice())) && (((sm_max_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
 (carry).clear();
 (sink).clear();
-assert!((((sm_max_fd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
+assert!((((sm_max_fd).lseek(0i64,sys::SEEK_SET))? == 0usize));
 let mut pos_smm_he: Option<FileHit> = (try_search_huge_mapped_lines(smm_p,&(o_exp_m1),&(e),&(sm_max_fd),sm_max_len,PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?;
 match pos_smm_he {
 Some(hit)=>{assert!(((hit.matched && (hit.matched_lines == 1usize)) && (hit.searched == sm_max_len)))},
 None=>{assert!(false)}
 };
-assert!((std_bytes_eq(&((sink).as_slice()),&((exp_smm_c).as_slice())) && (((sm_max_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
+assert!((std_bytes_eq(&((sink).as_slice()),&((exp_smm_c).as_slice())) && (((sm_max_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
 (carry).clear();
 (sink).clear();
-assert!((((sm_over_fd).lseek(0i64,std_os::SEEK_SET))? == 0usize));
-assert!(((((matches!((try_search_walked_mapped(smo_p,&(base_o),&(e),&(sm_over_fd),sm_over_len,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sm_over_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((search_mapped_lines_inner(smo_p,&(base_o),&(e),&(sm_over_fd),sm_over_len,PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sm_over_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((search_mapped_lines_inner(smo_p,&(o_m1),&(e),&(sm_over_fd),sm_over_len,PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sm_over_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((search_mapped_lines_inner(smo_p,&(o_exp_mm),&(e),&(sm_over_fd),sm_over_len,PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sm_over_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((search_mapped_lines_inner(smo_p,&(o_exp_m1),&(e),&(sm_over_fd),sm_over_len,PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sm_over_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_huge_mapped_lines(smo_p,&(o_exp_mm),&(e),&(sm_over_fd),sm_over_len,PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sm_over_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
-assert!(((((matches!((try_search_huge_mapped_lines(smo_p,&(o_exp_m1),&(e),&(sm_over_fd),sm_over_len,PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sm_over_fd).lseek(0i64,std_os::SEEK_CUR))? == 0usize)));
+assert!((((sm_over_fd).lseek(0i64,sys::SEEK_SET))? == 0usize));
+assert!(((((matches!((try_search_walked_mapped(smo_p,&(base_o),&(e),&(sm_over_fd),sm_over_len,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sm_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((search_mapped_lines_inner(smo_p,&(base_o),&(e),&(sm_over_fd),sm_over_len,PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sm_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((search_mapped_lines_inner(smo_p,&(o_m1),&(e),&(sm_over_fd),sm_over_len,PathOrigin::Walked,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sm_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((search_mapped_lines_inner(smo_p,&(o_exp_mm),&(e),&(sm_over_fd),sm_over_len,PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sm_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((search_mapped_lines_inner(smo_p,&(o_exp_m1),&(e),&(sm_over_fd),sm_over_len,PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sm_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_huge_mapped_lines(smo_p,&(o_exp_mm),&(e),&(sm_over_fd),sm_over_len,PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sm_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
+assert!(((((matches!((try_search_huge_mapped_lines(smo_p,&(o_exp_m1),&(e),&(sm_over_fd),sm_over_len,PathOrigin::Explicit,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)) && (((sm_over_fd).lseek(0i64,sys::SEEK_CUR))? == 0usize)));
 (carry).clear();
 (sink).clear();
 };
-let mut dfd: std_os_Fd = (std_sys_Fs_open(wdir.to_owned(),std_sys_OpenHow::Read))?;
+let mut dfd: std_os_Fd = (std_sys_Fs_open(&(wdir),std_sys_OpenHow::Read))?;
 defer!(std_os_close_quiet(dfd.clone()));
 let mut rp_v: Vec<u8> = (wdir).as_bytes().to_vec();
 assert!((((matches!((try_search_walked_mapped(&((rp_v).as_slice()),&(base_o),&(e),&(dfd),hlen,&mut (carry),&mut (sink),&mut (ctx),&(paint),sh,SinkMode::Buffer))?,None)) && ((sink).len() == 0usize)) && ((carry).len() == 0usize)));
@@ -3019,7 +3015,7 @@ let mut rn2: ParDirOutcome = (par_search_dir((wdir).as_bytes(),RootPrefix::Keep,
 assert!((((rn1.matched && rn2.matched) && !(rn1.had_error)) && !(rn2.had_error)));
 assert!((((totals_eq(tn1,tn2) && (tn1.searches == 2usize)) && (tn1.matched_files == 2usize)) && (tn1.lines == 4usize)));
 assert!((std_bytes_eq(&((sn1).as_slice()),&((sn2).as_slice())) && std_bytes_eq(&((sn1).as_slice()),&((exp_wn).as_slice()))));
-};;
+}};;
 Ok(())
 }
 
@@ -3035,14 +3031,14 @@ let mut nb: &[u8] = (name).as_bytes();
 let mut off: u32 = ((names).len() as u32);
 (names).extend_from_slice(nb);
 (names).push(0u8);
-(spans).push(walk::RawDirItem{off: off,len: (nb.len() as u32),kind: (kinds)[i].clone(),hidden: false});
+(spans).push(walk_RawDirItem{off: off,len: (nb.len() as u32),kind: (kinds)[i],hidden: false,ino: 0usize,meta: BulkMeta{present:false,size:0,disk:0,mtime_ns:0,mode:0}});
 i += 1;
 };
 (names.clone(),spans.clone())
 }
 
 // apps/bgrep/parallel_tests.blood:3034
-pub fn run_sorted_files_once(mut root: &str,mut sub_rel: &str,mut entries: &[String],mut kinds: &[std_sys_FileKind],mut args: &[String]) -> Result<(bool,bool,usize,String),Fault,Refused,std_os_Errno> {
+pub fn run_sorted_files_once(mut root: &str,mut sub_rel: &str,mut entries: &[String],mut kinds: &[std_sys_FileKind],mut args: &[String]) -> Result<(bool,bool,usize,String),Many> {
 Ok({let mut opts: Options = (argv_opts(&(args)))?;
 let mut engine: Engine = (Engine_new(&(opts)))?;
 let mut root_b: &[u8] = (root).as_bytes();
@@ -3050,9 +3046,9 @@ let mut root_cstr: Bytes = make_cstr_bytes(root_b);
 let mut root_dir: std_os_DirFd = (open_dir_cstr(&(root_cstr),true))?;
 defer!(std_os_DirFd_close_quiet(root_dir.clone()));
 let mut sub_b: &[u8] = (sub_rel).as_bytes();
-let mut sub_path: String = t_host_join(&(root),&(sub_rel));
+let mut sub_path: String = t_host_join(root,sub_rel);
 let mut sub_cstr: Bytes = make_cstr_bytes((sub_path).as_bytes());
-let mut rel_off: u32 = (((root_b.len() + (if needs_path_sep_in(&(std_path_host_flavor()),root_b) {
+let mut rel_off: u32 = (((root_b.len() + (if needs_path_sep_in(std_path_host_flavor(),root_b) {
 1usize
 } else {
 0usize
@@ -3070,11 +3066,10 @@ let mut pool: SortedPool = SortedPool{mutex: std_sync_Mutex_new(init_st.clone())
 let mut worker: SortedWorker = SortedWorker{list: SortedListBufs{dent: Vec::<u8>::new(),names: Vec::<u8>::new(),spans: vec![]},scratch: Vec::<u8>::new(),ctx: Ctx_new(0usize,0usize),log: FragmentLog{rows: Vec::<u8>::new(),dir_rows: Vec::<u8>::new(),dirty: false}};
 let mut ft: FileTask = FileTask{dir_id: 0u32,dfs_key: 0usize,step_idx: 0u32,batch_idx: 0u32,at: 0u32,names: names.clone(),spans: spans.clone(),reserved: 64usize,deferred_huge: false};
 let mut dref: SortedDirRef = SortedDirRef{rel: path_bytes(sub_b),cstr: sub_cstr.clone(),off: rel_off};
-scope;
-{
+std::thread::scope(|scope|{
 let mut tok: std_tasks_CancelToken = std_tasks_scope_token();
 process_sorted_files(ft.clone(),Vec::<u8>::new(),&(dref),&(root_dir),&(run),&(pool),&(tok),&mut (worker));
-};
+});
 let SortedPool{mutex: wm,wake: wc,captured: cap,cfg: _c} = pool.clone();
 (wc).close();
 let _ = std_sync_Channel_into_vec(wc.clone());
@@ -3096,13 +3091,13 @@ fn test_parallel_tests_3112() -> Result<(),TestError> {
 if (std_os_target_os() == 3u8) {
 return Ok(());
 };
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,std.tasks.Tasks.Deterministic,std.sys.Stdio.Capture");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_c194".to_owned()))?;
 defer!(t_cleanup(&(root)));
 let mut sub: String = t_host_join(&(root),"sub");
-(std_sys_Fs_make_dir_all(sub.to_owned()))?;
-(std_sys_Fs_write(t_host_join(&(sub),"small.txt"),text("ok")))?;
-(std_sys_Fs_write(t_host_join(&(sub),"big.txt"),text("0123456789abcdef")))?;
+(std_sys_Fs_make_dir_all(&(sub)))?;
+(std_sys_Fs_write(&(t_host_join(&(sub),"small.txt")),&(text("ok"))))?;
+(std_sys_Fs_write(&(t_host_join(&(sub),"big.txt")),&(text("0123456789abcdef"))))?;
 std_sys_Stdio_Capture_clear_stderr();
 let (ok_m,ok_e,ok_rem,ok_out) = (run_sorted_files_once(&(root),"sub",&(["big.txt".to_owned(),"small.txt".to_owned()]),&([std_sys_FileKind::File,std_sys_FileKind::File]),&(["--files".to_owned(),"--max-filesize".to_owned(),"8".to_owned(),"--sort=path".to_owned()])))?;
 assert!((((ok_m && !(ok_e)) && (ok_rem == 0usize)) && ((std_sys_Stdio_Capture_stderr_text())? == "")));
@@ -3116,10 +3111,10 @@ std_sys_Stdio_Capture_clear_stderr();
 let (nm_m,nm_e,nm_rem,nm_out) = (run_sorted_files_once(&(root),"gone",&(["big.txt".to_owned()]),&([std_sys_FileKind::File]),&(["--files".to_owned(),"--max-filesize".to_owned(),"8".to_owned(),"--sort=path".to_owned(),"--no-messages".to_owned()])))?;
 assert!(((((!(nm_m) && nm_e) && (nm_rem == 0usize)) && (nm_out == "")) && ((std_sys_Stdio_Capture_stderr_text())? == "")));
 if (((std_os_current_euid()).unwrap_or_else(||0u32)) != 0u32) {
-let mut sfd: std_os_Fd = (std_os_open(sub.to_owned(),std_os::O_RDONLY,0u32))?;
+let mut sfd: std_os_Fd = (std_os_open(sub.to_owned(),sys::O_RDONLY,0u32))?;
 defer!({
 let _ = std_os_fchmod(((sfd).borrow()).raw_fd(),493u32);
-std_os_close_quiet(sfd.clone())
+std_os_close_quiet(sfd.clone());
 });
 (std_os_fchmod(((sfd).borrow()).raw_fd(),0u32))?;
 std_sys_Stdio_Capture_clear_stderr();
@@ -3128,7 +3123,7 @@ let mut acc_err: String = (std_sys_Stdio_Capture_stderr_text())?;
 assert!((((!(acc_m) && acc_e) && (acc_rem == 0usize)) && (acc_out == "")));
 assert!(((acc_err).contains("big.txt") && (acc_err).contains("bgrep: ")));
 };
-};;
+}};;
 Ok(())
 }
 
@@ -3615,14 +3610,14 @@ match step.clone() {
 WalkFileStep::Done{res: res}=>{res.clone()},
 WalkFileStep::Huge{fd: fd,..}=>{{
 std_os_close_quiet(fd.clone());
-Err(std_os::EINVAL)
+Err(sys::EINVAL)
 }}
 }
 }
 
 // apps/bgrep/parallel_tests.blood:3584
 pub fn assert_par_step_matches_seq(mut dir: &std_os_DirFd,mut name: &str,mut shown_str: &str,mut args: &Vec<String>,mut trust_short: bool) -> Result<(FileHit,String),Malformed> {
-Ok({let mut opts: Options = match (|| -> Result<_,Refused> { Ok({
+Ok({let mut opts: Options = match (|| -> Result<_,_> { Ok({
 (argv_opts(&((*args))))?
 }) })() {
 Ok(value)=>value,
@@ -3631,7 +3626,7 @@ assert!(false);
 return Ok((no_hit(),"".to_owned()))
 }}
 };
-let mut engine: Engine = match (|| -> Result<_,Refused> { Ok({
+let mut engine: Engine = match (|| -> Result<_,_> { Ok({
 (Engine_new(&(opts)))?
 }) })() {
 Ok(value)=>value,
@@ -3678,19 +3673,19 @@ assert!(false);
 /// par_walked_step matches search_walked_in_dir on all binary layouts
 #[test]
 fn test_parallel_tests_3630() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_par_bin".to_owned()))?;
 defer!(t_cleanup(&(root)));
-(std_sys_Fs_write(std_path_join(root.to_owned(),"line1.bin".to_owned()),b"foo\x00bar\n"))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"pre_hit.bin".to_owned()),b"foo\n\x00bar\n"))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"pre_miss.bin".to_owned()),b"zzz\n\x00foo\n"))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"line1.bin")),b"foo\x00bar\n"))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"pre_hit.bin")),b"foo\n\x00bar\n"))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"pre_miss.bin")),b"zzz\n\x00foo\n"))?;
 let mut mid: Vec<u8> = Vec::<u8>::with_capacity(9200usize);
 (mid).extend_from_slice(b"foo\n");
 for _i in 0..9000 {
 (mid).push(b'x');
 };
 (mid).push(0u8);
-(std_sys_Fs_write(std_path_join(root.to_owned(),"mid.bin".to_owned()),mid.clone()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"mid.bin")),&(mid)))?;
 let mut late: Vec<u8> = Vec::<u8>::with_capacity(70100usize);
 (late).extend_from_slice(b"foo\n");
 for _i in 0..70000 {
@@ -3698,7 +3693,7 @@ for _i in 0..70000 {
 };
 (late).push(b'\n');
 (late).push(0u8);
-(std_sys_Fs_write(std_path_join(root.to_owned(),"late.bin".to_owned()),late.clone()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"late.bin")),&(late)))?;
 let mut dir: std_os_DirFd = (std_os_DirFd_open_dir_bytes(root.to_owned()))?;
 defer!(std_os_DirFd_close_quiet(dir.clone()));
 let mut flags: [bool;2] = [false,true];
@@ -3721,12 +3716,12 @@ assert!((hb3.matched && (ob3).contains("binary")));
 let _ = (assert_par_step_matches_seq(&(dir),"line1.bin","line1.bin",&(vec!["-v".to_owned(),"--no-line-number".to_owned(),"foo".to_owned()]),ts))?;
 let _ = (assert_par_step_matches_seq(&(dir),"pre_miss.bin","pre_miss.bin",&(vec!["-v".to_owned(),"--no-line-number".to_owned(),"foo".to_owned()]),ts))?;
 };
-};;
+}};;
 Ok(())
 }
 
 // apps/bgrep/parallel_tests.blood:3689
-pub fn run_stream_huge_zero(mut carry_bytes: &[u8],mut args: &Vec<String>,mut sub_batch_cap: usize,mut cancel_before: bool) -> Result<(bool,usize,String,String),Fault,Refused,std_os_Errno> {
+pub fn run_stream_huge_zero(mut carry_bytes: &[u8],mut args: &Vec<String>,mut sub_batch_cap: usize,mut cancel_before: bool) -> Result<(bool,usize,String,String),Many> {
 Ok({let mut opts: Options = (argv_opts(&((*args))))?;
 let mut engine: Engine = (Engine_new(&(opts)))?;
 let mut run: SortedRun = SortedRun{shown_prefix: Vec::<u8>::new(),glob_prefix: Vec::<u8>::new(),opts: opts.clone(),engine: engine.clone()};
@@ -3737,7 +3732,7 @@ slot.plan = vec![PlanStep::Files{batch_idx: 0u32}];
 slot.batches = vec![None];
 slot.batch_done = vec![false];
 let mut init_st: WalkState = WalkState{dirs: vec![slot.clone()],dig_bank: walk_DigBank_new(),work_heap: vec![],frontier: vec![FrontierFrame{dir_id: 0u32,step_idx: 0u32}],coalesce_out: Vec::<u8>::new(),spare_out: Vec::<u8>::new(),free_bufs: vec![],coalesce_err: vec![],in_flight_reserved: 64usize,pending_units: 1usize,buffered_bytes: 0,active_flush_bytes: 0,peak_buffered_bytes: 0,parked_waiters: 0,flushing: false,printed_any: false,totals: Totals{searches: 0,matched_files: 0,bytes: 0,lines: 0,matches: 0,bytes_printed: 0,elapsed_ns: 0},matched: false,had_error: false,epipe: false,write_errno: 0,flushes_done: 0,heap_scan_queue: vec![]};
-let mut fd: std_os_Fd = (std_os_open("/dev/null".to_owned(),std_os::O_RDONLY,0u32))?;
+let mut fd: std_os_Fd = (std_os_open("/dev/null".to_owned(),sys::O_RDONLY,0u32))?;
 let mut pool: SortedPool = SortedPool{mutex: std_sync_Mutex_new(init_st.clone()),wake: std_sync_Channel_unbounded(),captured: std_sync_Mutex_new(Vec::<u8>::new()),cfg: cfg};
 let mut scratch: Bytes = Vec::<u8>::new();
 (scratch).extend_from_slice(carry_bytes);
@@ -3748,18 +3743,17 @@ let mut matched: bool = false;
 let mut out_len: usize = 0usize;
 let mut out_s: String = "".to_owned();
 let mut err_code: i32 = 0;
-scope;
-{
+std::thread::scope(|scope|{
 let mut tok: std_tasks_CancelToken = std_tasks_scope_token();
 if cancel_before {
 (tok).cancel();
 };
-let mut res: Result<FileHit,i32> = match (|| -> Result<_,Refused> { Ok({
+let mut res: Result<FileHit,i32> = match (|| -> Result<_,Many> { Ok({
 Ok((stream_walked_huge_sorted(b"zero",SortedHugeJob{fd: fd.clone(),size: 0usize,dir_id: 0u32,batch_idx: 0u32},&(run),&(pool),&(tok),&mut (w),&mut (out),&mut (prog),false))?)
 }) })() {
 Ok(value)=>value,
-Err(std_os::Errno{code: code})=>{Err(code)},
-Err(NotFound{})=>{Err(std_os::EINVAL)}
+Err(Many::Errno(Errno{code: code}))=>{Err(code)},
+Err(Many::NotFound(NotFound{}))=>{Err(sys::EINVAL)},Err(e)=>unreachable!("{e:?}")
 };
 match res.clone() {
 Ok(hit)=>{{
@@ -3771,7 +3765,7 @@ Err(code)=>{{
 err_code = code;
 }}
 };
-};
+});
 let SortedPool{mutex: wm,wake: wc,captured: cap,cfg: _c} = pool.clone();
 (wc).close();
 let _ = std_sync_Channel_into_vec(wc.clone());
@@ -3788,19 +3782,19 @@ assert!((err_code == 0));
 }
 
 // apps/bgrep/parallel_tests.blood:3773
-pub fn par_spawn_fifo_writer(mut root: &str,mut fifo_name: &str,mut src_name: &str) -> Result<(),std_sys_IoError> {
-Ok({let mut fifo: String = std_path_join(root.to_owned(),fifo_name.to_owned());
-let mut src: String = std_path_join(root.to_owned(),src_name.to_owned());
-let mut mk: std_sys_Command = std_sys_command("/usr/bin/env".to_owned());
-std_sys_arg(&mut (mk),"sh".to_owned());
-std_sys_arg(&mut (mk),"-c".to_owned());
-std_sys_arg(&mut (mk),format!("mkfifo '{}' && ( ( cat '{}' > '{}' ) </dev/null >/dev/null 2>&1 & )",fifo,src,fifo));
+pub fn par_spawn_fifo_writer(mut root: &str,mut fifo_name: &str,mut src_name: &str) -> Result<(),IoError> {
+Ok({let mut fifo: String = std_path_join(root,fifo_name);
+let mut src: String = std_path_join(root,src_name);
+let mut mk: std_sys_Command = std_sys_command("/usr/bin/env");
+std_sys_arg(&mut (mk),"sh");
+std_sys_arg(&mut (mk),"-c");
+std_sys_arg(&mut (mk),&(format!("mkfifo '{}' && ( ( cat '{}' > '{}' ) </dev/null >/dev/null 2>&1 & )",fifo,src,fifo)));
 let mut out: std_sys_Output = (std_sys_Process_run_status(mk.clone()))?;
 assert!(matches!(out.status,std_sys_Exit::Code{code: 0u8}));})
 }
 
 // apps/bgrep/parallel_tests.blood:3784
-pub fn run_try_inline_batch_once(mut root: &str,mut fifo_name: &str,mut reg_name: &str,mut kinds: &[std_sys_FileKind],mut args: &Vec<String>,mut sub_batch_cap: usize) -> Result<InlineBatch,Fault,Refused,std_os_Errno> {
+pub fn run_try_inline_batch_once(mut root: &str,mut fifo_name: &str,mut reg_name: &str,mut kinds: &[std_sys_FileKind],mut args: &Vec<String>,mut sub_batch_cap: usize) -> Result<InlineBatch,Many> {
 Ok({let mut opts: Options = (argv_opts(&((*args))))?;
 let mut engine: Engine = (Engine_new(&(opts)))?;
 let mut root_dir: std_os_DirFd = (std_os_DirFd_open_dir_bytes(root.to_owned()))?;
@@ -3813,11 +3807,10 @@ let mut run: SortedRun = SortedRun{shown_prefix: Vec::<u8>::new(),glob_prefix: V
 let mut pool: SortedPool = SortedPool{mutex: std_sync_Mutex_new(init_st.clone()),wake: std_sync_Channel_unbounded(),captured: std_sync_Mutex_new(Vec::<u8>::new()),cfg: cfg};
 let mut worker: SortedWorker = SortedWorker{list: SortedListBufs{dent: Vec::<u8>::new(),names: Vec::<u8>::new(),spans: vec![]},scratch: Vec::<u8>::new(),ctx: Ctx_new(0usize,0usize),log: FragmentLog{rows: Vec::<u8>::new(),dir_rows: Vec::<u8>::new(),dirty: false}};
 let mut result: InlineBatch = InlineBatch::Bail;
-scope;
-{
+std::thread::scope(|scope|{
 let mut tok: std_tasks_CancelToken = std_tasks_scope_token();
 result = try_inline_batch(&(root_dir),b"",&(fb),Vec::<u8>::new(),&(run),&(pool),&(tok),&mut (worker));
-};
+});
 let SortedPool{mutex: wm,wake: wc,captured: cap,cfg: _c} = pool.clone();
 (wc).close();
 let _ = std_sync_Channel_into_vec(wc.clone());
@@ -3830,7 +3823,7 @@ result.clone()})
 /// par_walked_step inlines Load.HugeBom for a UTF-16LE BOM regular file
 #[test]
 fn test_parallel_tests_3841() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_par_hugebom".to_owned()))?;
 defer!(t_cleanup(&(root)));
 let mut raw: Bytes = Vec::<u8>::with_capacity(620_000usize);
@@ -3849,7 +3842,7 @@ i = (i + 1);
 (raw).push(b'\n');
 (raw).push(0u8);
 (raw).extend_from_slice(b"f\x00o\x00o\x00\n\x00");
-(std_sys_Fs_write(std_path_join(root.to_owned(),"bom16.txt".to_owned()),(raw).into_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"bom16.txt")),&((raw).into_vec())))?;
 let mut dir: std_os_DirFd = (std_os_DirFd_open_dir_bytes(root.to_owned()))?;
 defer!(std_os_DirFd_close_quiet(dir.clone()));
 let mut flags: [bool;2] = [false,true];
@@ -3858,7 +3851,7 @@ let mut ts: bool = (flags)[fi];
 let (hit,out) = (assert_par_step_matches_seq(&(dir),"bom16.txt","bom16.txt",&(vec!["--no-line-number".to_owned(),"foo".to_owned()]),ts))?;
 assert!((hit.matched && (out).contains("foo")));
 };
-};;
+}};;
 Ok(())
 }
 
@@ -3869,7 +3862,7 @@ fn test_parallel_tests_3873() -> Result<(),TestError> {
 if (std_os_windows() || (std_os_target_os() == 3u8)) {
 return Ok(());
 };
-{
+{let _layers = layer("std.os.Libc,std.sys.SystemStdio,std.tasks.Tasks.Deterministic");{
 let (m1,l1,o1,_p1) = (run_stream_huge_zero(b"foo\x00bar\n",&(vec!["--no-line-number".to_owned(),"foo".to_owned()]),1_048_576usize,false))?;
 assert!(((!(m1) && (l1 == 0usize)) && (o1 == "")));
 let (m2,_l2,o2,_p2) = (run_stream_huge_zero(b"foo\n\x00bar\n",&(vec!["--no-line-number".to_owned(),"foo".to_owned()]),1_048_576usize,false))?;
@@ -3880,7 +3873,7 @@ assert!((m3 && (o3).contains("foo")));
 let mut u16_multi: &[u8] = &([0xFFu8,0xFEu8,0x66u8,0u8,0x6Fu8,0u8,0x6Fu8,0u8,0x0Au8,0u8,0x62u8,0u8,0x61u8,0u8,0x72u8,0u8,0x0Au8,0u8]);
 let (m4,_l4,o4,_p4) = (run_stream_huge_zero(u16_multi,&(vec!["-U".to_owned(),"--no-line-number".to_owned(),"foo\nbar".to_owned()]),1_048_576usize,false))?;
 assert!(((m4 && (o4).contains("foo")) && (o4).contains("bar")));
-};;
+}};;
 Ok(())
 }
 
@@ -3891,7 +3884,7 @@ fn test_parallel_tests_3895() -> Result<(),TestError> {
 if (std_os_windows() || (std_os_target_os() == 3u8)) {
 return Ok(());
 };
-{
+{let _layers = layer("std.sys.SystemFs,std.sys.SystemProcess,std.os.Libc,std.sys.SystemStdio,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_fifo_sorted".to_owned()))?;
 defer!(t_cleanup(&(root)));
 let mut fifo_data: Bytes = Vec::<u8>::with_capacity(85_000usize);
@@ -3904,8 +3897,8 @@ if ((i % 63usize) == 62usize) {
 i = (i + 1);
 };
 (fifo_data).extend_from_slice(b"\nneedle\ntail\n");
-(std_sys_Fs_write(std_path_join(root.to_owned(),"a.src".to_owned()),(fifo_data).into_vec()))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"z.txt".to_owned()),("after\n").as_bytes().to_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"a.src")),&((fifo_data).into_vec())))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"z.txt")),&(("after\n").as_bytes().to_vec())))?;
 (par_spawn_fifo_writer(&(root),"a.fifo","a.src"))?;
 let mut res_opt: InlineBatch = (run_try_inline_batch_once(&(root),"a.fifo","z.txt",&([std_sys_FileKind::Other,std_sys_FileKind::File]),&(vec!["--no-line-number".to_owned(),"needle|after".to_owned()]),1usize))?;
 match res_opt.clone() {
@@ -3939,12 +3932,12 @@ if ((j % 63usize) == 62usize) {
 j = (j + 1);
 };
 (fifo2).extend_from_slice(b"\nneedle\n");
-(std_sys_Fs_write(std_path_join(root.to_owned(),"b.src".to_owned()),(fifo2).into_vec()))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"a.txt".to_owned()),("before\n").as_bytes().to_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"b.src")),&((fifo2).into_vec())))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"a.txt")),&(("before\n").as_bytes().to_vec())))?;
 (par_spawn_fifo_writer(&(root),"b.fifo","b.src"))?;
 let (m,had_err,rem,out) = (run_sorted_files_once(&(root),"",&(["a.txt".to_owned(),"b.fifo".to_owned()]),&([std_sys_FileKind::File,std_sys_FileKind::Other]),&(["--no-line-number".to_owned(),"before|needle".to_owned(),"--sort=path".to_owned()])))?;
 assert!(((((m && !(had_err)) && (rem == 0usize)) && (out).contains("before")) && (out).contains("needle")));
-};;
+}};;
 Ok(())
 }
 
@@ -3975,10 +3968,10 @@ fn test_parallel_tests_3972() -> Result<(),TestError> {
 if (std_os_windows() || (std_os_target_os() == 3u8)) {
 return Ok(());
 };
-{
+{let _layers = layer("std.sys.SystemFs,std.sys.SystemProcess,std.os.Libc,std.sys.SystemStdio,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_bom_fifo".to_owned()))?;
 defer!(t_cleanup(&(root)));
-(std_sys_Fs_write(std_path_join(root.to_owned(),"c.src".to_owned()),bom_fifo_source(b"bom_needle")))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"c.src")),&(bom_fifo_source(b"bom_needle"))))?;
 (par_spawn_fifo_writer(&(root),"c.fifo","c.src"))?;
 let mut opts: Options = (argv_opts(&(["--no-line-number".to_owned(),"bom_needle".to_owned()])))?;
 let mut engine: Engine = (Engine_new(&(opts)))?;
@@ -4010,8 +4003,8 @@ assert!(false);
 };
 let mut out_s: String = String::from_utf8_lossy(&((out).as_slice())).into_owned();
 assert!((out_s).contains("bom_needle"));
-(std_sys_Fs_write(std_path_join(root.to_owned(),"d.src".to_owned()),bom_fifo_source(b"bom_needle")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"z.txt".to_owned()),("after\n").as_bytes().to_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"d.src")),&(bom_fifo_source(b"bom_needle"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"z.txt")),&(("after\n").as_bytes().to_vec())))?;
 (par_spawn_fifo_writer(&(root),"d.fifo","d.src"))?;
 let mut res_opt: InlineBatch = (run_try_inline_batch_once(&(root),"d.fifo","z.txt",&([std_sys_FileKind::File,std_sys_FileKind::File]),&(vec!["--no-line-number".to_owned(),"bom_needle|after".to_owned()]),1usize))?;
 match res_opt.clone() {
@@ -4024,8 +4017,8 @@ assert!(((out_s2).contains("bom_needle") && !((out_s2).contains("after"))));
 InlineBatch::Done{..}=>{assert!(false)},
 InlineBatch::Bail=>{assert!(false)}
 };
-(std_sys_Fs_write(std_path_join(root.to_owned(),"e.src".to_owned()),bom_fifo_source(b"bom_needle")))?;
-(std_sys_Fs_write(std_path_join(root.to_owned(),"z.txt".to_owned()),("after\n").as_bytes().to_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"e.src")),&(bom_fifo_source(b"bom_needle"))))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"z.txt")),&(("after\n").as_bytes().to_vec())))?;
 (par_spawn_fifo_writer(&(root),"e.fifo","e.src"))?;
 let mut res_nd: InlineBatch = (run_try_inline_batch_once(&(root),"e.fifo","z.txt",&([std_sys_FileKind::File,std_sys_FileKind::File]),&(vec!["--no-line-number".to_owned(),"--stats".to_owned(),"bom_needle|after".to_owned()]),1usize))?;
 match res_nd.clone() {
@@ -4061,7 +4054,7 @@ assert!(false);
 };
 let mut eout_s: String = String::from_utf8_lossy(&((eout).as_slice())).into_owned();
 assert!((eout_s).contains("bom_needle"));
-};;
+}};;
 Ok(())
 }
 
@@ -4069,7 +4062,7 @@ Ok(())
 /// try_inline_batch preserves UTF-16LE prefix and splits huge regular file into queued tail
 #[test]
 fn test_parallel_tests_4070() -> Result<(),TestError> {
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,std.tasks.Tasks.Deterministic");{
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_inline_tail".to_owned()))?;
 defer!(t_cleanup(&(root)));
 let mut raw: Bytes = Vec::<u8>::with_capacity(640_000usize);
@@ -4087,14 +4080,14 @@ i += 1usize;
 };
 (raw).push(b'\n');
 (raw).push(0u8);
-(std_sys_Fs_write(std_path_join(root.to_owned(),"a_u16.txt".to_owned()),(raw).into_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"a_u16.txt")),&((raw).into_vec())))?;
 let mut huge: Bytes = Vec::<u8>::with_capacity(320_000usize);
 let mut h: usize = 0;
 while (h < 26_000usize) {
 (huge).extend_from_slice(b"huge_needle\n");
 h += 1usize;
 };
-(std_sys_Fs_write(std_path_join(root.to_owned(),"b_huge.txt".to_owned()),(huge).into_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"b_huge.txt")),&((huge).into_vec())))?;
 let mut ib0: InlineBatch = (run_try_inline_batch_once(&(root),"a_u16.txt","b_huge.txt",&([std_sys_FileKind::File,std_sys_FileKind::File]),&(vec!["--no-line-number".to_owned(),"huge_needle".to_owned()]),1_048_576usize))?;
 match ib0.clone() {
 InlineBatch::Partial{res: res,next_idx: next_idx}=>{{
@@ -4121,7 +4114,7 @@ j += 1usize;
 (hit).push(b'\n');
 (hit).push(0u8);
 (hit).extend_from_slice(b"b\x00o\x00m\x00_\x00h\x00i\x00t\x00\n\x00");
-(std_sys_Fs_write(std_path_join(root.to_owned(),"a_u16.txt".to_owned()),(hit).into_vec()))?;
+(std_sys_Fs_write(&(std_path_join(&(root),"a_u16.txt")),&((hit).into_vec())))?;
 let mut ib1: InlineBatch = (run_try_inline_batch_once(&(root),"a_u16.txt","b_huge.txt",&([std_sys_FileKind::File,std_sys_FileKind::File]),&(vec!["--no-line-number".to_owned(),"bom_hit|huge_needle".to_owned()]),1_048_576usize))?;
 match ib1.clone() {
 InlineBatch::Partial{res: res,next_idx: next_idx}=>{{
@@ -4143,10 +4136,10 @@ let mut b0_names: Bytes = Vec::<u8>::new();
 (b0_names).push(0u8);
 (b0_names).extend_from_slice(b"cc");
 (b0_names).push(0u8);
-let mut s0: walk_RawDirItem = walk::RawDirItem{off: 0u32,len: 2u32,kind: std_sys_FileKind::File,hidden: false};
-let mut s1: walk_RawDirItem = walk::RawDirItem{off: 3u32,len: 2u32,kind: std_sys_FileKind::File,hidden: false};
-let mut s2: walk_RawDirItem = walk::RawDirItem{off: 6u32,len: 2u32,kind: std_sys_FileKind::File,hidden: false};
-let mut b0_spans: Vec<walk_RawDirItem> = vec![s0.clone(),s1.clone(),s2.clone()];
+let mut s0: walk_RawDirItem = walk_RawDirItem{off: 0u32,len: 2u32,kind: std_sys_FileKind::File,hidden: false,ino: 0usize,meta: BulkMeta{present:false,size:0,disk:0,mtime_ns:0,mode:0}};
+let mut s1: walk_RawDirItem = walk_RawDirItem{off: 3u32,len: 2u32,kind: std_sys_FileKind::File,hidden: false,ino: 0usize,meta: BulkMeta{present:false,size:0,disk:0,mtime_ns:0,mode:0}};
+let mut s2: walk_RawDirItem = walk_RawDirItem{off: 6u32,len: 2u32,kind: std_sys_FileKind::File,hidden: false,ino: 0usize,meta: BulkMeta{present:false,size:0,disk:0,mtime_ns:0,mode:0}};
+let mut b0_spans: Vec<walk_RawDirItem> = vec![s0,s1,s2];
 let mut split_batches: Vec<FileBatch> = vec![];
 (split_batches).push(FileBatch{names: b0_names.clone(),spans: b0_spans.clone(),order_pos: 1u32});
 (split_batches).push(FileBatch{names: Vec::<u8>::new(),spans: vec![],order_pos: 3u32});
@@ -4163,7 +4156,7 @@ assert!(std_bytes_eq(&((((new_batches)[1]).names).as_slice()),b"aa\x00bb\x00cc\x
 assert!((((new_batches)[2]).order_pos == 4u32));
 assert!((((split_subs)[0]).order_pos == 0u32));
 assert!((((split_subs)[1]).order_pos == 3u32));
-};;
+}};;
 Ok(())
 }
 
@@ -4174,7 +4167,7 @@ fn test_parallel_tests_4180() -> Result<(),TestError> {
 if (std_os_windows() || (std_os_target_os() == 3u8)) {
 return Ok(());
 };
-{
+{let _layers = layer("std.sys.SystemFs,std.os.Libc,std.sys.SystemStdio,std.tasks.Tasks.Deterministic");{
 let (mf,lf,of,pf) = (run_stream_huge_zero(b"alpha\nbeta\n",&(vec!["--no-line-number".to_owned(),"alpha|beta".to_owned()]),8usize,false))?;
 assert!(((((mf && (lf == 0usize)) && (of == "")) && (pf).contains("alpha")) && (pf).contains("beta")));
 let (mc,lc,oc,pc) = (run_stream_huge_zero(b"alpha\n",&(vec!["--no-line-number".to_owned(),"alpha".to_owned()]),1_048_576usize,true))?;
@@ -4187,7 +4180,7 @@ let (mu,lu,ou,pu) = (run_stream_huge_zero(b"alpha\n",&(vec!["--no-line-number".t
 assert!((((!(mu) && (lu == 0usize)) && (ou == "")) && (pu == "")));
 let mut root: String = (std_os_temp_dir("/tmp".to_owned(),"b2_bgrep_stream_nul".to_owned()))?;
 defer!(t_cleanup(&(root)));
-let mut nul_path: String = std_path_join(root.to_owned(),"nul.bin".to_owned());
+let mut nul_path: String = std_path_join(&(root),"nul.bin");
 let mut nraw: Bytes = Vec::<u8>::with_capacity(145_600usize);
 (nraw).extend_from_slice(b"\nneedle\n");
 let mut xni: usize = 0;
@@ -4202,7 +4195,7 @@ while (yni < 80_000usize) {
 (nraw).push(b'y');
 yni += 1;
 };
-(std_sys_Fs_write(nul_path.to_owned(),(nraw).into_vec()))?;
+(std_sys_Fs_write(&(nul_path),&((nraw).into_vec())))?;
 let mut nopts: Options = (argv_opts(&(["--no-line-number".to_owned(),"needle".to_owned()])))?;
 let mut nengine: Engine = (Engine_new(&(nopts)))?;
 let mut nrun: SortedRun = SortedRun{shown_prefix: Vec::<u8>::new(),glob_prefix: Vec::<u8>::new(),opts: nopts.clone(),engine: nengine.clone()};
@@ -4213,7 +4206,7 @@ nslot.plan = vec![PlanStep::Files{batch_idx: 0u32}];
 nslot.batches = vec![None];
 nslot.batch_done = vec![false];
 let mut ninit_st: WalkState = WalkState{dirs: vec![nslot.clone()],dig_bank: walk_DigBank_new(),work_heap: vec![],frontier: vec![FrontierFrame{dir_id: 0u32,step_idx: 0u32}],coalesce_out: Vec::<u8>::new(),spare_out: Vec::<u8>::new(),free_bufs: vec![],coalesce_err: vec![],in_flight_reserved: 64usize,pending_units: 1usize,buffered_bytes: 0,active_flush_bytes: 0,peak_buffered_bytes: 0,parked_waiters: 0,flushing: false,printed_any: false,totals: Totals{searches: 0,matched_files: 0,bytes: 0,lines: 0,matches: 0,bytes_printed: 0,elapsed_ns: 0},matched: false,had_error: false,epipe: false,write_errno: 0,flushes_done: 0,heap_scan_queue: vec![]};
-let mut nfd: std_os_Fd = (std_os_open(nul_path.to_owned(),std_os::O_RDONLY,0u32))?;
+let mut nfd: std_os_Fd = (std_os_open(nul_path.to_owned(),sys::O_RDONLY,0u32))?;
 let mut npool: SortedPool = SortedPool{mutex: std_sync_Mutex_new(ninit_st.clone()),wake: std_sync_Channel_unbounded(),captured: std_sync_Mutex_new(Vec::<u8>::new()),cfg: ncfg};
 let mut nscratch: Bytes = Vec::<u8>::with_capacity(262_144usize);
 let mut ali: usize = 0;
@@ -4241,15 +4234,14 @@ let mut nout_len: usize = 0usize;
 let mut nout_s: String = "".to_owned();
 let mut nerr_code: i32 = 0;
 let mut npub_s: String = "".to_owned();
-scope;
-{
+std::thread::scope(|scope|{
 let mut tok: std_tasks_CancelToken = std_tasks_scope_token();
-let mut res: Result<FileHit,i32> = match (|| -> Result<_,Refused> { Ok({
+let mut res: Result<FileHit,i32> = match (|| -> Result<_,Many> { Ok({
 Ok((stream_walked_huge_sorted(b"zero",SortedHugeJob{fd: nfd.clone(),size: 0usize,dir_id: 0u32,batch_idx: 0u32},&(nrun),&(npool),&(tok),&mut (nw),&mut (nout),&mut (nprog),false))?)
 }) })() {
 Ok(value)=>value,
-Err(std_os::Errno{code: code})=>{Err(code)},
-Err(NotFound{})=>{Err(std_os::EINVAL)}
+Err(Many::Errno(Errno{code: code}))=>{Err(code)},
+Err(Many::NotFound(NotFound{}))=>{Err(sys::EINVAL)},Err(e)=>unreachable!("{e:?}")
 };
 match res.clone() {
 Ok(hit)=>{{
@@ -4261,7 +4253,7 @@ Err(code)=>{{
 nerr_code = code;
 }}
 };
-};
+});
 let SortedPool{mutex: nwm,wake: nwc,captured: ncap,cfg: _nc} = npool.clone();
 (nwc).close();
 let _ = std_sync_Channel_into_vec(nwc.clone());
@@ -4275,20 +4267,20 @@ std_sys_Stdio_eprintln(msg.to_owned());
 npub_s = String::from_utf8_lossy(&((ncap_bytes).as_slice())).into_owned();
 assert!((nerr_code == 0));
 assert!((((!(nmatched) && (nout_len == 0usize)) && (nout_s == "")) && (npub_s == "")));
-let mut cap_path: String = std_path_join(root.to_owned(),"cap.bin".to_owned());
+let mut cap_path: String = std_path_join(&(root),"cap.bin");
 let mut craw: Bytes = Vec::<u8>::with_capacity(100_000usize);
 let mut cri: usize = 0;
 while (cri < 100_000usize) {
 (craw).push(b'z');
 cri += 1;
 };
-(std_sys_Fs_write(cap_path.to_owned(),(craw).into_vec()))?;
-let mut cfd: std_os_Fd = (std_os_open(cap_path.to_owned(),std_os::O_RDONLY,0u32))?;
+(std_sys_Fs_write(&(cap_path),&((craw).into_vec())))?;
+let mut cfd: std_os_Fd = (std_os_open(cap_path.to_owned(),sys::O_RDONLY,0u32))?;
 defer!(std_os_close_quiet(cfd.clone()));
 let mut cbuf: Bytes = Vec::<u8>::with_capacity(262_144usize);
 (cbuf).extend_from_slice(b"xxx");
 let mut cgot: usize = (read_stream_step(&(cfd),&mut (cbuf),READ_BLOCK))?;
 assert!((((cgot > 0usize) && (cgot <= READ_BLOCK)) && ((cbuf).len() == (3usize + cgot))));
-};;
+}};;
 Ok(())
 }

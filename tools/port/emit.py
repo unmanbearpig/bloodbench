@@ -5,7 +5,12 @@ from collections import defaultdict
 words=set('as async await abstract become box const crate do dyn enum extern false final fn for gen if impl in let loop macro match mod move mut override priv pub ref return self static struct super trait true try type typeof unsafe unsized use virtual where while yield union'.split())
 def ident(n):
     return '_'+n if n in words else n.replace('.','_').replace('r#','')
+current=''
 def norm(t):
+    if current=='bgrep':
+        from bgen import prefix
+        t=prefix(current,t)
+
     return t.replace('std.r#test.', 'std.test.').replace('std.Result','Result').replace('std.os.Errno','Errno').replace('std.os.RawDirent','RawDirent').replace('std.sys.IoError','IoError').replace('std.sync.ChannelClosed','ChannelClosed').replace('regex.ucd.','').replace('regex.','').replace('std.Option','Option').replace('std.Vec','Vec').replace('std.bytes.Bytes','Bytes').replace('std.Malformed','Malformed').replace('std.text.Char','BChar').replace('std.Ordering','Ordering')
 def rust(t):
     t=norm(t)
@@ -45,6 +50,8 @@ def argtype(t,mode,copy):
     return '&'+rust(t)
 class Module:
     def __init__(self,items):
+        global current
+        current=items[0].ns.split('.')[0]
         self.items=items
         self.names={i.name:i for i in items if i.kind!='test'}
         self.variants=defaultdict(list)
@@ -91,6 +98,10 @@ class Module:
     def generate(self,i):
         self.i=i;self.vars={};self.borrowed=set();self.loops=[];self.depth=0;self.err=norm(i.errors).strip()
         lead=f'// {i.file}:{i.line}\n'
+        if i.kind=='trait':
+            import bgen
+            return bgen.traits(self,i)
+        if ',' in self.err:self.err='Many'
         if i.kind=='test':
             self.err='TestError'
             name='test_'+Path(i.file).stem+'_'+str(i.line)
@@ -510,7 +521,7 @@ class Module:
         if k=='return':
             arg=sub(0,self.i.ret)
             return 'return '+('Ok('+arg+')' if self.err else arg),want
-        if k=='fail':return 'return Err('+sub(0,self.err)+')',want
+        if k=='fail':return 'return Err('+sub(0,self.err)+('.into()' if self.err=='Many' else '')+')',want
         if k=='assert':return 'assert!('+sub(0,'bool')+')','()'
         if k=='question':
             s,t=self.expr(a[0],want);return '('+s+')?',elem(t) or want
@@ -520,6 +531,10 @@ class Module:
                 inner=a[0].a[0] if a[0].k=='prefix' else a[0]
                 er=a[1][0][0].v if a[1] else ''
                 if er=='_' or (er[:1].islower() and '.' not in er):er='Refused' if self.pkg=='regex' else '_'
+                if self.pkg=='bgrep':
+                    kinds=[norm(z.v).split('.')[0] for z,_,_ in a[1]]
+                    if er.startswith('Fault.'):er='Fault'
+                    if len(set(kinds)&{'Errno','Fault','NotFound','IoError','Malformed','rx_Refused','DecompressError'})>1:er='Many'
                 if er=='std.sys.IoError' and any(x.v=='std.Malformed' for x,_,_ in a[1]):er='ReadError'
                 if inner.k=='block':
                     s='(|| -> Result<_,'+rust(er)+'> { Ok('+self.expr(inner,want)[0]+') })()';t=er
@@ -533,6 +548,9 @@ class Module:
                 scope=self.vars.copy();refs=self.borrowed.copy()
                 p=self.pattern(pat,t)
                 if caught:
+                    if er=='Many':
+                        variant=norm(pat.v).split('.')[0]
+                        if variant in ('Errno','Fault','NotFound','IoError','Malformed','rx_Refused','DecompressError'):p='Many::'+variant+'('+p+')'
                     if er=='ReadError':p=('ReadError::Bad('+p+')' if pat.v=='std.Malformed' else 'ReadError::Io('+p+')')
                     p='Err('+p+')'
                 if g:p+=' if '+self.expr(g,'bool')[0]
@@ -540,6 +558,8 @@ class Module:
                 arms.append(p+'=>{'+action+'}')
                 self.vars=scope;self.borrowed=refs
             return 'match '+s+' {\n'+',\n'.join(arms)+'\n}',want
+        if k=='scope':return 'std::thread::scope(|scope|'+sub(0,want)+')',want
+        if k=='fork':return 'scope.spawn(||'+sub(0,want)+')',want
         if k=='provide':
             val,t=self.expr(a[0],want)
             if self.pkg in ('walk','bgrep'):val='{let _layers = layer('+repr(str(v)).replace("'",'"')+');'+val+'}'

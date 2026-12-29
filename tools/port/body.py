@@ -72,6 +72,7 @@ class Parser(Reader):
             return E(a,self.expr() if self and self.at() not in (';',',','=>','else') and self.at().line==a.line else None)
         if a=='continue':return E('continue',*(parse(self.pop()).exprs() if self.at()=='(' else []))
         if a in ('assert','assume','defer'):return E(a,self.expr())
+        if a in ('scope','fork') and self.at()=='{':return E(a,self.body())
         if a=='provide':
             p=self.pop('{')
             return E('provide',self.body(),v=chain(p.children))

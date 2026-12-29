@@ -1,17 +1,20 @@
 from walkgen import adapt,modfile,ownership,reuse
 from ownership import moves
 from emit import *
+import bgen
 import traceback
 for pkg in sys.argv[1:]:
     dst=Path('direct')/pkg/'src'
     dst.mkdir(parents=True,exist_ok=True)
     it=ast(pkg)
     m=Module(it)
+    if pkg=='bgrep':imports=bgen.prepare(m)
     files=defaultdict(list)
     errors=[]
     for i in it:
         try:
             text=moves(i,m.generate(i))
+            if pkg=='bgrep':text=bgen.rewrite(i,text)
             if pkg=='walk':text=reuse(i,ownership(i,adapt(i,text)))
             files[i.file].append(text)
         except Exception as e:
@@ -23,6 +26,7 @@ for pkg in sys.argv[1:]:
         p=dst/file;p.parent.mkdir(exist_ok=True,parents=True)
         p.write_text('// Ported from '+f+' (Blood 0.0.19, MIT, Anomaly).\n'+'\n'.join(code))
         mods.append(('#[cfg(test)]\n' if file.endswith('_tests.rs') else '')+'include!("'+file+'");')
+    if pkg=='bgrep':(dst/'lib.rs').write_text(bgen.modfile(mods,imports))
     if pkg=='walk':(dst/'lib.rs').write_text(modfile(pkg,mods))
     if pkg=='regex':
         (dst/'lib.rs').write_text('''#![forbid(unsafe_code)]

@@ -169,7 +169,7 @@ assert!(!(type_filter_allows_bytes(&(only_not_all_custom),("b.c").as_bytes())));
 assert!(type_filter_allows_bytes(&(only_not_all_custom),("d.unknownext").as_bytes()));
 let mut defs: Vec<TypeDef> = type_defs_builtin();
 let mut tf: TypeFilter = TypeFilter_empty();
-let mut failed: bool = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut failed: bool = match (|| -> Result<_,Fault> { Ok({
 (type_filter_add_from(&((defs).as_slice()),&mut (tf),"no_such_type_xyz",true))?;
 false
 }) })() {
@@ -182,7 +182,7 @@ assert!((!(tf.has_inc) && !(tf.has_exc)));
 assert!(type_filter_allows_bytes(&(tf),("a.rs").as_bytes()));
 let mut tf_md: TypeFilter = TypeFilter_empty();
 (type_filter_add_from(&((defs).as_slice()),&mut (tf_md),"md",true))?;
-let mut md_failed: bool = match (|| -> Result<_,Fault_Usage> { Ok({
+let mut md_failed: bool = match (|| -> Result<_,Fault> { Ok({
 (type_filter_add_from(&((defs).as_slice()),&mut (tf_md),"no_such_type_xyz",false))?;
 false
 }) })() {
