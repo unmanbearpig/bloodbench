@@ -1,0 +1,4 @@
+# The upstream tests measure process-wide allocations and exercise deep parsers.
+[env]
+RUST_MIN_STACK = "16777216"
+RUST_TEST_THREADS = "1"

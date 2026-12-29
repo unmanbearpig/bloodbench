@@ -1041,6 +1041,11 @@ pub fn seq_search_dir_fd(
             trust_short: None,
             kept_fd: -(1i32),
         }];
+        // Blood defers closing retained parent descriptors on every exit.
+        let mut stack = scopeguard::guard(stack, |mut frames| {
+            let mut remaining = 0;
+            close_kept_seq_dirs(&mut frames, &mut remaining);
+        });
         let mut open_dirs: usize = 0usize;
 
         let mut rem_dir: Option<std_os_DirFd> = {

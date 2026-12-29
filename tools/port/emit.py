@@ -287,7 +287,7 @@ class Module:
                         else:continue
                 args.append(self.arg(x,t,m))
             ret=item.ret
-            if item.errors:ret='Result<'+ret+','+norm(item.errors)+'>' 
+            if item.errors:ret='Result<'+ret+','+norm(item.errors)+'>'
             temps=[]
             for j,argtext in enumerate(args):
                 if not argtext.startswith('&mut '):continue
