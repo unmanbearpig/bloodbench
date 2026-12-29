@@ -1,0 +1,107 @@
+#![cfg_attr(not(feature = "unsafe"), forbid(unsafe_code))]
+#![allow(
+    non_shorthand_field_patterns,
+    non_snake_case,
+    non_camel_case_types,
+    non_upper_case_globals,
+    unused,
+    unreachable_code,
+    unused_parens
+)]
+pub mod support;
+use std::{
+    cmp::Ordering,
+    collections::{HashMap, HashSet},
+};
+use support::*;
+type Bytes = Vec<u8>;
+type TestError = Box<dyn std::error::Error>;
+#[cfg(test)]
+include!("compile_options_tests.rs");
+#[cfg(test)]
+include!("fast_lit_tests.rs");
+#[cfg(test)]
+include!("l2_regex_fast_tests.rs");
+#[cfg(test)]
+include!("parse_bounds_tests.rs");
+#[cfg(test)]
+include!("pike_perf_tests.rs");
+#[cfg(test)]
+include!("posix_dialect_tests.rs");
+#[cfg(test)]
+include!("regex_literal_tests.rs");
+#[cfg(test)]
+include!("regex_offset_sink_tests.rs");
+#[cfg(test)]
+include!("regex_pcre_tests.rs");
+#[cfg(test)]
+include!("regex_pike_tests.rs");
+#[cfg(test)]
+include!("regex_prefilter_tests.rs");
+#[cfg(test)]
+include!("regex_run_tests.rs");
+#[cfg(test)]
+include!("regex_teddy_tests.rs");
+#[cfg(test)]
+include!("regex_tests.rs");
+#[cfg(test)]
+include!("ucd_scripts_tests.rs");
+#[cfg(test)]
+include!("unicode16_props_tests.rs");
+#[cfg(test)]
+include!("v014_parity_tests.rs");
+#[cfg(test)]
+include!("v015_regex_parity_tests.rs");
+#[cfg(test)]
+include!("v016_bytes_tests.rs");
+#[cfg(test)]
+include!("v016_pcre_regex_tests.rs");
+#[cfg(test)]
+include!("v017_issue250_tests.rs");
+#[cfg(test)]
+include!("v018_regex_fix_tests.rs");
+include!("aho.rs");
+include!("engine/literal.rs");
+include!("engine/parse_tree.rs");
+include!("engine/run.rs");
+include!("fast_lit.rs");
+include!("find/exact.rs");
+include!("find/forward.rs");
+include!("match/find.rs");
+include!("match/scan/loops.rs");
+include!("match/scan.rs");
+include!("match.rs");
+include!("parse/analyze.rs");
+include!("parse/classes.rs");
+include!("parse/escapes.rs");
+include!("parse/posix.rs");
+include!("parse/sets.rs");
+include!("parse.rs");
+include!("pattern.rs");
+include!("pcre/analyze.rs");
+include!("pcre/atoms.rs");
+include!("pcre/compile.rs");
+include!("pcre/parse.rs");
+include!("pcre/prefilter/extract.rs");
+include!("pcre/prefilter.rs");
+include!("pcre/scan.rs");
+include!("pcre/search.rs");
+include!("pcre/vm.rs");
+include!("pcre.rs");
+include!("pike/compile.rs");
+include!("pike/search.rs");
+include!("pike/template.rs");
+include!("pike/vm.rs");
+include!("pike.rs");
+include!("prefilter/extract.rs");
+include!("prefilter.rs");
+include!("regex.rs");
+include!("teddy/batch.rs");
+include!("teddy/build.rs");
+include!("teddy/extract.rs");
+include!("teddy/prefilter.rs");
+include!("teddy/scan.rs");
+include!("teddy.rs");
+include!("ucd/scripts.rs");
+include!("ucd/ucd.rs");
+include!("ucd/unicode16_props.rs");

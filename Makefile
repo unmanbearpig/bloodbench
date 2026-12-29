@@ -1,5 +1,4 @@
 .PHONY: both test check benchmark
-
 both:
 	cargo build --release --locked --features unsafe
 	cp target/release/bgrep target/release/bgrep-unsafe
@@ -7,13 +6,14 @@ both:
 	cp target/release/bgrep target/release/bgrep-safe
 
 test:
-	cargo test --workspace --locked --no-default-features
-	cargo test --workspace --locked --features unsafe
+	bash tools/test-workspace --no-default-features
+	bash tools/test-workspace --features unsafe
 
 check:
-	cargo fmt --all --check
-	cargo clippy --workspace --all-targets --locked --no-default-features -- -D warnings
-	cargo clippy --workspace --all-targets --locked --features unsafe -- -D warnings
+	python3 tools/check-translation.py
+	find regex/src walk/src bgrep/src -name '*.rs' -print0 | xargs -0 rustfmt --edition 2024 --check
+	cargo check --workspace --all-targets --locked --no-default-features
+	cargo check --workspace --all-targets --locked --features unsafe
 
 benchmark: both
 	bash tools/verify-benchmark

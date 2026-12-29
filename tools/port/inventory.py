@@ -14,4 +14,4 @@ for x in items:
     else:record['declarations']+=1
 print(Counter(i.kind for i in items))
 assert len(ids)==939 and len(manifest)==139,(len(ids),len(manifest))
-Path('direct/source.json').write_text(json.dumps(manifest,indent=1,ensure_ascii=False)+'\n')
+Path('source.json').write_text(json.dumps(manifest,indent=1,ensure_ascii=False)+'\n')
