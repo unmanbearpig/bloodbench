@@ -23,7 +23,13 @@ fn cli(root: &Path, args: &[&str], input: &[u8], code: i32) -> Vec<u8> {
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    proc.stdin.take().unwrap().write_all(input).unwrap();
+    if let Err(e) = proc.stdin.take().unwrap().write_all(input) {
+        // A usage error can close stdin before the parent writes. Check the exit status below.
+        assert!(
+            code == 2 && e.kind() == std::io::ErrorKind::BrokenPipe,
+            "{e}"
+        );
+    }
     let out = proc.wait_with_output().unwrap();
     assert_eq!(
         out.status.code(),

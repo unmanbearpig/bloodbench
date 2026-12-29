@@ -81,3 +81,72 @@ pub fn pcre(pattern: &str) -> String {
     }
     out
 }
+
+// PCRE2 requires captures sharing a branch-reset slot to share a name.
+// Blood permits aliases. Keep the first name in the pattern, record the others for -r.
+pub fn branch_aliases(pattern: &str) -> (String, Vec<(String, usize)>) {
+    use std::collections::HashMap;
+    let mut names = HashMap::new();
+    let mut aliases = vec![];
+    let mut group = 0usize;
+    let mut stack: Vec<Option<(usize, usize)>> = Vec::new();
+    let mut out = String::new();
+    let mut rest = pattern;
+    let mut class = false;
+    while let Some(c) = rest.chars().next() {
+        rest = &rest[c.len_utf8()..];
+        out.push(c);
+        if c == '\\' {
+            if let Some(e) = rest.chars().next() {
+                out.push(e);
+                rest = &rest[e.len_utf8()..]
+            }
+            continue;
+        }
+        if class {
+            if c == ']' {
+                class = false
+            }
+            continue;
+        }
+        match c {
+            '[' => class = true,
+            '(' => {
+                let reset = rest.starts_with("?|");
+                stack.push(reset.then_some((group, group)));
+                if reset {
+                    out.push_str("?|");
+                    rest = &rest[2..];
+                    continue;
+                }
+                if !rest.starts_with('?') {
+                    group += 1;
+                    continue;
+                }
+                if let Some(t) = rest.strip_prefix("?<").or_else(|| rest.strip_prefix("?P<"))
+                    && let Some((name, tail)) = t.split_once('>')
+                    && name.chars().all(|x| x.is_alphanumeric() || x == '_')
+                {
+                    group += 1;
+                    let canon = names.entry(group).or_insert(name);
+                    aliases.push((name.to_owned(), group));
+                    out.push_str(&format!("?<{canon}>"));
+                    rest = tail
+                }
+            }
+            '|' => {
+                if let Some(Some((base, max))) = stack.last_mut() {
+                    *max = (*max).max(group);
+                    group = *base
+                }
+            }
+            ')' => {
+                if let Some(Some((_, max))) = stack.pop() {
+                    group = group.max(max)
+                }
+            }
+            _ => (),
+        }
+    }
+    (out, aliases)
+}

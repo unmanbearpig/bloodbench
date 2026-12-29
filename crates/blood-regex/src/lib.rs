@@ -45,6 +45,9 @@ fn uppercase(p: &str, fixed: bool) -> bool {
     if fixed {
         return p.chars().any(char::is_uppercase);
     }
+    if p.contains("[[:upper:]]") {
+        return true;
+    }
     let mut chars = p.chars().peekable();
     while let Some(ch) = chars.next() {
         match ch {
@@ -201,7 +204,15 @@ impl Matcher {
             .dotall(opt.dotall)
             .crlf(opt.crlf)
             .jit_if_available(true);
-        let re = builder.build(&source).map_err(|e| e.to_string())?;
+        let re = match builder.build(&source) {
+            Ok(r) => r,
+            Err(_) if source.contains("(?|") => {
+                let (rewritten, extra) = syntax::branch_aliases(&source);
+                aliases = extra;
+                builder.build(&rewritten).map_err(|e| e.to_string())?
+            }
+            Err(e) => return Err(e.to_string()),
+        };
         for (i, name) in re.capture_names().iter().enumerate() {
             if let Some(s) = name {
                 aliases.push((s.clone(), i))
@@ -275,7 +286,7 @@ impl Matcher {
             Engine::Regular(r) => {
                 for c in r.captures_iter(data) {
                     let mut text = vec![];
-                    c.expand(tpl.as_bytes(), &mut text);
+                    c.expand(tpl.replace("${}", "$${}").as_bytes(), &mut text);
                     hits.push(Hit {
                         span: c.get(0).unwrap().range(),
                         replacement: Some(text),

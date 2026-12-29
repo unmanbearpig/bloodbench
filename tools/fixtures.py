@@ -7,15 +7,20 @@ lit = r'"(?:[^"\\]|\\.)*"'
 arr = rf'\[(?:{lit}(?:, )?)*\]'
 def val(s):
     s=re.sub(r'(?<!\\)\\u\{([0-9A-Fa-f]+)\}', lambda m: r'\U%08x'%int(m[1],16),s)
+    s=re.sub(r'(?<!\$)\$\{(\w+)\}',lambda m: substitutions[m[1]],s)
     return ast.literal_eval(s.replace('$$','$'))
 def args(s):
     return [val(x) for x in re.findall(lit,s)]
 for folder,group in [('apps/bgrep','cli'),('pkg/regex','regex'),('pkg/walk','glob')]:
     rows=[]
     for f in sorted((src/folder).glob('*_tests.blood')):
+        # Locally interpolated multi-line prefixes in matching_tests.blood:2634-2656.
+        substitutions={'px':r'abx\n'*64,'pr':r'ab]\n'*64,'p0':r'ab0\n'*64,'pf0':r'foo0\n'*64}
         bindings={}
         for no,line in enumerate(f.read_text().splitlines(),1):
             if line.startswith('test '):bindings={}
+            var=re.match(r'\s*let (long_[abx]): str = "([a-z0-9]+)"',line)
+            if var:substitutions[var[1]]=var[2]
             def add(*x):
                 rows.append([f'{f.stem}:{no}',*x])
             if group=='cli':
