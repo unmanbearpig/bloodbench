@@ -1,0 +1,9 @@
+[package]
+name="direct-regex"
+version="0.1.0"
+edition="2024"
+[dev-dependencies]
+stats_alloc = "0.1.10"
+
+[dependencies]
+memchr="2"
