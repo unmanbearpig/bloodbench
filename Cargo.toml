@@ -1,0 +1,43 @@
+[workspace]
+members = ["crates/blood-regex", "crates/blood-walk"]
+resolver = "3"
+
+[package]
+name = "bloodbench"
+version = "0.1.0"
+edition = "2024"
+default-run = "bgrep"
+
+[[bin]]
+name = "bgrep"
+path = "src/main.rs"
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = []
+unsafe = ["blood-regex/unsafe"]
+
+[dependencies]
+blood-regex = { path = "crates/blood-regex" }
+blood-walk = { path = "crates/blood-walk" }
+memchr = "2"
+regex = "1"
+serde_json = "1"
+base64 = "0.22"
+encoding_rs = "0.8"
+flate2 = "1"
+zstd = "0.13"
+bzip2 = "0.6"
+xz2 = "0.1"
+lz4_flex = "0.13"
+crossbeam-channel = "0.5"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+debug = "line-tables-only"
+codegen-units = 1
+lto = "thin"

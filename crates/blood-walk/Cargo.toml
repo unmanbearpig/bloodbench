@@ -1,0 +1,11 @@
+[package]
+name = "blood-walk"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+regex = "1"
+ignore = "0.4"
