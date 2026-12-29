@@ -94,10 +94,10 @@ impl Index {
             && meta.len() < 64 << 20
             && let Ok(b) = fs::read(&path)
         {
-            for chunk in b.chunks_exact(48) {
+            for chunk in b.as_chunks::<48>().0 {
                 let mut words = [0u64; 6];
-                for (word, raw) in words.iter_mut().zip(chunk.chunks_exact(8)) {
-                    *word = u64::from_le_bytes(raw.try_into().unwrap())
+                for (word, raw) in words.iter_mut().zip(chunk.as_chunks::<8>().0) {
+                    *word = u64::from_le_bytes(*raw)
                 }
                 if hash(&words[..5]) == words[5] {
                     rows.insert(words[0], [words[1], words[2], words[3], words[4]]);

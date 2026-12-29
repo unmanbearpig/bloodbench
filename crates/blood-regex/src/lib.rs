@@ -54,8 +54,8 @@ fn uppercase(p: &str, fixed: bool) -> bool {
     let mut chars = p.chars().peekable();
     while let Some(ch) = chars.next() {
         match ch {
-            '\\' => match chars.next() {
-                Some('x' | 'u' | 'U') => {
+            '\\' => {
+                if let Some('x' | 'u' | 'U') = chars.next() {
                     let digits: String = if chars.next_if_eq(&'{').is_some() {
                         chars.by_ref().take_while(|x| *x != '}').collect()
                     } else {
@@ -69,8 +69,7 @@ fn uppercase(p: &str, fixed: bool) -> bool {
                         return true;
                     }
                 }
-                _ => (),
-            },
+            }
             '(' if chars.peek() == Some(&'?') => {
                 let mut rest = chars.clone();
                 rest.next();
