@@ -279,3 +279,28 @@ fn non_utf8_pattern_and_ignore_paths() {
         .unwrap();
     assert_eq!(res.stdout, b"src/f:hello\n");
 }
+
+#[test]
+fn late_binary_stops_before_nul_and_never_emits_it(){
+    let d=TempDir::new().unwrap();
+    let mut data=b"early_hit\n".to_vec();
+    data.extend(vec![b' ';70000]);data.extend_from_slice(b"X\nlate_hit\0tail\n");
+    write(d.path(),"bin",&data);
+    let out=cli(d.path(),&["hit","bin"],b"",0);
+    assert!(out.starts_with(b"early_hit\nbinary file matches"));
+    assert!(!out.contains(&0));
+}
+
+#[test]
+fn cache_tracks_changes_and_deletions(){
+    let d=TempDir::new().unwrap();
+    let r=d.path();
+    let query=||Command::new(env!("CARGO_BIN_EXE_bgrep")).current_dir(r).env("BGREP_CACHE_DIR",r.join("cache"))
+        .env_remove("BGREP_NO_CACHE").args(["--no-config","--cache","-F","needle","src"]).output().unwrap();
+    write(r,"src/a",b"nothing\n");write(r,"src/b",b"needle\n");
+    assert_eq!(query().stdout,b"src/b:needle\n");
+    assert!(r.join("cache").read_dir().unwrap().next().is_some());
+    fs::remove_file(r.join("src/b")).unwrap();
+    write(r,"src/a",b"needle changed\n");
+    assert_eq!(query().stdout,b"src/a:needle changed\n");
+}
