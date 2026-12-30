@@ -704,49 +704,54 @@ pub struct RawDirent {
     pub ino: usize,
 }
 pub struct std_os_DirCursor {
-    dir: Option<rustix::fs::Dir>,
     at: usize,
     filled: usize,
 }
 pub fn std_os_DirCursor_new() -> std_os_DirCursor {
-    std_os_DirCursor {
-        dir: None,
-        at: 0,
-        filled: 0,
-    }
+    std_os_DirCursor { at: 0, filled: 0 }
+}
+thread_local! {
+    /// Kernel records for one getdents64 call, reused across directories.
+    static DIRENTS: std::cell::RefCell<Bytes> = const { std::cell::RefCell::new(Vec::new()) };
 }
 impl std_os_DirCursor {
     pub fn chunk_bytes(&self) -> usize {
         self.filled
     }
+    /// Makes one getdents64 call on `fd` and repacks its records into `b`.
     pub fn read_chunk(&mut self, fd: std_os_DirFd, b: &mut Bytes, n: usize) -> Result<bool, Errno> {
-        use rustix::fs::{Dir, FileType};
-        if self.dir.is_none() {
-            self.dir = Some(Dir::read_from(&*fd.borrow().0)?)
-        }
-        let iter = self.dir.as_mut().unwrap();
+        use rustix::fs::{FileType, RawDir};
         b.clear();
         b.reserve(n);
         self.at = 0;
-        while b.len() + 280 <= n {
-            let Some(ent) = iter.next() else { break };
-            let ent = ent?;
-            let name = ent.file_name().to_bytes();
-            let size = (20 + name.len()).next_multiple_of(8);
-            let start = b.len();
-            b.extend(ent.ino().to_ne_bytes());
-            b.extend([0; 8]);
-            b.extend((size as u16).to_ne_bytes());
-            b.push(match ent.file_type() {
-                FileType::Directory => 4,
-                FileType::RegularFile => 8,
-                FileType::Symlink => 10,
-                FileType::Unknown => 0,
-                _ => 1,
-            });
-            b.extend(name);
-            b.resize(start + size, 0);
-        }
+        let fd = fd.borrow();
+        DIRENTS.with_borrow_mut(|kernel| -> Result<(), Errno> {
+            // RawDir skips up to seven bytes to align its records.
+            kernel.reserve(n + 8);
+            let mut dir = RawDir::new(&*fd.0, &mut kernel.spare_capacity_mut()[..n + 8]);
+            while let Some(ent) = dir.next() {
+                let ent = ent?;
+                let name = ent.file_name().to_bytes();
+                let size = (20 + name.len()).next_multiple_of(8);
+                let start = b.len();
+                b.extend(ent.ino().to_ne_bytes());
+                b.extend([0; 8]);
+                b.extend((size as u16).to_ne_bytes());
+                b.push(match ent.file_type() {
+                    FileType::Directory => 4,
+                    FileType::RegularFile => 8,
+                    FileType::Symlink => 10,
+                    FileType::Unknown => 0,
+                    _ => 1,
+                });
+                b.extend_from_slice(name);
+                b.resize(start + size, 0);
+                if dir.is_buffer_empty() {
+                    break;
+                }
+            }
+            Ok(())
+        })?;
         self.filled = b.len();
         Ok(self.filled != 0)
     }
@@ -1046,7 +1051,11 @@ impl std_os_DirFd {
         Ok(metadata(self.path().metadata()?))
     }
     pub fn linux_fs_magic(&self) -> Result<usize, Errno> {
-        Ok(rustix::fs::statfs(self.path())?.f_type as usize)
+        Ok(match &self.0 {
+            Some(fd) => rustix::fs::fstatfs(&*fd.0)?,
+            None => rustix::fs::statfs(self.path())?,
+        }
+        .f_type as usize)
     }
 }
 impl Errno {
