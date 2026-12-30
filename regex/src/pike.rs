@@ -295,9 +295,9 @@ pub fn pike_from_parsed(mut parsed: &Parsed) -> Result<Pike, Refused> {
                 pat_partition_mode(&((*parsed).sets), &mut (sig), words, (*parsed).raw_ill);
             let mut pieces = pat_compact(
                 &(if (*parsed).raw_ill {
-                    split.clone()
+                    split
                 } else {
-                    pat_coalesce_surrogates(split.clone())
+                    pat_coalesce_surrogates(split)
                 }),
                 &mut (sig),
                 words,
@@ -306,7 +306,7 @@ pub fn pike_from_parsed(mut parsed: &Parsed) -> Result<Pike, Refused> {
             if ((count + 1) <= PAT_CLASSES) {
                 let mut masks = pat_masks(&(sig), words, ((*parsed).sets).len());
                 let mut prog = match counted_program(&(*parsed), &(masks)) {
-                    Some(run) => run.clone(),
+                    Some(run) => run,
                     None => {
                         (pike_compile_prog_with_cap(
                             &(*parsed),
@@ -316,7 +316,7 @@ pub fn pike_from_parsed(mut parsed: &Parsed) -> Result<Pike, Refused> {
                             false,
                             false,
                             plan.inner,
-                            tex.teddy.clone(),
+                            tex.teddy,
                             tex.full,
                             PIKE_RUNTIME_MAX_OPS,
                         ))?
@@ -328,7 +328,7 @@ pub fn pike_from_parsed(mut parsed: &Parsed) -> Result<Pike, Refused> {
                 };
                 return Ok(Pike {
                     prog: prog,
-                    alphabet: alphabet.clone(),
+                    alphabet: alphabet,
                 });
             };
             if !((*parsed).builtin) {
@@ -344,7 +344,7 @@ pub fn pike_from_parsed(mut parsed: &Parsed) -> Result<Pike, Refused> {
             false,
             false,
             plan.inner,
-            tex.teddy.clone(),
+            tex.teddy,
             tex.full,
             PIKE_RUNTIME_MAX_OPS,
         ))?;
@@ -354,7 +354,7 @@ pub fn pike_from_parsed(mut parsed: &Parsed) -> Result<Pike, Refused> {
             class: 0,
         }];
         Pike {
-            prog: prog.clone(),
+            prog: prog,
             alphabet: pat_alphabet_mode(&(pieces), (*parsed).raw_ill),
         }
     })

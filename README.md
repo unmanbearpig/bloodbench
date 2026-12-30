@@ -23,7 +23,9 @@ make test
 make benchmark
 ```
 
-`make test` runs each package serially in both configurations. Bubblewrap gives filesystem tests a private temporary directory and a read-only host filesystem. Some tests create FIFOs, run child processes, redirect descriptors, or measure process-wide allocation counts. Use this runner for the complete suite. `make benchmark` verifies the 50 MB workload's output and match count. Timings of this translation are in [benchmarks/translation](benchmarks/translation). The other data in [benchmarks](benchmarks) belongs to the older implementation at `02c9516`.
+`make both` targets x86-64-v3 CPUs (AVX2, 2013 or later), the level used for the Blood reference build. Use `make both CPU=x86-64` for binaries that run on any 64-bit x86 machine.
+
+`make test` runs each package serially in both configurations, and the `unsafe` one a second time at that CPU level to cover its AVX2 lane operations. Bubblewrap gives filesystem tests a private temporary directory and a read-only host filesystem. Some tests create FIFOs, run child processes, redirect descriptors, or measure process-wide allocation counts. Use this runner for the complete suite. `make benchmark` verifies the 50 MB workload's output and match count. Timings of this translation are in [benchmarks/translation](benchmarks/translation). The other data in [benchmarks](benchmarks) belongs to the older implementation at `02c9516`.
 
 With a checkout of the pinned Blood source, also run
 
@@ -36,7 +38,7 @@ python3 tools/verify-tree.py /path/to/blood
 
 The translation follows upstream modules, functions, algorithms and tests. Rust ownership, error propagation, traits and the runtime adapters differ. [tools/port](tools/port) contains the initial parser and translation tools. The checked-in Rust includes hand corrections after generation.
 
-* The default build forbids unsafe Rust in workspace code. External dependencies can use unsafe internally. Read-only maps use an owned buffer filled with positional reads. The `unsafe` feature uses file-backed mappings and runtime-checked AVX2 mask operations. Keep mapped files unchanged throughout a search. Both configurations use the same bgrep code.
+* The default build forbids unsafe Rust in workspace code. External dependencies can use unsafe internally. Read-only maps use an owned buffer filled with positional reads. The `unsafe` feature uses file-backed mappings and AVX2 instructions. Mask and shuffle operations check the CPU at run time. The other lane operations use AVX2 only when the build targets it. Keep mapped files unchanged throughout a search. Both configurations use the same bgrep code.
 * Rust support modules provide the Blood standard library operations used by these packages, including file descriptors, threads, fixed-width lanes, argument metadata, JSON, compression and process handling. The gzip and Zstandard adapters use flate2 and zstd. The regular expression and traversal engines come from the translated packages.
 * The test runtime implements the model exploration, liveness, mutation and refinement checks used by the two parallel models. Seeded properties use a Rust trial runner. Blood's full shrinking and replay machinery is outside these packages.
 * In `finish_stream_binary`, explicit context searches with a late NUL and no earlier hit continue checking for a match before reporting a binary notice. The pinned source stops at the NUL in this branch. The translated assertions at `binary_tests.blood` lines 1002 and 1159 require the notice for matches after it.

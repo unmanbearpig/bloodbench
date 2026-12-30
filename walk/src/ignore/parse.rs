@@ -14,7 +14,7 @@ pub fn Ignore_push_base_bytes(mut ig: &mut Ignore, mut base: &[u8], mut is_anc: 
     });
     let mut b: Bytes = Vec::<u8>::with_capacity(base.len());
     (b).extend_from_slice(base);
-    ((*ig).bases).push(b.clone());
+    ((*ig).bases).push(b);
     ((*ig).is_ancestor).push(is_anc);
     id
 }
@@ -170,7 +170,7 @@ pub fn Ignore_add_raw_line_range(
     };
     ((*ig).raw_rules).push(RawRule {
         base: base_id,
-        pattern: pat.clone(),
+        pattern: pat,
         negated: negated,
         dir_only: dir_only,
         anchored: anchored,
@@ -269,7 +269,7 @@ pub fn Ignore_push_brace_variant(
     };
     let mut anchored: bool = (lead || has_byte_range((raw).as_bytes(), lo, hi, 47u8));
     let mut pat: String = if (lo == 0usize) && (hi == raw.len()) {
-        raw.to_owned()
+        raw
     } else {
         (&(raw)[lo..hi]).to_owned()
     };
@@ -277,7 +277,7 @@ pub fn Ignore_push_brace_variant(
         &mut (*ig),
         base_id,
         is_anc,
-        pat.to_owned(),
+        pat,
         negated,
         dir_only,
         anchored,
@@ -505,7 +505,7 @@ pub fn Ignore_push_rule(
     mut anchored: bool,
     mut tier: u8,
 ) -> () {
-    let mut pattern: String = pattern_in.to_owned();
+    let mut pattern: String = pattern_in;
     let mut idx: usize = ((*ig).rules).len();
     let mut plan: RulePlan = classify_rule(&(pattern), anchored);
     let mut is_file_rule: bool = !(dir_only);

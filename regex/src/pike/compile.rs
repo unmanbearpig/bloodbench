@@ -507,7 +507,7 @@ pub fn pike_lower_raw(
             };
             let mut exit: u32 = to;
             if is_pos {
-                if let Part::Sym { set: set } = ((*parts)[body].clone()) {
+                if let Part::Sym { set: set } = ((*parts)[body]) {
                     let mut nid: u32 = (((*b).raw_not_sets).len() as u32);
                     ((*b).raw_not_sets).push(Set {
                         ranges: (((*sets)[set]).ranges).clone(),
@@ -593,7 +593,7 @@ pub fn pike_compile_raw_prog(
     Ok({
         if (*parsed).raw_bytes && !(wrap_word) {
             if let Some(prog) = (counted_program(&(*parsed), &(Vec::<usize>::new()))) {
-                return Ok(prog.clone());
+                return Ok(prog);
             };
         };
         let mut b: PikeBuild = PikeBuild {
@@ -673,9 +673,9 @@ pub fn pike_compile_raw_prog(
         ))
         .min;
         PikeProg {
-            ops: b.ops.clone(),
-            byte_sets: b.byte_sets.clone(),
-            raw_not_sets: b.raw_not_sets.clone(),
+            ops: b.ops,
+            byte_sets: b.byte_sets,
+            raw_not_sets: b.raw_not_sets,
             raw_bytes: true,
             byte_mode: ((*parsed).raw_bytes || (*parsed).byte_mode),
             min_bytes: min_b,
@@ -687,10 +687,10 @@ pub fn pike_compile_raw_prog(
             names: pike_clone_names(&((*parsed).capture_names)),
             has_names: has_names,
             lead: lex.lead,
-            lead_lit: lex.lit.to_owned(),
+            lead_lit: lex.lit,
             skip: skip,
             inner: inner,
-            teddy: teddy_opt.clone(),
+            teddy: teddy_opt,
             teddy_full: teddy_full,
             raw_ill: (*parsed).raw_ill,
             run: None,
@@ -721,7 +721,7 @@ pub fn pike_clone_names(mut names: &Vec<String>) -> Vec<String> {
     for i in 0..(*names).len() {
         (out).push(((*names)[i]).to_owned());
     }
-    out.clone()
+    out
 }
 
 // pkg/regex/pike/compile.blood:373
@@ -936,7 +936,7 @@ pub fn pike_lower(
             };
             let mut pm: usize = 0;
             if is_pos {
-                if let Part::Sym { set: set } = ((*parts)[body].clone()) {
+                if let Part::Sym { set: set } = ((*parts)[body]) {
                     pm = (*masks)[set];
                 };
             };
@@ -1112,9 +1112,9 @@ pub fn pike_compile_prog_with_cap(
         ))
         .min;
         PikeProg {
-            ops: b.ops.clone(),
-            byte_sets: b.byte_sets.clone(),
-            raw_not_sets: b.raw_not_sets.clone(),
+            ops: b.ops,
+            byte_sets: b.byte_sets,
+            raw_not_sets: b.raw_not_sets,
             raw_bytes: false,
             byte_mode: (*parsed).byte_mode,
             min_bytes: min_b,
@@ -1126,10 +1126,10 @@ pub fn pike_compile_prog_with_cap(
             names: pike_clone_names(&((*parsed).capture_names)),
             has_names: has_names,
             lead: lex.lead,
-            lead_lit: lex.lit.to_owned(),
+            lead_lit: lex.lit,
             skip: skip,
             inner: inner,
-            teddy: teddy_opt.clone(),
+            teddy: teddy_opt,
             teddy_full: teddy_full,
             run: None,
             longest: false,

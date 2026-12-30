@@ -528,7 +528,7 @@ pub fn push_u64_direct(mut out: &mut Bytes, mut x: usize) -> () {
 pub fn owned_text(mut text: &str) -> Bytes {
     let mut out: Bytes = Vec::<u8>::with_capacity((*text).len());
     (out).extend_from_slice((text).as_bytes());
-    out.clone()
+    out
 }
 
 // apps/bgrep/search/literal.blood:196
@@ -1184,7 +1184,7 @@ pub fn CollectSink_on_empty(
             start: at,
             text_end: te,
             full_end: full_end,
-            matches: matches.clone(),
+            matches: matches,
         });
         if (reached_limit(((*s).lines).len(), limit) || ((full_end == end) && (end == data.len())))
         {
@@ -1270,7 +1270,7 @@ pub fn empty_line_spans(mut line: &[u8], mut has_nl: bool) -> Vec<Submatch> {
             end: line.len(),
         });
     };
-    out.clone()
+    out
 }
 
 // apps/bgrep/search/literal.blood:544
@@ -1323,7 +1323,7 @@ pub fn init_uni_fold_cache(mut n: usize) -> Vec<Submatch> {
             end: NO_POS,
         });
     }
-    cached.clone()
+    cached
 }
 
 // apps/bgrep/search/literal.blood:581
@@ -1379,10 +1379,10 @@ pub fn build_fold_needles(mut needles: &Vec<Vec<u8>>) -> Vec<FoldNeedle> {
     let mut out: Vec<FoldNeedle> = Vec::<FoldNeedle>::with_capacity((*needles).len());
     for i in 0..(*needles).len() {
         if let Some(fn_) = (build_fold_needle(&(((*needles)[i]).as_slice()))) {
-            (out).push(fn_.clone());
+            (out).push(fn_);
         };
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/search/literal.blood:623

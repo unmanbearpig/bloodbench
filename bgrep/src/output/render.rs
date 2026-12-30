@@ -495,7 +495,7 @@ pub fn shift_submatches(mut subs: &[Submatch], mut cut: usize) -> Vec<Submatch> 
         };
         (shifted).push(Submatch { start: s, end: e2 });
     }
-    shifted.clone()
+    shifted
 }
 
 // apps/bgrep/output/render.blood:275
@@ -517,9 +517,9 @@ pub fn prep_vimgrep_replaced(
     let mut adj_subs: Vec<Submatch> = shift_submatches(&((rep_subs).as_slice()), cut);
     let mut omitted: bool = exceeds_max_cols(&(&(rv_all)[cut..rv_all.len()]), fmt.max_columns);
     VimgrepReplaced {
-        rendered: rendered.clone(),
-        rep_subs: rep_subs.clone(),
-        adj_subs: adj_subs.clone(),
+        rendered: rendered,
+        rep_subs: rep_subs,
+        adj_subs: adj_subs,
         cut: cut,
         omitted: omitted,
     }
@@ -537,7 +537,7 @@ pub fn prep_vimgrep_plain(mut text: &[u8], mut subs: &[Submatch], mut fmt: Forma
     VimgrepPlain {
         cut: cut,
         omitted: omitted,
-        vshift: vshift.clone(),
+        vshift: vshift,
     }
 }
 

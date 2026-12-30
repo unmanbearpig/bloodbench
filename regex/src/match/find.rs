@@ -12,10 +12,10 @@ pub fn needs_unicode_pike(mut m: &Matcher, mut d: &[u8]) -> bool {
 
 // pkg/regex/match/find.blood:20
 pub fn prelocate_captures(mut m: &Matcher, mut d: &[u8]) -> bool {
-    if let Some(_) = ((*m).wide.clone()) {
+    if let Some(_) = ((*m).wide.as_ref()) {
         return true;
     };
-    (if let None = ((*m).prog.run.clone())
+    (if let None = ((*m).prog.run)
         && !((*m).use_pike)
         && (Matcher_has_flat_dfa(&(*m)) || matches!((*m).teddy, Some(_)))
         && !(needs_unicode_pike(&(*m), d))
@@ -54,7 +54,7 @@ pub fn prelocate_capture_one(
                     (hay).as_bytes(),
                     win_lo,
                 )) {
-                    return Some(cap.clone());
+                    return Some(cap);
                 };
             }
         };
@@ -90,9 +90,9 @@ pub fn Matcher_captures_at(mut m: &Matcher, mut hay: &str, mut from: usize) -> O
     if prelocate_captures(&(*m), (hay).as_bytes()) {
         let mut direct_win: bool = (if !((*m).anchored)
             && !((*m).use_pike)
-            && let None = ((*m).teddy.clone())
-            && let None = ((*m).wide.clone())
-            && let None = ((*m).prog.run.clone())
+            && let None = ((*m).teddy.as_ref())
+            && let None = ((*m).wide.as_ref())
+            && let None = ((*m).prog.run)
             && (((*m).un.trans).len() > 0usize)
             && (((*m).fwd.trans).len() > 0usize)
         {
@@ -117,14 +117,14 @@ pub fn Matcher_captures_at(mut m: &Matcher, mut hay: &str, mut from: usize) -> O
 pub fn Matcher_captures_all(mut m: &Matcher, mut hay: &str) -> Vec<Captures> {
     let mut out: Vec<Captures> = Vec::<Captures>::new();
     if ((*hay).len() < (*m).prog.min_bytes) {
-        return out.clone();
+        return out;
     };
     if prelocate_captures(&(*m), (hay).as_bytes()) {
         let mut direct_win: bool = (if !((*m).anchored)
             && !((*m).use_pike)
-            && let None = ((*m).teddy.clone())
-            && let None = ((*m).wide.clone())
-            && let None = ((*m).prog.run.clone())
+            && let None = ((*m).teddy.as_ref())
+            && let None = ((*m).wide.as_ref())
+            && let None = ((*m).prog.run)
             && (((*m).un.trans).len() > 0usize)
             && (((*m).fwd.trans).len() > 0usize)
         {
@@ -145,7 +145,7 @@ pub fn Matcher_captures_all(mut m: &Matcher, mut hay: &str) -> Vec<Captures> {
                     if (sp.lo == sp.hi) && (last_end == Some(sp.hi)) {
                         at = pike_step_empty_mode((hay).as_bytes(), sp.lo, (*m).prog.byte_mode);
                     } else {
-                        (out).push(cap.clone());
+                        (out).push(cap);
                         last_end = Some(sp.hi);
                         at = pike_advance_mode((hay).as_bytes(), sp, (*m).prog.byte_mode);
                     };
@@ -156,7 +156,7 @@ pub fn Matcher_captures_all(mut m: &Matcher, mut hay: &str) -> Vec<Captures> {
                 break;
             };
         }
-        return out.clone();
+        return out;
     };
     let mut w: PikeWork = pike_work_for(&((*m).prog));
     let mut at: usize = 0;
@@ -177,7 +177,7 @@ pub fn Matcher_captures_all(mut m: &Matcher, mut hay: &str) -> Vec<Captures> {
                 if (sp.lo == sp.hi) && (last_end == Some(sp.hi)) {
                     at = pike_step_empty_mode((hay).as_bytes(), sp.lo, (*m).prog.byte_mode);
                 } else {
-                    (out).push(cap.clone());
+                    (out).push(cap);
                     last_end = Some(sp.hi);
                     at = pike_advance_mode((hay).as_bytes(), sp, (*m).prog.byte_mode);
                 };
@@ -185,7 +185,7 @@ pub fn Matcher_captures_all(mut m: &Matcher, mut hay: &str) -> Vec<Captures> {
             None => break,
         };
     }
-    out.clone()
+    out
 }
 
 // pkg/regex/match/find.blood:115
@@ -274,7 +274,7 @@ pub fn matches_bytes(mut m: &Matcher, mut d: &[u8]) -> bool {
         return matches_bytes_pike(&(*m), d);
     };
     if (*m).teddy_full {
-        if let Some(td) = ((*m).teddy.clone()) {
+        if let Some(td) = ((*m).teddy.as_ref()) {
             return Teddy_matches_whole(&(td), d);
         };
     };
@@ -404,7 +404,7 @@ pub struct Scratch {
 
 // pkg/regex/match/find.blood:248
 pub fn regex_scratch_of(mut pike: PikeWork) -> Scratch {
-    Scratch { pike: pike.clone() }
+    Scratch { pike: pike }
 }
 
 // pkg/regex/match/find.blood:252
@@ -508,7 +508,7 @@ pub fn Matcher_is_match_bytes_at(mut m: &Matcher, mut hay: &[u8], mut from: usiz
     if ((hay.len() - start) < (*m).prog.min_bytes) {
         return false;
     };
-    if let Some(td) = ((*m).teddy.clone()) {
+    if let Some(td) = ((*m).teddy.as_ref()) {
         if (*m).teddy_full {
             return if (start == 0) {
                 Teddy_is_match(&(td), hay)
@@ -589,7 +589,7 @@ pub fn Matcher_is_match_bytes_at_scratch(
 ) -> bool {
     if (needs_unicode_pike(&(*m), hay)
         || (if (*m).use_pike
-            && let None = ((*m).prog.run.clone())
+            && let None = ((*m).prog.run)
             && ((*m).anchored || matches!((*m).wide, None))
         {
             true
@@ -623,7 +623,7 @@ pub fn Matcher_find_bytes_at_scratch(
         return regex_scratch_find(&(*m), hay, from, &mut (*scratch));
     };
     if (*m).use_pike
-        && let None = ((*m).prog.run.clone())
+        && let None = ((*m).prog.run)
         && ((*m).anchored || matches!((*m).wide, None))
     {
         return regex_scratch_find(&(*m), hay, from, &mut (*scratch));
@@ -669,7 +669,7 @@ pub fn Matcher_find_all_bytes_into_scratch(
     mut out: &mut Vec<Span>,
 ) -> () {
     if !((*m).anchored)
-        && let Some(ac) = ((*m).wide.clone())
+        && let Some(ac) = ((*m).wide.as_ref())
     {
         find_all_wide_into(&(*m), &(ac), hay, false, &mut (*out));
         return ();
@@ -687,14 +687,14 @@ pub fn Matcher_find_all_bytes_into_scratch(
 pub fn find_all_bytes(mut m: &Matcher, mut d: &[u8]) -> Vec<Span> {
     let mut out: Vec<Span> = Vec::<Span>::new();
     Matcher_find_all_bytes_into(&(*m), d, &mut (out));
-    out.clone()
+    out
 }
 
 // pkg/regex/match/find.blood:412
 pub fn find_all_bytes_raw(mut m: &Matcher, mut d: &[u8]) -> Vec<Span> {
     let mut out: Vec<Span> = Vec::<Span>::new();
     find_all_mode_into(&(*m), d, true, &mut (out));
-    out.clone()
+    out
 }
 
 // pkg/regex/match/find.blood:418
@@ -731,7 +731,7 @@ pub fn find_all_mode_into(
     mut out: &mut Vec<Span>,
 ) -> () {
     if !((*m).anchored)
-        && let Some(ac) = ((*m).wide.clone())
+        && let Some(ac) = ((*m).wide.as_ref())
     {
         find_all_wide_into(&(*m), &(ac), d, byte_step, &mut (*out));
         return ();

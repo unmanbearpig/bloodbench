@@ -273,12 +273,23 @@ impl std_bytes_ByteSet {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Lane<const N: usize>(pub [u8; N]);
 impl<const N: usize> Lane<N> {
+    #[inline(always)]
+    fn map(self, f: impl Fn(u8) -> u8) -> Self {
+        Self(self.0.map(f))
+    }
+    #[inline(always)]
+    fn zip(self, x: Self, f: impl Fn(u8, u8) -> u8) -> Self {
+        Self(std::array::from_fn(|i| f(self.0[i], x.0[i])))
+    }
+    #[inline(always)]
     pub fn load(d: &[u8], at: usize) -> Self {
         Self(d[at..at + N].try_into().unwrap())
     }
+    #[inline(always)]
     pub fn splat(b: u8) -> Self {
         Self([b; N])
     }
+    #[inline(always)]
     pub fn bitmask(self) -> u32 {
         #[cfg(all(feature = "unsafe", target_arch = "x86_64"))]
         if N == 32 && std::is_x86_feature_detected!("avx2") {
@@ -290,10 +301,38 @@ impl<const N: usize> Lane<N> {
             .enumerate()
             .fold(0, |v, (i, x)| v | (((*x >> 7) as u32) << i))
     }
+    #[inline(always)]
     pub fn any(self) -> bool {
         self.bitmask() != 0
     }
+    #[inline(always)]
     pub fn swizzle(self, x: Self) -> Self {
+        #[cfg(all(feature = "unsafe", target_arch = "x86_64"))]
+        if std::is_x86_feature_detected!("avx2") {
+            let mut out = [0; N];
+            if N == 32 {
+                // SAFETY: CPU detection above and checked array conversions.
+                let v = unsafe {
+                    avx2::shuffle32(
+                        self.0.as_slice().try_into().unwrap(),
+                        x.0.as_slice().try_into().unwrap(),
+                    )
+                };
+                out.copy_from_slice(&v);
+                return Self(out);
+            }
+            if N == 16 {
+                // SAFETY: CPU detection above and checked array conversions.
+                let v = unsafe {
+                    avx2::shuffle16(
+                        self.0.as_slice().try_into().unwrap(),
+                        x.0.as_slice().try_into().unwrap(),
+                    )
+                };
+                out.copy_from_slice(&v);
+                return Self(out);
+            }
+        }
         Self(std::array::from_fn(|i| {
             if x.0[i] & 128 != 0 {
                 0
@@ -302,44 +341,113 @@ impl<const N: usize> Lane<N> {
             }
         }))
     }
+    #[inline(always)]
     pub fn lower(self) -> Self {
-        Self(self.0.map(|b| b.to_ascii_lowercase()))
+        self.map(|b| b.to_ascii_lowercase())
     }
-    pub fn min(self, x: Self) -> Self {
-        Self(std::array::from_fn(|i| self.0[i].min(x.0[i])))
-    }
-    pub fn eqv(self, x: Self) -> Self {
-        Self(std::array::from_fn(|i| {
-            if self.0[i] == x.0[i] { 255 } else { 0 }
-        }))
-    }
+    #[inline(always)]
     pub fn nev(self, x: Self) -> Self {
         !self.eqv(x)
     }
+    #[inline(always)]
     pub fn lev(self, x: Self) -> Self {
-        Self(std::array::from_fn(|i| {
-            if self.0[i] <= x.0[i] { 255 } else { 0 }
-        }))
+        self.min(x).eqv(self)
     }
+    #[inline(always)]
     pub fn gev(self, x: Self) -> Self {
         x.lev(self)
     }
 }
 impl<const N: usize> Not for Lane<N> {
     type Output = Self;
+    #[inline(always)]
     fn not(self) -> Self {
-        Self(self.0.map(|x| !x))
+        self ^ Self::splat(255)
     }
 }
-macro_rules! vecop{($tr:ident,$f:ident,$op:tt)=>{
-impl<const N:usize> $tr for Lane<N>{type Output=Self;fn $f(self,x:Self)->Self{Self(std::array::from_fn(|i|self.0[i] $op x.0[i]))}}}}
-vecop!(BitOr,bitor,|);
-vecop!(BitAnd,bitand,&);
-vecop!(BitXor,bitxor,^);
-vecop!(Sub,sub,-);
-vecop!(Add,add,+);
-vecop!(Shr,shr,>>);
-vecop!(Shl,shl,<<);
+/// One bytewise operation on whole lanes. Builds that enable AVX2 at compile
+/// time and allow unsafe use a single instruction. Autovectorizing the array
+/// form can interleave neighboring lanes byte by byte.
+macro_rules! lane_op {
+    ($a:expr, $b:expr, $wide:ident, $narrow:ident, $scalar:expr) => {{
+        #[cfg(all(feature = "unsafe", target_arch = "x86_64", target_feature = "avx2"))]
+        {
+            use std::arch::x86_64::*;
+            let mut out = [0; N];
+            if N == 32 {
+                // SAFETY: AVX2 is enabled for the whole build. Both inputs and
+                // the output are 32-byte arrays, and access may be unaligned.
+                unsafe {
+                    let v = $wide(
+                        _mm256_loadu_si256($a.0.as_ptr().cast()),
+                        _mm256_loadu_si256($b.0.as_ptr().cast()),
+                    );
+                    _mm256_storeu_si256(out.as_mut_ptr().cast(), v);
+                }
+                return Self(out);
+            }
+            if N == 16 {
+                // SAFETY: as above, with 16-byte arrays.
+                unsafe {
+                    let v = $narrow(
+                        _mm_loadu_si128($a.0.as_ptr().cast()),
+                        _mm_loadu_si128($b.0.as_ptr().cast()),
+                    );
+                    _mm_storeu_si128(out.as_mut_ptr().cast(), v);
+                }
+                return Self(out);
+            }
+        }
+        $a.zip($b, $scalar)
+    }};
+}
+impl<const N: usize> Lane<N> {
+    #[inline(always)]
+    pub fn min(self, x: Self) -> Self {
+        lane_op!(self, x, _mm256_min_epu8, _mm_min_epu8, |a, b| a.min(b))
+    }
+    #[inline(always)]
+    pub fn eqv(self, x: Self) -> Self {
+        lane_op!(self, x, _mm256_cmpeq_epi8, _mm_cmpeq_epi8, |a, b| {
+            if a == b { 255 } else { 0 }
+        })
+    }
+    #[inline(always)]
+    pub fn sat_sub(self, x: Self) -> Self {
+        lane_op!(self, x, _mm256_subs_epu8, _mm_subs_epu8, |a, b| a
+            .saturating_sub(b))
+    }
+}
+macro_rules! lane_operator {
+    ($tr:ident, $f:ident, $op:tt, $wide:ident, $narrow:ident) => {
+        impl<const N: usize> $tr for Lane<N> {
+            type Output = Self;
+            #[inline(always)]
+            fn $f(self, x: Self) -> Self {
+                lane_op!(self, x, $wide, $narrow, |a, b| a $op b)
+            }
+        }
+    };
+}
+lane_operator!(BitOr, bitor, |, _mm256_or_si256, _mm_or_si128);
+lane_operator!(BitAnd, bitand, &, _mm256_and_si256, _mm_and_si128);
+lane_operator!(BitXor, bitxor, ^, _mm256_xor_si256, _mm_xor_si128);
+lane_operator!(Sub, sub, -, _mm256_sub_epi8, _mm_sub_epi8);
+lane_operator!(Add, add, +, _mm256_add_epi8, _mm_add_epi8);
+impl<const N: usize> Shr for Lane<N> {
+    type Output = Self;
+    #[inline(always)]
+    fn shr(self, x: Self) -> Self {
+        self.zip(x, |a, b| a >> b)
+    }
+}
+impl<const N: usize> Shl for Lane<N> {
+    type Output = Self;
+    #[inline(always)]
+    fn shl(self, x: Self) -> Self {
+        self.zip(x, |a, b| a << b)
+    }
+}
 pub struct std_rand_Rng(usize);
 pub fn std_rand_seeded(seed: usize) -> std_rand_Rng {
     std_rand_Rng(seed)
@@ -423,12 +531,14 @@ impl std::fmt::Display for Dialect {
 }
 impl<const N: usize> BitOr<u8> for Lane<N> {
     type Output = Self;
+    #[inline(always)]
     fn bitor(self, b: u8) -> Self {
         self | Self::splat(b)
     }
 }
 impl<const N: usize> Sub<u8> for Lane<N> {
     type Output = Self;
+    #[inline(always)]
     fn sub(self, b: u8) -> Self {
         self - Self::splat(b)
     }
@@ -438,12 +548,43 @@ impl<const N: usize> Sub<u8> for Lane<N> {
 #[cfg(all(feature = "unsafe", target_arch = "x86_64"))]
 mod avx2 {
     use std::arch::x86_64::*;
+    #[inline]
+    #[target_feature(enable = "avx2")]
+    pub unsafe fn shuffle32(table: &[u8; 32], index: &[u8; 32]) -> [u8; 32] {
+        let mut out = [0; 32];
+        // SAFETY: both loads and the store cover exactly one 32-byte array.
+        // Unaligned access is allowed and the caller has checked the CPU.
+        unsafe {
+            let v = _mm256_shuffle_epi8(
+                _mm256_loadu_si256(table.as_ptr().cast()),
+                _mm256_loadu_si256(index.as_ptr().cast()),
+            );
+            _mm256_storeu_si256(out.as_mut_ptr().cast(), v);
+        }
+        out
+    }
+    #[inline]
+    #[target_feature(enable = "avx2")]
+    pub unsafe fn shuffle16(table: &[u8; 16], index: &[u8; 16]) -> [u8; 16] {
+        let mut out = [0; 16];
+        // SAFETY: as in shuffle32, with 16-byte arrays.
+        unsafe {
+            let v = _mm_shuffle_epi8(
+                _mm_loadu_si128(table.as_ptr().cast()),
+                _mm_loadu_si128(index.as_ptr().cast()),
+            );
+            _mm_storeu_si128(out.as_mut_ptr().cast(), v);
+        }
+        out
+    }
+    #[inline]
     #[target_feature(enable = "avx2")]
     pub unsafe fn mask32(d: &[u8; 32]) -> u32 {
         // SAFETY: the argument contains exactly 32 readable bytes. loadu
         // accepts unaligned input and the caller has checked the CPU.
         unsafe { _mm256_movemask_epi8(_mm256_loadu_si256(d.as_ptr().cast())) as u32 }
     }
+    #[inline]
     #[target_feature(enable = "avx2")]
     pub unsafe fn equal64(d: &[u8; 64], c: u8) -> usize {
         let needle = _mm256_set1_epi8(c as i8);

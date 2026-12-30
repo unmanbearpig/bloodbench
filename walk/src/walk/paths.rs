@@ -3,21 +3,21 @@
 pub fn raw_bytes_from_str(mut s: &str) -> Bytes {
     let mut b: Bytes = Vec::<u8>::with_capacity((*s).len());
     (b).extend_from_slice((s).as_bytes());
-    b.clone()
+    b
 }
 
 // pkg/walk/walk/paths.blood:10
 pub fn raw_bytes_from_slice(mut s: &[u8]) -> Bytes {
     let mut b: Bytes = Vec::<u8>::with_capacity(s.len());
     (b).extend_from_slice(s);
-    b.clone()
+    b
 }
 
 // pkg/walk/walk/paths.blood:16
 pub fn raw_bytes_from_slice_p1(mut s: &[u8]) -> Bytes {
     let mut b: Bytes = Vec::<u8>::with_capacity((s.len() + 1usize));
     (b).extend_from_slice(s);
-    b.clone()
+    b
 }
 
 // pkg/walk/walk/paths.blood:20
@@ -200,7 +200,7 @@ pub fn join_path_bytes_in(
         (out).push(sep);
     };
     (out).extend_from_slice(name);
-    out.clone()
+    out
 }
 
 // pkg/walk/walk/paths.blood:130
@@ -217,7 +217,7 @@ pub fn join_prefixed_bytes(mut prefix: &[u8], mut name: &[u8]) -> Bytes {
     let mut out: Bytes = Vec::<u8>::with_capacity((prefix.len() + name.len()));
     (out).extend_from_slice(prefix);
     (out).extend_from_slice(name);
-    out.clone()
+    out
 }
 
 // pkg/walk/walk/paths.blood:141
@@ -293,7 +293,7 @@ pub fn raw_to_entry(mut e: RawEntry) -> Entry {
         name: name,
         kind: kind,
         depth: depth,
-    } = e.clone();
+    } = e;
     Entry {
         path: (path).into_str_lossy(),
         rel: (rel).into_str_lossy(),
@@ -387,7 +387,7 @@ pub fn normalize_raw_path_in(mut raw: &[u8], mut flavor: std_path_PathFlavor) ->
     if ((out).len() == 0usize) {
         (out).push(if abs { 47u8 } else { 46u8 });
     };
-    out.clone()
+    out
 }
 
 // pkg/walk/walk/paths.blood:257
@@ -457,7 +457,7 @@ pub fn collect_ancestors_bytes_in(
         prefix = next_pfx.clone();
         end = pend;
     }
-    out.clone()
+    out
 }
 
 // pkg/walk/walk/paths.blood:296
@@ -718,5 +718,5 @@ pub fn sort_raw_items(mut slab: &[u8], mut items: &mut Vec<RawDirItem>) -> () {
     for i in 0usize..n {
         (out).push((*items)[(((kv)[i]).idx as usize)]);
     }
-    (*items) = out.clone();
+    (*items) = out;
 }

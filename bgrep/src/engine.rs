@@ -58,9 +58,9 @@ pub fn make_literal_engine(mut needle: Vec<u8>, mut fold: bool, mut no_unicode: 
     let mut probe: Option<LitScanProbe> = Some(make_lit_probe(nv, fold));
     let mut has_nl: bool = (std_bytes_find_byte(&(nv), 0, nv.len(), NL) < nv.len());
     Engine::Literal {
-        needle: needle.clone(),
+        needle: needle,
         fold: fold,
-        fold_needle: fold_needle.clone(),
+        fold_needle: fold_needle,
         probe: probe,
         has_nl: has_nl,
     }
@@ -102,11 +102,11 @@ pub fn make_literals_engine(
     };
     Engine::Literals {
         plan: AltPlan_build(&(*needles), fold),
-        fold_needles: fold_needles.clone(),
+        fold_needles: fold_needles,
         has_empty: has_empty,
         probe: probe,
         has_nl: has_nl,
-        sk_teddy: sk_teddy.clone(),
+        sk_teddy: sk_teddy,
     }
 }
 
@@ -181,7 +181,7 @@ pub fn build_sk_teddy(mut needles: &Vec<Vec<u8>>) -> Option<rx_Teddy> {
                     (out).push(b);
                 };
             }
-            (expanded).push(out.clone());
+            (expanded).push(out);
         }
     }
     rx_Teddy_from_vecs(&(expanded), true)
@@ -635,7 +635,7 @@ pub fn pick_alt_req_plan(mut sets: &Vec<Vec<String>>, mut hints: &Vec<Vec<u8>>) 
         if beats {
             let mut ap: AltPlan = AltPlan_build(&(bs), false);
             if !(ap.each) {
-                best_plan = Some(ap.clone());
+                best_plan = Some(ap);
                 best_disjoint = disjoint;
                 best_n = n;
                 best_f = worst_f;
@@ -643,7 +643,7 @@ pub fn pick_alt_req_plan(mut sets: &Vec<Vec<String>>, mut hints: &Vec<Vec<u8>>) 
             };
         };
     }
-    best_plan.clone()
+    best_plan
 }
 
 // apps/bgrep/engine.blood:342
@@ -665,11 +665,7 @@ pub fn compile_regex_engine(
         } else {
             (q).to_owned()
         };
-        let mut text: String = if fold {
-            format!("(?i){}", wq)
-        } else {
-            wq.to_owned()
-        };
+        let mut text: String = if fold { format!("(?i){}", wq) } else { wq };
         let mut matcher: rx_Matcher = if word {
             (rx_Matcher_compile(
                 &(text),
@@ -756,7 +752,7 @@ pub fn compile_regex_engine(
                     if rx_Matcher_uses_pike(&(am)) {
                         None
                     } else {
-                        Some(am.clone())
+                        Some(am)
                     }
                 })
             })() {
@@ -795,7 +791,7 @@ pub fn compile_regex_engine(
             }
             if (min_req >= 2) {
                 for rl in (req_lits).iter().cloned() {
-                    (hints).push((rl).clone());
+                    (hints).push((rl));
                 }
                 hint_fold = req_fold;
                 used_req_as_hints = true;
@@ -898,7 +894,7 @@ pub fn compile_regex_engine(
                     if !(rx_Matcher_uses_pike(&(am)))
                         && (matches!(am.prefilter, rx_Prefilter::Pair { .. }))
                     {
-                        Some(am.clone())
+                        Some(am)
                     } else {
                         None
                     }
@@ -907,7 +903,7 @@ pub fn compile_regex_engine(
                 Ok(value) => value,
                 Err(rx_Refused { .. }) => None,
             };
-            ascii_matcher = pair_am.clone();
+            ascii_matcher = pair_am;
         };
         let mut anchor: Option<AnchorWindow> =
             if (((!(line_anchors) || info.anchored_start) || mixed_or_multi) || word) {
@@ -1029,14 +1025,14 @@ pub fn compile_regex_engine(
                 Ok(value) => value,
                 Err(rx_Refused { .. }) => None,
             };
-            match compiled.clone() {
+            match compiled {
                 Some(am) => {
                     if am.anchored && rx_Matcher_has_flat_dfa(&(am)) {
                         if plain_pref {
                             anchored_skip = hlen;
                             suffix_check = try_build_suffix_check(&(body_a), no_unicode);
                         };
-                        Some(am.clone())
+                        Some(am)
                     } else {
                         None
                     }
@@ -1047,13 +1043,13 @@ pub fn compile_regex_engine(
             None
         };
         Engine::Regex {
-            matcher: matcher.clone(),
-            ascii_matcher: ascii_matcher.clone(),
-            anchor: anchor.clone(),
-            lit_anchor: lit_anchor.clone(),
-            hints: hints.clone(),
-            hint_plan: hint_plan.clone(),
-            req_lits: req_lits.clone(),
+            matcher: matcher,
+            ascii_matcher: ascii_matcher,
+            anchor: anchor,
+            lit_anchor: lit_anchor,
+            hints: hints,
+            hint_plan: hint_plan,
+            req_lits: req_lits,
             req_fold: req_fold,
             hint_fold: hint_fold,
             slice: slice,
@@ -1063,10 +1059,10 @@ pub fn compile_regex_engine(
             non_ascii_req: non_ascii_req,
             dot_pair: dot_pair,
             class_pair: class_pair,
-            anchored_matcher: anchored_matcher.clone(),
+            anchored_matcher: anchored_matcher,
             anchored_skip: anchored_skip,
             suffix_check: suffix_check,
-            alt_req_plan: alt_req_plan.clone(),
+            alt_req_plan: alt_req_plan,
             min_one: min_one,
         }
     })
@@ -1422,7 +1418,7 @@ pub fn copy_options(mut opts: &Options) -> Options {
     o.pattern_from_positional = (*opts).pattern_from_positional;
     o.sort_mode = (*opts).sort_mode;
     o.buffer = (*opts).buffer;
-    o.color = (*opts).color.clone();
+    o.color = (*opts).color;
     o.before = (*opts).before;
     o.after = (*opts).after;
     o.threads = (*opts).threads;
@@ -1434,7 +1430,7 @@ pub fn copy_options(mut opts: &Options) -> Options {
     o.field_sep = ((*opts).field_sep).to_owned();
     o.path_separator = (*opts).path_separator;
     o.context_separator = match (*opts).context_separator.clone() {
-        Some(s) => Some((s).to_owned()),
+        Some(s) => Some((s)),
         None => None,
     };
     o.glob_case_insensitive = (*opts).glob_case_insensitive;
@@ -1451,19 +1447,19 @@ pub fn copy_options(mut opts: &Options) -> Options {
     o.field_context_sep = ((*opts).field_context_sep).to_owned();
     o.query = ((*opts).query).to_owned();
     o.replace = match (*opts).replace.clone() {
-        Some(t) => Some((t).to_owned()),
+        Some(t) => Some((t)),
         None => None,
     };
     let mut pats: Vec<String> = Vec::<String>::with_capacity(((*opts).patterns).len());
     for p in ((*opts).patterns).iter().cloned() {
         (pats).push((p).to_owned());
     }
-    o.patterns = pats.clone();
+    o.patterns = pats;
     let mut pfs: Vec<String> = Vec::<String>::with_capacity(((*opts).pattern_files).len());
     for pf in ((*opts).pattern_files).iter().cloned() {
         (pfs).push((pf).to_owned());
     }
-    o.pattern_files = pfs.clone();
+    o.pattern_files = pfs;
     o.raw_pattern_files = ((*opts).raw_pattern_files).clone();
     o.globs = clone_globs(&((*opts).globs));
     o.types = clone_type_filter(&((*opts).types));
@@ -1471,7 +1467,7 @@ pub fn copy_options(mut opts: &Options) -> Options {
     o.raw_ignore_files = ((*opts).raw_ignore_files).clone();
     o.colors = (*opts).colors;
     o.roots = ((*opts).roots).clone();
-    o.clone()
+    o
 }
 
 // apps/bgrep/engine.blood:813
@@ -1498,7 +1494,7 @@ pub fn compile_pcre_engine_with_fold(
         };
         let mut matcher: rx_PcreMatcher = (rx_compile_pcre_with(&(shaped), popts))?;
         Engine::Pcre {
-            matcher: matcher.clone(),
+            matcher: matcher,
             fold: fold,
         }
     })
@@ -1539,12 +1535,12 @@ pub fn compile_regex_or_fallback(
                             return Err(rx_Refused {
                                 from: sf,
                                 to: st,
-                                why: sw.to_owned(),
+                                why: sw,
                             });
                         }
                     };
                 };
-                let _ = (from, to, why.to_owned());
+                let _ = (from, to, why);
                 (compile_pcre_engine_with_fold(pcre_pat, fold, &(*opts)))?
             }
         }
@@ -1758,10 +1754,10 @@ pub fn compile_line_patterns(
             let mut q: String = if hoist {
                 (raw_q)[4..raw_q.len()].to_owned()
             } else {
-                raw_q.to_owned()
+                raw_q
             };
             let mut fold: bool = ((*opts).ignore_case || hoist);
-            if let None = ((*opts).replace.clone()) {
+            if let None = ((*opts).replace) {
                 let (ilo, ihi) = strip_outer_parens_range(&(q));
                 let mut inner: String = (q)[ilo..ihi].to_owned();
                 let mut hoist_in: bool = ((inner.len() > 4) && (inner).starts_with("(?i)"));
@@ -1773,7 +1769,7 @@ pub fn compile_line_patterns(
                 let mut cand_fold: bool = (fold || hoist_in);
                 if alternatives_literal(&(cand_q)) && !(byte_word) {
                     let mut alts: Vec<String> = match (|| -> Result<_, rx_Refused> {
-                        Ok({ ((rx_analyze_runtime(&(cand_q)))?).literal_alts.clone() })
+                        Ok({ ((rx_analyze_runtime(&(cand_q)))?).literal_alts })
                     })() {
                         Ok(value) => value,
                         Err(rx_Refused { .. }) => {
@@ -1804,7 +1800,7 @@ pub fn compile_line_patterns(
                     };
                 };
             };
-            let mut pat: String = (q).to_owned();
+            let mut pat: String = (q);
             return Ok((compile_regex_or_fallback(&(pat), &(pat), fold, &(*opts)))?);
         };
         let mut all_literal: bool = ((*opts).fixed
@@ -1835,7 +1831,7 @@ pub fn compile_line_patterns(
             });
         let mut byte_word: bool = ((*opts).word && query_no_unicode(&(*opts)));
         if all_literal && !(record_newline) && !((*opts).word && any_empty) && !(byte_word) {
-            if let Some(_) = ((*opts).replace.clone()) {
+            if let Some(_) = ((*opts).replace) {
                 let mut esc: Vec<String> = Vec::<String>::with_capacity(patterns.len());
                 for p in (patterns).iter().cloned() {
                     (esc).push(if (*opts).fixed {
@@ -1860,8 +1856,8 @@ pub fn compile_line_patterns(
                     Ok(value) => value,
                     Err(rx_Refused { .. }) => None,
                 };
-                if let Some(reg) = (reg_opt.clone()) {
-                    return Ok(reg.clone());
+                if let Some(reg) = (reg_opt) {
+                    return Ok(reg);
                 };
             };
             let mut needles: Vec<Vec<u8>> = vec![];
@@ -1872,7 +1868,7 @@ pub fn compile_line_patterns(
                     } else {
                         let mut b: Vec<u8> = (p).as_bytes().to_vec();
                         if (std_bytes_find_byte(&((b).as_slice()), 0, (b).len(), NL) == (b).len()) {
-                            (needles).push(b.clone());
+                            (needles).push(b);
                         };
                     };
                 }
@@ -1915,7 +1911,7 @@ pub fn opts_without_multiline(mut opts: &Options) -> Options {
     let mut o: Options = copy_options(&(*opts));
     o.multiline = false;
     o.multiline_dotall = false;
-    o.clone()
+    o
 }
 
 // apps/bgrep/engine.blood:1029
@@ -1925,7 +1921,7 @@ pub fn engine_opts(mut opts: &Options) -> Options {
     };
     let mut o: Options = copy_options(&(*opts));
     o.crlf = false;
-    o.clone()
+    o
 }
 
 // apps/bgrep/engine.blood:1040

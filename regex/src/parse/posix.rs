@@ -47,13 +47,13 @@ pub fn pat_posix_tree(
                                 why: "an unmatched `\\)`".to_owned(),
                             });
                         };
-                        frame = (pat_posix_close(&mut (*p), &mut (stack), frame.clone(), true))?;
+                        frame = (pat_posix_close(&mut (*p), &mut (stack), frame, true))?;
                         pos = BrePos::Body;
                     } else {
                         pos = (pat_bre_step(&mut (*p), &(*u), &mut (stack), &mut (frame), pos, b))?;
                     };
                 } else if (b == b')') && ((stack).len() > 0) {
-                    frame = (pat_posix_close(&mut (*p), &mut (stack), frame.clone(), false))?;
+                    frame = (pat_posix_close(&mut (*p), &mut (stack), frame, false))?;
                 } else {
                     (pat_ere_step(&mut (*p), &(*u), &mut (stack), &mut (frame), b))?;
                 };
@@ -100,7 +100,7 @@ pub fn pat_posix_open(
                 return Err(Refused {
                     from: from,
                     to: wide_to,
-                    why: why.to_owned(),
+                    why: why,
                 });
             }
         };
@@ -140,7 +140,7 @@ pub fn pat_posix_close(
         let mut part: usize =
             (pat_posix_quantified(&mut (*p), bre, wrapped, nested, &mut (parent.repeat_depth)))?;
         pat_push_item(&mut (parent), part);
-        parent.clone()
+        parent
     })
 }
 
@@ -272,7 +272,7 @@ pub fn pat_posix_basic_atom(
     Ok({
         if (b == b'[') {
             let mut s: Set = (pat_posix_class(&mut (*p), &(*u)))?;
-            (pat_symbol(&mut (*p), s.clone(), from))?
+            (pat_symbol(&mut (*p), s, from))?
         } else if (b == b'.') {
             (pat_posix_dot(&mut (*p), from))?
         } else {
@@ -300,7 +300,7 @@ pub fn pat_posix_anchor(mut p: &mut Parser, mut is_start: bool) -> usize {
     } else {
         Part::AtEnd
     };
-    pat_part(&mut (*p), anchor.clone())
+    pat_part(&mut (*p), anchor)
 }
 
 // pkg/regex/parse/posix.blood:198
@@ -325,7 +325,7 @@ pub fn pat_posix_dot(mut p: &mut Parser, mut from: usize) -> Result<usize, Refus
                 pat_complement(&(breaks))
             }
         };
-        (pat_symbol(&mut (*p), s.clone(), from))?
+        (pat_symbol(&mut (*p), s, from))?
     })
 }
 
@@ -343,7 +343,7 @@ pub fn pat_posix_literal(
         pat_note_cr(&mut (*p), from, c);
         pat_note_nul(&mut (*p), from, c);
         let mut s: Set = (pat_folded(&mut (*p), &(pat_one(c)), &(*u)))?;
-        (pat_symbol(&mut (*p), s.clone(), from))?
+        (pat_symbol(&mut (*p), s, from))?
     })
 }
 
@@ -608,7 +608,7 @@ pub fn pat_posix_class_item(mut p: &mut Parser, mut u: &Unicode) -> Result<Class
                 return Err(Refused {
                     from: at,
                     to: to,
-                    why: why.to_owned(),
+                    why: why,
                 });
             };
             if (kind == b':') {
@@ -635,7 +635,7 @@ pub fn pat_posix_class_item(mut p: &mut Parser, mut u: &Unicode) -> Result<Class
                     });
                 };
                 return Ok(ClassItem {
-                    set: set.clone(),
+                    set: set,
                     is_scalar: false,
                 });
             };
@@ -741,13 +741,13 @@ pub fn pat_posix_class(mut p: &mut Parser, mut u: &Unicode) -> Result<Set, Refus
                 } else if head.is_scalar {
                     pat_push_set(&mut (cur), (pat_folded(&mut (*p), &(head.set), &(*u)))?);
                 } else {
-                    pat_push_set(&mut (cur), head.set.clone());
+                    pat_push_set(&mut (cur), head.set);
                 };
             }
         };
         (*p).in_neg_class = prev_neg;
         (*p).at = ((*p).at + 1);
-        let mut res: Set = pat_acc_finish(cur.clone());
+        let mut res: Set = pat_acc_finish(cur);
         let mut final_set: Set = if negated {
             if pat_runtime_bytes(&(*p)) {
                 pat_byte_complement(&(res))
@@ -755,7 +755,7 @@ pub fn pat_posix_class(mut p: &mut Parser, mut u: &Unicode) -> Result<Set, Refus
                 pat_complement(&(res))
             }
         } else {
-            res.clone()
+            res
         };
         if !(pat_holds(&(final_set), 10)) {
             (*p).literal_newline_at = prev_nl;
@@ -769,6 +769,6 @@ pub fn pat_posix_class(mut p: &mut Parser, mut u: &Unicode) -> Result<Set, Refus
         if !(only_nul) {
             (*p).literal_nul_at = prev_nul;
         };
-        final_set.clone()
+        final_set
     })
 }

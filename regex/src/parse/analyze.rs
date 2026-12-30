@@ -2,7 +2,7 @@
 // pkg/regex/parse/analyze.blood:6
 pub fn pat_has_lookaround(mut parts: &Vec<Part>) -> bool {
     for i in 0..(*parts).len() {
-        if let Part::Not { .. } = ((*parts)[i].clone()) {
+        if let Part::Not { .. } = ((*parts)[i]) {
             return true;
         };
     }
@@ -11,7 +11,7 @@ pub fn pat_has_lookaround(mut parts: &Vec<Part>) -> bool {
 
 // pkg/regex/parse/analyze.blood:14
 pub fn pat_bare_root(mut parts: &Vec<Part>, mut id: usize) -> usize {
-    match (*parts)[id].clone() {
+    match (*parts)[id] {
         Part::Capture { body: body, .. } => pat_bare_root(&(*parts), body),
         _ => id,
     }
@@ -58,7 +58,7 @@ pub fn pat_literal_alts(mut parsed: &Parsed) -> Vec<String> {
     match ((*parsed).parts)[root].clone() {
         Part::Choice { kids: kids } => {
             if ((kids).len() < 2) {
-                return out.clone();
+                return out;
             };
             for k in 0..(kids).len() {
                 match pat_literal_arm(&((*parsed).parts), &((*parsed).sets), (kids)[k]) {
@@ -69,17 +69,17 @@ pub fn pat_literal_alts(mut parsed: &Parsed) -> Vec<String> {
         }
         _ => {
             if let Some(s) = (pat_literal_arm(&((*parsed).parts), &((*parsed).sets), root)) {
-                (out).push(s.to_owned());
+                (out).push(s);
             }
         }
     };
-    out.clone()
+    out
 }
 
 // pkg/regex/parse/analyze.blood:75
 pub fn pat_required_non_ascii_atom(mut parsed: &Parsed) -> bool {
     let mut root: usize = pat_bare_root(&((*parsed).parts), (*parsed).root);
-    let mut set_id: Option<usize> = match ((*parsed).parts)[root].clone() {
+    let mut set_id: Option<usize> = match ((*parsed).parts)[root] {
         Part::Sym { set: set } => Some(set),
         Part::Repeat {
             body: body,
@@ -89,7 +89,7 @@ pub fn pat_required_non_ascii_atom(mut parsed: &Parsed) -> bool {
             lazy: _,
         } => {
             if (min >= 1) && (max >= 1) {
-                match ((*parsed).parts)[pat_bare_root(&((*parsed).parts), body)].clone() {
+                match ((*parsed).parts)[pat_bare_root(&((*parsed).parts), body)] {
                     Part::Sym { set: set } => Some(set),
                     _ => None,
                 }
@@ -313,7 +313,7 @@ pub fn lead_lits_walk(
                     }
                 }
             }
-            (*cur) = next.clone();
+            (*cur) = next;
         }
         Part::Repeat {
             body: body,
@@ -359,7 +359,7 @@ pub fn extract_lead_literals(mut parsed: &Parsed) -> Vec<String> {
         };
         (out).push(std::mem::take(&mut ((*item).text)));
     }
-    out.clone()
+    out
 }
 
 // pkg/regex/parse/analyze.blood:206
@@ -445,9 +445,9 @@ pub fn req_pick_better(
     mut cand: Vec<RequiredLiteral>,
 ) -> Vec<RequiredLiteral> {
     if (req_score(&((cand).as_slice())) > req_score(&((cur).as_slice()))) {
-        cand.clone()
+        cand
     } else {
-        cur.clone()
+        cur
     }
 }
 
@@ -481,7 +481,7 @@ pub fn req_dedup_push(mut dst: &mut Vec<RequiredLiteral>, mut item: RequiredLite
     if ((*dst).len() >= REQ_MAX_ARMS) {
         return false;
     };
-    (*dst).push(item.clone());
+    (*dst).push(item);
     true
 }
 
@@ -533,14 +533,14 @@ pub fn req_lits_walk(
             }];
             for k in 0..(kids).len() {
                 let mut kid: usize = (kids)[k];
-                match (*parts)[kid].clone() {
+                match (*parts)[kid] {
                     Part::Nothing
                     | Part::AtStart
                     | Part::LineStart { .. }
                     | Part::WordBound { .. }
                     | Part::Not { .. } => (),
                     Part::AtEnd | Part::LineEnd { .. } => {
-                        best = req_pick_better(best.clone(), run.clone());
+                        best = req_pick_better(best, run);
                         run = vec![RequiredLiteral {
                             text: "".to_owned(),
                             fold: false,
@@ -555,7 +555,7 @@ pub fn req_lits_walk(
                         if ok && req_append_byte(&mut (run), b, fold) {
                             ();
                         } else {
-                            best = req_pick_better(best.clone(), run.clone());
+                            best = req_pick_better(best, run);
                             run = vec![RequiredLiteral {
                                 text: "".to_owned(),
                                 fold: false,
@@ -571,7 +571,7 @@ pub fn req_lits_walk(
                     } => {
                         let mut handled: bool = false;
                         if (min >= 1) && (max >= min) {
-                            if let Part::Sym { set: set } = ((*parts)[body].clone()) {
+                            if let Part::Sym { set: set } = ((*parts)[body]) {
                                 let ExactByte {
                                     ok: ok,
                                     b: b,
@@ -589,7 +589,7 @@ pub fn req_lits_walk(
                                         };
                                     }
                                     if ((max > min) || (min > reps)) {
-                                        best = req_pick_better(best.clone(), run.clone());
+                                        best = req_pick_better(best, run);
                                         run = vec![RequiredLiteral {
                                             text: "".to_owned(),
                                             fold: false,
@@ -600,7 +600,7 @@ pub fn req_lits_walk(
                             };
                         };
                         if !(handled) {
-                            best = req_pick_better(best.clone(), run.clone());
+                            best = req_pick_better(best, run);
                             run = vec![RequiredLiteral {
                                 text: "".to_owned(),
                                 fold: false,
@@ -608,7 +608,7 @@ pub fn req_lits_walk(
                             if (min >= 1) && (max >= min) {
                                 let mut sub: Vec<RequiredLiteral> =
                                     req_lits_walk(&(*parts), &(*sets), body, (depth + 1));
-                                best = req_pick_better(best.clone(), sub.clone());
+                                best = req_pick_better(best, sub);
                             };
                         };
                     }
@@ -616,9 +616,9 @@ pub fn req_lits_walk(
                         let mut sub: Vec<RequiredLiteral> =
                             req_lits_walk(&(*parts), &(*sets), kid, (depth + 1));
                         let mut appended: bool = false;
-                        if let Part::Capture { .. } = ((*parts)[kid].clone()) {
+                        if let Part::Capture { .. } = ((*parts)[kid]) {
                             let mut bare: usize = pat_bare_root(&(*parts), kid);
-                            if let Part::Sym { set: set } = ((*parts)[bare].clone()) {
+                            if let Part::Sym { set: set } = ((*parts)[bare]) {
                                 let ExactByte {
                                     ok: ok,
                                     b: b,
@@ -630,8 +630,8 @@ pub fn req_lits_walk(
                             };
                         };
                         if !(appended) {
-                            best = req_pick_better(best.clone(), run.clone());
-                            best = req_pick_better(best.clone(), sub.clone());
+                            best = req_pick_better(best, run);
+                            best = req_pick_better(best, sub);
                             run = vec![RequiredLiteral {
                                 text: "".to_owned(),
                                 fold: false,
@@ -640,7 +640,7 @@ pub fn req_lits_walk(
                     }
                 };
             }
-            req_pick_better(best.clone(), run.clone())
+            req_pick_better(best, run)
         }
         Part::Choice { kids: kids } => {
             if ((kids).len() == 0) {
@@ -665,7 +665,7 @@ pub fn req_lits_walk(
                     };
                 }
             }
-            out.clone()
+            out
         }
         Part::Repeat {
             body: body,
@@ -677,7 +677,7 @@ pub fn req_lits_walk(
             if ((min == 0) || (max == 0)) {
                 return Vec::<RequiredLiteral>::new();
             };
-            if let Part::Sym { set: set } = ((*parts)[body].clone()) {
+            if let Part::Sym { set: set } = ((*parts)[body]) {
                 let ExactByte {
                     ok: ok,
                     b: b,
@@ -712,7 +712,7 @@ pub fn extract_required_literals(mut parsed: &Parsed) -> Vec<RequiredLiteral> {
     if (((raw).len() == 0) || (req_min_len(&((raw).as_slice())) == 0)) {
         return Vec::<RequiredLiteral>::new();
     };
-    raw.clone()
+    raw
 }
 
 // pkg/regex/parse/analyze.blood:398
@@ -736,7 +736,7 @@ pub fn small_ascii_set(mut s: &Set, mut max_n: usize) -> Vec<u8> {
             (out).push((v as u8));
         }
     }
-    out.clone()
+    out
 }
 
 // pkg/regex/parse/analyze.blood:413
@@ -749,7 +749,7 @@ pub fn str_push_unique(mut dst: &mut Vec<String>, mut s: String, mut max_n: usiz
     if ((*dst).len() >= max_n) {
         return false;
     };
-    (*dst).push(s.to_owned());
+    (*dst).push(s);
     true
 }
 
@@ -772,7 +772,7 @@ pub fn arms_product(mut a: &[String], mut b: &[String], mut max_n: usize) -> Vec
             };
         }
     }
-    out.clone()
+    out
 }
 
 // pkg/regex/parse/analyze.blood:435
@@ -796,7 +796,7 @@ pub fn exact_ascii_arms(
             for i in 0..(bs).len() {
                 (out).push(std_text_from_scalar(((bs)[i] as u32)));
             }
-            out.clone()
+            out
         }
         Part::Series { kids: kids } => {
             if ((kids).len() == 0usize) {
@@ -819,7 +819,7 @@ pub fn exact_ascii_arms(
                     return Vec::<String>::new();
                 };
             }
-            acc.clone()
+            acc
         }
         Part::Choice { kids: kids } => {
             if ((kids).len() == 0usize) {
@@ -838,7 +838,7 @@ pub fn exact_ascii_arms(
                     };
                 }
             }
-            out.clone()
+            out
         }
         Part::Repeat {
             body: body,
@@ -856,7 +856,7 @@ pub fn exact_ascii_arms(
                 return Vec::<String>::new();
             };
             if (min == 1usize) {
-                return unit.clone();
+                return unit;
             };
             let mut acc: Vec<String> =
                 arms_product(&((unit).as_slice()), &((unit).as_slice()), max_n);
@@ -869,7 +869,7 @@ pub fn exact_ascii_arms(
                     return Vec::<String>::new();
                 };
             }
-            acc.clone()
+            acc
         }
         _ => Vec::<String>::new(),
     }
@@ -905,12 +905,12 @@ pub fn collect_repeat_body_fallback(
     let mut prod: Vec<String> =
         arms_product(&((*run).as_slice()), &((arms).as_slice()), REQ_MAX_ARMS);
     if ((prod).len() > 0usize) {
-        (*run) = prod.clone();
+        (*run) = prod;
         flush_alt_run(&mut (*run), &mut (*out));
     } else {
         flush_alt_run(&mut (*run), &mut (*out));
         if ((arms).len() > 0usize) {
-            let mut tmp_run: Vec<String> = arms.clone();
+            let mut tmp_run: Vec<String> = arms;
             flush_alt_run(&mut (tmp_run), &mut (*out));
         } else {
             collect_required_alt_sets(&(*parts), &(*sets), body, (depth + 1), &mut (*out));
@@ -938,10 +938,10 @@ pub fn collect_repeat_node(
         let mut prod: Vec<String> =
             arms_product(&((*run).as_slice()), &((arms).as_slice()), REQ_MAX_ARMS);
         if ((prod).len() > 0usize) {
-            (*run) = prod.clone();
+            (*run) = prod;
         } else if ((arms).len() > 0usize) {
             flush_alt_run(&mut (*run), &mut (*out));
-            (*run) = arms.clone();
+            (*run) = arms;
         } else {
             collect_repeat_body_fallback(
                 &(*parts),
@@ -1005,7 +1005,7 @@ pub fn collect_required_alt_sets(
             for k in 0..(kids).len() {
                 let mut kid: usize = (kids)[k];
                 let mut bare: usize = pat_bare_root(&(*parts), kid);
-                match (*parts)[bare].clone() {
+                match (*parts)[bare] {
                     Part::Nothing => (),
                     Part::Repeat {
                         body: body,
@@ -1036,10 +1036,10 @@ pub fn collect_required_alt_sets(
                                 REQ_MAX_ARMS,
                             );
                             if ((prod).len() > 0usize) {
-                                run = prod.clone();
+                                run = prod;
                             } else {
                                 flush_alt_run(&mut (run), &mut (*out));
-                                run = arms.clone();
+                                run = arms;
                             };
                         } else {
                             flush_alt_run(&mut (run), &mut (*out));
@@ -1073,7 +1073,7 @@ pub fn extract_required_literal_sets(mut parsed: &Parsed) -> Vec<Vec<String>> {
     if ((whole).len() >= 2usize) {
         flush_alt_run(&mut (whole), &mut (out));
         if ((out).len() > 0usize) {
-            return out.clone();
+            return out;
         };
     };
     collect_required_alt_sets(
@@ -1083,7 +1083,7 @@ pub fn extract_required_literal_sets(mut parsed: &Parsed) -> Vec<Vec<String>> {
         0,
         &mut (out),
     );
-    out.clone()
+    out
 }
 
 // pkg/regex/parse/analyze.blood:605

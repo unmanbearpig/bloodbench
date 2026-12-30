@@ -117,7 +117,7 @@ pub fn pcre_run_anchor_none() -> PcreRunAnchor {
 pub fn pcre_lit_finish(mut bytes: Vec<u8>, mut fmask: usize) -> PcreLitSpec {
     let mut probes = literal_probes(&((bytes).as_slice()), fmask, LiteralUse::Probe);
     PcreLitSpec {
-        bytes: bytes.clone(),
+        bytes: bytes,
         fmask: fmask,
         o1: probes.o1,
         c1: probes.c1,
@@ -846,7 +846,7 @@ pub fn pcre_extract_run_anchor(
             }
             _ => (),
         };
-        let mut lit: PcreLitSpec = pcre_lit_finish(lb.clone(), 0);
+        let mut lit: PcreLitSpec = pcre_lit_finish(lb, 0);
         if (((lit.bytes).len() == 0) || ((lit.bytes)[0] >= 128u8)) {
             return pcre_run_anchor_none();
         };
@@ -862,7 +862,7 @@ pub fn pcre_extract_run_anchor(
             return PcreRunAnchor {
                 ok: true,
                 use_lit: true,
-                lit: lit.clone(),
+                lit: lit,
                 x_set: x_set,
                 has_gap: has_gap,
                 gap_set: gap_set,

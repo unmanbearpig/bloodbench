@@ -1828,7 +1828,7 @@ pub fn find_all_dfa_into(
             let mut ok_run: bool = false;
             let mut hi_bail: bool = false;
             let mut lo_a: [u8; 32] = [0u8; 32];
-            match atom.clone() {
+            match atom {
                 RunAtom::Bytes { set: set } => {
                     ok_run = true;
                     for b in 128..256 {
@@ -1875,7 +1875,7 @@ pub fn find_all_dfa_into(
         };
     };
     if (*m).teddy_full {
-        if let Some(td) = ((*m).teddy.clone()) {
+        if let Some(td) = ((*m).teddy.as_ref()) {
             teddy_find_all_spans_into(&(td), d, true, &mut (*out));
             return ();
         };
@@ -1888,7 +1888,7 @@ pub fn find_all_dfa_into(
         && (((*m).fwd.trans).len() > 0usize)
         && (((*m).fwd.accepts).len() >= 2usize)
     {
-        if let Some(td) = ((*m).teddy.clone()) {
+        if let Some(td) = ((*m).teddy.as_ref()) {
             resume_at = teddy_find_all_pf_into(&(*m), &(td), d, &mut (*out));
             if (resume_at > d.len()) {
                 return ();
@@ -1985,8 +1985,8 @@ pub fn find_all_dfa_into(
                 && !((*m).has_uni_nwb)
                 && (((*m).word_start == 1usize)
                     || (((*m).word_start == 2usize) && (((*m).fwd.accepts).len() >= 3usize)))
-                && let None = ((*m).prog.run.clone())
-                && let None = ((*m).teddy.clone())
+                && let None = ((*m).prog.run)
+                && let None = ((*m).teddy.as_ref())
                 && (((*m).fwd.trans).len() > 0usize)
                 && (((*m).fwd.accepts).len() >= 2usize)
                 && ((*m).prog.lead_lit.len() >= 2usize)

@@ -620,7 +620,7 @@ pub fn try_build_anchor_window(mut q: &str, mut fold: bool) -> Option<AnchorWind
         || ByteSet256_allows(all_mask, 75u8));
     let mut probe: LitScanProbe = make_lit_probe(&((best_lit).as_slice()), fold);
     Some(AnchorWindow {
-        lit: best_lit.clone(),
+        lit: best_lit,
         probe: probe,
         before: best_before,
         all: all_mask,

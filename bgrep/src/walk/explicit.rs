@@ -55,7 +55,7 @@ pub fn make_explicit_worker_opts(mut opts: &Options) -> Options {
     let mut w_opts: Options = copy_options(&(*opts));
     w_opts.threads = 1usize;
     w_opts.roots = vec![];
-    w_opts.clone()
+    w_opts
 }
 
 // apps/bgrep/walk/explicit.blood:42
@@ -152,7 +152,7 @@ pub fn run_explicit_worker(
                     Ok(value) => value,
                     Err(Errno { code: code }) => Err(code),
                 };
-                match st_res.clone() {
+                match st_res {
                     Err(code) => {
                         had_error = true;
                         if !((*w_opts).no_messages) {
@@ -203,7 +203,7 @@ pub fn run_explicit_worker(
                                     Err(Many::NotFound(NotFound { .. })) => Err(sys::EINVAL),
                                     Err(e) => unreachable!("{e:?}"),
                                 };
-                            match sres.clone() {
+                            match sres {
                                 Ok(Some(hit)) => {
                                     if record_hit(&mut (w_totals), hit) {
                                         matched = true;
@@ -253,10 +253,10 @@ pub fn run_explicit_worker(
         totals: w_totals,
         matched: matched,
         had_error: had_error,
-        buf_out: local_sink.clone(),
-        dir_idxs: dir_idxs.clone(),
-        serial_idxs: serial_idxs.clone(),
-        errs: errs.clone(),
+        buf_out: local_sink,
+        dir_idxs: dir_idxs,
+        serial_idxs: serial_idxs,
+        errs: errs,
     }
 }
 
@@ -311,9 +311,9 @@ pub fn par_search_explicit_roots(
                 &(out_mx),
             )
         });
-        let _ = std_sync_Atomic_into_inner(next_idx.clone());
-        let _ = std_sync_Atomic_into_inner(stop_flag.clone());
-        let mut first_err: i32 = std_sync_Mutex_into_inner(out_mx.clone());
+        let _ = std_sync_Atomic_into_inner(next_idx);
+        let _ = std_sync_Atomic_into_inner(stop_flag);
+        let mut first_err: i32 = std_sync_Mutex_into_inner(out_mx);
         let mut all_dirs: Vec<usize> = vec![];
         let mut all_serial: Vec<usize> = vec![];
         for item in (outs).iter().cloned() {
@@ -325,7 +325,7 @@ pub fn par_search_explicit_roots(
                 dir_idxs: dir_idxs,
                 serial_idxs: serial_idxs,
                 errs: errs,
-            } = item.clone();
+            } = item;
             Totals_add(&mut (*totals), wt);
             if matched {
                 (*status).matched = true;
@@ -353,7 +353,7 @@ pub fn par_search_explicit_roots(
         if (first_err != 0i32) {
             return Err(Errno { code: first_err });
         };
-        (all_dirs.clone(), all_serial.clone())
+        (all_dirs, all_serial)
     })
 }
 

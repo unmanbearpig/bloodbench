@@ -84,7 +84,7 @@ pub fn tpl_push_ref(
 pub fn expand_template(mut tpl: &str, mut hay: &[u8], mut caps: &Captures) -> Bytes {
     let mut out: Bytes = Vec::<u8>::with_capacity((*tpl).len());
     expand_template_into(&(tpl), hay, &(*caps), &mut (out));
-    out.clone()
+    out
 }
 
 // pkg/regex/pike/template.blood:79

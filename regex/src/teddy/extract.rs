@@ -32,7 +32,7 @@ pub fn teddy_lit_clone(mut src: &TeddyLit) -> TeddyLit {
         (b).push(((*src).bytes)[i]);
     }
     TeddyLit {
-        bytes: b.clone(),
+        bytes: b,
         stopped: (*src).stopped,
         extra: (*src).extra,
         any_fold: (*src).any_fold,
@@ -49,7 +49,7 @@ pub fn teddy_mark_extra(mut acc: &mut TeddyAcc, mut stop: bool) -> () {
         if stop {
             lit.stopped = true;
         };
-        ((*acc).lits)[i] = lit.clone();
+        ((*acc).lits)[i] = lit;
     }
 }
 
@@ -130,16 +130,16 @@ pub fn teddy_walk(
                                 || (((cur_n == 1usize) && !((*acc).has_choice))
                                     && ((orig.bytes).len() >= 4usize)))
                             {
-                                let mut kept: TeddyLit = orig.clone();
+                                let mut kept: TeddyLit = orig;
                                 kept.stopped = true;
                                 kept.extra = true;
-                                (next_lits).push(kept.clone());
+                                (next_lits).push(kept);
                             } else {
                                 let mut la: TeddyLit = teddy_lit_clone(&(orig));
                                 (la.bytes).push(low_b);
                                 la.any_fold = true;
-                                (next_lits).push(la.clone());
-                                let mut lw: TeddyLit = orig.clone();
+                                (next_lits).push(la);
+                                let mut lw: TeddyLit = orig;
                                 if is_s {
                                     (lw.bytes).push(0xc5u8);
                                     (lw.bytes).push(0xbfu8);
@@ -149,10 +149,10 @@ pub fn teddy_walk(
                                     (lw.bytes).push(0xaau8);
                                 };
                                 lw.any_fold = true;
-                                (next_lits).push(lw.clone());
+                                (next_lits).push(lw);
                             };
                         }
-                        (*acc).lits = next_lits.clone();
+                        (*acc).lits = next_lits;
                         (*acc).used_twin = true;
                         return ();
                     };
@@ -191,10 +191,10 @@ pub fn teddy_walk(
                                 if (orig.stopped
                                     || (((orig.bytes).len() + 4usize) > TEDDY_MAX_AST_LIT_LEN))
                                 {
-                                    let mut kept: TeddyLit = orig.clone();
+                                    let mut kept: TeddyLit = orig;
                                     kept.stopped = true;
                                     kept.extra = true;
-                                    (next_lits).push(kept.clone());
+                                    (next_lits).push(kept);
                                 } else {
                                     for ri in 0..sn {
                                         let mut enc: String =
@@ -204,11 +204,11 @@ pub fn teddy_walk(
                                         for k in 0..eb.len() {
                                             (lit.bytes).push((eb)[k]);
                                         }
-                                        (next_lits).push(lit.clone());
+                                        (next_lits).push(lit);
                                     }
                                 };
                             }
-                            (*acc).lits = next_lits.clone();
+                            (*acc).lits = next_lits;
                             return ();
                         };
                     };
@@ -246,10 +246,10 @@ pub fn teddy_walk(
                             if (orig.stopped
                                 || (((orig.bytes).len() + 1usize) > TEDDY_MAX_AST_LIT_LEN))
                             {
-                                let mut kept: TeddyLit = orig.clone();
+                                let mut kept: TeddyLit = orig;
                                 kept.stopped = true;
                                 kept.extra = true;
-                                (next_lits).push(kept.clone());
+                                (next_lits).push(kept);
                             } else {
                                 for k in 0..cls_n {
                                     let mut cb: u8 = (cls_bytes)[k];
@@ -260,11 +260,11 @@ pub fn teddy_walk(
                                     if is_alpha {
                                         lit.any_exact_alpha = true;
                                     };
-                                    (next_lits).push(lit.clone());
+                                    (next_lits).push(lit);
                                 }
                             };
                         }
-                        (*acc).lits = next_lits.clone();
+                        (*acc).lits = next_lits;
                         return ();
                     };
                 };
@@ -294,7 +294,7 @@ pub fn teddy_walk(
                     } else {
                         lit.extra = true;
                     };
-                    ((*acc).lits)[i] = lit.clone();
+                    ((*acc).lits)[i] = lit;
                 }
             } else {
                 let mut b_low: u8 = (atom.scalar as u8);
@@ -312,7 +312,7 @@ pub fn teddy_walk(
                     } else {
                         lit.extra = true;
                     };
-                    ((*acc).lits)[i] = lit.clone();
+                    ((*acc).lits)[i] = lit;
                 }
             };
         }
@@ -354,9 +354,9 @@ pub fn teddy_walk(
             for i in 0..cur_n {
                 let mut orig: TeddyLit = teddy_lit_clone(&(((*acc).lits)[i]));
                 if orig.stopped {
-                    let mut kept: TeddyLit = orig.clone();
+                    let mut kept: TeddyLit = orig;
                     kept.extra = true;
-                    (next_lits).push(kept.clone());
+                    (next_lits).push(kept);
                     if ((next_lits).len() > TEDDY_MAX_LITERALS) {
                         (*acc).aborted = true;
                         return ();
@@ -387,7 +387,7 @@ pub fn teddy_walk(
                     }
                 };
             }
-            (*acc).lits = next_lits.clone();
+            (*acc).lits = next_lits;
         }
         Part::Repeat {
             body: body,
@@ -471,7 +471,7 @@ pub fn extract_teddy(
         any_exact_alpha: false,
     };
     let mut acc: TeddyAcc = TeddyAcc {
-        lits: vec![seed.clone()],
+        lits: vec![seed],
         aborted: false,
         has_choice: false,
         used_twin: false,
@@ -561,9 +561,9 @@ pub fn extract_teddy(
         && !((*parsed).anchored))
         && !((*parsed).mixed_anchor))
         && !((*parsed).has_multiline));
-    match teddy_build_flat(uniq, min_len, fold, blob.clone(), off.clone(), len.clone()) {
+    match teddy_build_flat(uniq, min_len, fold, blob, off, len) {
         Some(td) => TeddyExtract {
-            teddy: Some(td.clone()),
+            teddy: Some(td),
             full: can_full,
         },
         None => TeddyExtract {

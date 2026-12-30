@@ -98,7 +98,7 @@ pub fn term_disables_color(mut term: &Option<String>, mut target_os: u8) -> bool
 
 // apps/bgrep/main.blood:68
 pub fn color_on(mut opts: &Options) -> bool {
-    match (*opts).color.clone() {
+    match (*opts).color {
         std_sys_ColorMode::Never => false,
         std_sys_ColorMode::Always => {
             let _ = std_sys_enable_vt_if_console(1i32);
@@ -173,7 +173,7 @@ pub fn walk_opts(
         wo.global_ignore = walk_resolve_global_ignore_env();
     };
     wo.excludes = walk_excludes(&((*opts).globs));
-    wo.clone()
+    wo
 }
 
 // apps/bgrep/main.blood:136
@@ -198,7 +198,7 @@ pub fn walk_excludes(mut globs: &Vec<walk_Glob>) -> Vec<walk_Glob> {
         };
         (out).push(copy_glob(&(g), !(g.negated)));
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/main.blood:150
@@ -207,7 +207,7 @@ pub fn clone_globs(mut globs: &Vec<walk_Glob>) -> Vec<walk_Glob> {
     for g in (*globs).iter().cloned() {
         (out).push(copy_glob(&(g), g.negated));
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/main.blood:159
@@ -687,7 +687,7 @@ pub fn collect_time_entries(
             if here {
                 let (sec, nsec): (i64, i64) = stat_time(st, key);
                 (*entries).push(SortEntry {
-                    path: p.clone(),
+                    path: p,
                     origin: PathOrigin::Walked,
                     when_sec: sec,
                     when_nsec: nsec,
@@ -1077,7 +1077,7 @@ pub fn run_with_raw_args(mut raw_words: &Vec<Bytes>) -> Result<RunResult, Many> 
                 let mut root_kind: u16 = (root_mode & 0xF000u16);
                 if (root_kind == 0x4000u16) {
                     if !(Options_is_sorted(&(opts))) && (workers > 1) && ((opts.roots).len() > 1) {
-                        (pending_dirs).push((root).clone());
+                        (pending_dirs).push((root));
                     } else {
                         let mut wo: walk_Options = walk_opts(
                             &(vec![path_lossy(&((root).as_slice()))]),
@@ -1309,7 +1309,7 @@ pub fn blood_main() -> u8 {
                     write_info_line(&(format_type_list_for_argv_bytes(&((eff_argv).as_slice()))))
                 }
                 Err(Many::Fault(Fault::Usage { msg: msg })) => {
-                    std_sys_Stdio_eprintln(msg.to_owned());
+                    std_sys_Stdio_eprintln(msg);
                     MainExit::Code { code: 2u8 }
                 }
                 Err(Many::rx_Refused(rx_Refused {
@@ -1345,7 +1345,7 @@ pub fn blood_main() -> u8 {
                 }
                 Err(e) => unreachable!("{e:?}"),
             };
-            match guard.clone() {
+            match guard {
                 Some(g) => {
                     if let MainExit::BrokenPipe = (outcome) {
                         (g).reraise();

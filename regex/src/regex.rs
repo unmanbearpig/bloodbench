@@ -366,7 +366,7 @@ pub fn intern(
         return p.val;
     };
     let mut id: usize = (*states).len();
-    (*states).push(list.clone());
+    (*states).push(list);
     if (p.val < (*index).len()) {
         (*index)[p.val] = (id + 1);
     };
@@ -458,9 +458,7 @@ pub fn compile(mut n: &Nfa, mut root: usize, mut representatives: &str) -> Build
     let mut classes: usize = ((alphabet).len() + 1);
     let mut why: String = check_input(&(*n), root, classes);
     if (why.len() > 0) {
-        Build::Refused {
-            reason: why.to_owned(),
-        }
+        Build::Refused { reason: why }
     } else {
         subsets(&(*n), root, classes, &(alphabet))
     }
@@ -543,7 +541,7 @@ pub fn subsets(mut n: &Nfa, mut root: usize, mut classes: usize, mut alphabet: &
                     blow = true;
                     break;
                 };
-                let mut id: usize = intern(&mut (states), &mut (index), next.clone());
+                let mut id: usize = intern(&mut (states), &mut (index), next);
                 if (id >= 256) {
                     break;
                 };
@@ -571,8 +569,8 @@ pub fn subsets(mut n: &Nfa, mut root: usize, mut classes: usize, mut alphabet: &
             &(Table {
                 states: (states).len(),
                 stride: classes,
-                columns: columns.clone(),
-                edges: edges.clone(),
+                columns: columns,
+                edges: edges,
             }),
             &(*alphabet),
         )
@@ -678,8 +676,8 @@ pub fn compact(mut t: &Table) -> Table {
     Table {
         states: (reps).len(),
         stride: (keys).len(),
-        columns: columns.clone(),
-        edges: edges.clone(),
+        columns: columns,
+        edges: edges,
     }
 }
 
@@ -813,19 +811,13 @@ pub fn finish(mut raw: &Table, mut alphabet: &Vec<u32>) -> Build {
     let mut table: Table = compact(&(*raw));
     let mut hole: String = uncovered(&(table), &(*alphabet));
     if (hole.len() > 0) {
-        Build::Refused {
-            reason: hole.to_owned(),
-        }
+        Build::Refused { reason: hole }
     } else {
         let mut why: String = work_check(&(table), &(*alphabet));
         if (why.len() == 0) {
-            Build::Ready {
-                table: table.clone(),
-            }
+            Build::Ready { table: table }
         } else {
-            Build::Refused {
-                reason: why.to_owned(),
-            }
+            Build::Refused { reason: why }
         }
     }
 }
@@ -853,7 +845,7 @@ pub fn reverse_path(mut via: &Vec<PathEdge>, mut start: usize, mut end: usize) -
             };
         }
     };
-    word.clone()
+    word
 }
 
 // pkg/regex/regex.blood:502
@@ -888,7 +880,7 @@ pub fn paths(mut t: &Table, mut start: usize, mut without_save: bool) -> Vec<Pat
             };
         }
     }
-    via.clone()
+    via
 }
 
 // pkg/regex/regex.blood:525
@@ -1029,7 +1021,7 @@ pub fn Scanner_empty() -> Scanner {
         runs: vec![Run { lo: 0, hi: 0 }; 2],
     };
     assert!(scanner_tables_valid(&(s)));
-    s.clone()
+    s
 }
 
 // pkg/regex/regex.blood:603
@@ -1044,13 +1036,13 @@ pub fn Scanner_from_tables(
     let mut s = Scanner {
         first: first,
         eof: eof,
-        edges: edges.clone(),
-        pages: pages.clone(),
-        cells: cells.clone(),
-        runs: runs.clone(),
+        edges: edges,
+        pages: pages,
+        cells: cells,
+        runs: runs,
     };
     if scanner_tables_valid(&(s)) {
-        Some(s.clone())
+        Some(s)
     } else {
         None
     }
@@ -1238,17 +1230,17 @@ pub fn reader(mut t: &Table, mut alphabet: &Alphabet) -> Scanner {
         pages: pages,
         cells: cells,
         ..
-    } = a.clone();
+    } = a;
     let mut s = Scanner {
         first: first,
         eof: eof,
-        edges: edges.clone(),
-        pages: pages.clone(),
-        cells: cells.clone(),
-        runs: runs.clone(),
+        edges: edges,
+        pages: pages,
+        cells: cells,
+        runs: runs,
     };
     assert!(scanner_tables_valid(&(s)));
-    s.clone()
+    s
 }
 
 // pkg/regex/regex.blood:742

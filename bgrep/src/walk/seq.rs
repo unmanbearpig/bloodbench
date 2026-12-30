@@ -226,7 +226,7 @@ pub fn load_walked_in_dir(
             (fcfg.trust_short && fcfg.expect_reg),
         )
     };
-    match loaded.clone() {
+    match loaded {
         Load::Failed { code: code } => WalkLoaded::Step {
             step: WalkFileStep::Done { res: Err(code) },
         },
@@ -364,7 +364,7 @@ pub fn load_walked_in_dir(
                 Ok(no_hit())
             };
             WalkLoaded::Step {
-                step: WalkFileStep::Done { res: r.clone() },
+                step: WalkFileStep::Done { res: r },
             }
         }
         Load::Whole => {
@@ -388,7 +388,7 @@ pub fn load_walked_in_dir(
             size: size,
         } => WalkLoaded::Step {
             step: WalkFileStep::Huge {
-                fd: hfd.clone(),
+                fd: hfd,
                 size: size,
                 key: key,
                 existing_pos: existing_pos,
@@ -426,7 +426,7 @@ pub fn load_walked_in_dir(
                 Err(e) => unreachable!("{e:?}"),
             };
             WalkLoaded::Step {
-                step: WalkFileStep::Done { res: r.clone() },
+                step: WalkFileStep::Done { res: r },
             }
         }
     }
@@ -568,7 +568,7 @@ pub fn search_walked_in_dir(
                 Err(Many::NotFound(NotFound {})) => Err(sys::EINVAL),
                 Err(e) => unreachable!("{e:?}"),
             };
-            return WalkFileStep::Done { res: r.clone() };
+            return WalkFileStep::Done { res: r };
         };
     };
     if (*opts).null_data {
@@ -603,7 +603,7 @@ pub fn search_walked_in_dir(
             Err(Many::NotFound(NotFound {})) => Err(sys::EINVAL),
             Err(e) => unreachable!("{e:?}"),
         };
-        return WalkFileStep::Done { res: r.clone() };
+        return WalkFileStep::Done { res: r };
     };
     if fcfg.early_64k {
         return WalkFileStep::Done {
@@ -637,25 +637,17 @@ pub fn search_walked_in_dir(
         &mut (*ctx),
         &mut (*log),
     ) {
-        WalkLoaded::Step { step: step } => step.clone(),
+        WalkLoaded::Step { step: step } => step,
         WalkLoaded::Whole => {
             let mut r: Result<FileHit, i32> = match (|| -> Result<_, Many> {
                 Ok({
                     if is_direct_human(&(*opts), fcfg.color, fcfg.shape) {
                         let mut data: &[u8] = (*scratch).as_slice();
                         let mut limit: Option<usize> = file_limit(&(*opts));
-                        let mut taken: Bytes = (*out).clone();
-                        (*out) = Vec::<u8>::new();
-                        let (hh, returned) = (scan_human_block(
-                            data,
-                            shown,
-                            1,
-                            &(*opts),
-                            &(*engine),
-                            limit,
-                            taken.clone(),
-                        ))?;
-                        (*out) = returned.clone();
+                        let mut taken: Bytes = std::mem::take(&mut (*out));
+                        let (hh, returned) =
+                            (scan_human_block(data, shown, 1, &(*opts), &(*engine), limit, taken))?;
+                        (*out) = returned;
                         let mut searched: usize =
                             if (hh.matched_lines > 0) && reached_limit(hh.matched_lines, limit) {
                                 hh.last_full_end
@@ -693,7 +685,7 @@ pub fn search_walked_in_dir(
                 Err(Many::NotFound(NotFound {})) => Err(sys::EINVAL),
                 Err(e) => unreachable!("{e:?}"),
             };
-            WalkFileStep::Done { res: r.clone() }
+            WalkFileStep::Done { res: r }
         }
     }
 }
@@ -767,9 +759,9 @@ pub fn search_walked_direct_reuse(
                     Ok(value) => value,
                     Err(Errno { code: code }) => Err(code),
                 };
-                WalkFileStep::Done { res: res.clone() }
+                WalkFileStep::Done { res: res }
             }
-            WalkLoaded::Step { step: step } => step.clone(),
+            WalkLoaded::Step { step: step } => step,
         }
     } else {
         search_walked_in_dir(
@@ -788,8 +780,8 @@ pub fn search_walked_direct_reuse(
             &mut (*log),
         )
     };
-    match step.clone() {
-        WalkFileStep::Done { res: res } => res.clone(),
+    match step {
+        WalkFileStep::Done { res: res } => res,
         WalkFileStep::Huge {
             fd: hfd,
             size: size,
@@ -801,7 +793,7 @@ pub fn search_walked_direct_reuse(
             &(*engine),
             fcfg,
             frag_bytes,
-            hfd.clone(),
+            hfd,
             size,
             key,
             existing_pos,
@@ -848,12 +840,12 @@ pub fn follow_ancestor_ids(mut root_path: &[u8]) -> Vec<DevIno> {
             };
         };
         let mut up: Option<Bytes> = parent_path_bytes(&((cur).as_slice()));
-        match up.clone() {
+        match up {
             Some(p) => {
                 if (((p).len() == 0) || std_bytes_eq(&((p).as_slice()), &((cur).as_slice()))) {
                     go = false;
                 } else {
-                    cur = p.clone();
+                    cur = p;
                 };
             }
             None => {
@@ -864,12 +856,12 @@ pub fn follow_ancestor_ids(mut root_path: &[u8]) -> Vec<DevIno> {
                         chained_cwd = true;
                         cwd_path_bytes()
                     };
-                match under.clone() {
+                match under {
                     Some(c) => {
                         if std_bytes_eq(&((c).as_slice()), &((cur).as_slice())) {
                             go = false;
                         } else {
-                            cur = c.clone();
+                            cur = c;
                         };
                     }
                     None => go = false,
@@ -877,7 +869,7 @@ pub fn follow_ancestor_ids(mut root_path: &[u8]) -> Vec<DevIno> {
             }
         };
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/walk/seq.blood:337
@@ -892,7 +884,7 @@ pub fn follow_root_ancestors(mut root_dir: &std_os_DirFd, mut root_path: &[u8]) 
             (out).push(id);
         };
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/walk/seq.blood:345
@@ -1033,11 +1025,11 @@ pub fn seq_search_dir_fd(
             depth: 0,
             rel: Vec::<u8>::new(),
             path_cstr: make_cstr_bytes(root_path),
-            names: root_names.clone(),
-            spans: root_spans.clone(),
+            names: root_names,
+            spans: root_spans,
             next_i: 0,
-            ig: root_dig.clone(),
-            ancestors: root_anc.clone(),
+            ig: root_dig,
+            ancestors: root_anc,
             trust_short: None,
             kept_fd: -(1i32),
         }];
@@ -1049,25 +1041,25 @@ pub fn seq_search_dir_fd(
         let mut open_dirs: usize = 0usize;
 
         let mut rem_dir: Option<std_os_DirFd> = {
-            let mut cur_pre: Option<std_os_DirFd> = Some(root_dir.clone());
+            let mut cur_pre: Option<std_os_DirFd> = Some(root_dir);
             loop {
                 let mut fr: SeqFrame = match (|| -> Result<_, NotFound> {
                     Ok({ ((stack).pop().ok_or(NotFound {}))? })
                 })() {
                     Ok(value) => value,
-                    Err(NotFound {}) => break cur_pre.clone(),
+                    Err(NotFound {}) => break cur_pre,
                 };
                 let mut kept_raw: i32 = fr.kept_fd;
                 fr.kept_fd = -(1i32);
                 if (kept_raw >= 0i32) {
                     open_dirs -= 1usize;
                 };
-                let mut dir_res: Result<std_os_DirFd, i32> = match cur_pre.clone() {
+                let mut dir_res: Result<std_os_DirFd, i32> = match cur_pre {
                     Some(d) => {
                         if (kept_raw >= 0i32) {
                             std_os_DirFd_close_quiet(std_os_DirFd(Some(std_os_from_raw(kept_raw))));
                         };
-                        Ok(d.clone())
+                        Ok(d)
                     }
                     None => {
                         if (kept_raw >= 0i32) {
@@ -1088,13 +1080,13 @@ pub fn seq_search_dir_fd(
                                         Err(code)
                                     }
                                 }
-                                Ok(d) => Ok(d.clone()),
+                                Ok(d) => Ok(d),
                             }
                         }
                     }
                 };
-                let mut dir: std_os_DirFd = match dir_res.clone() {
-                    Ok(d) => d.clone(),
+                let mut dir: std_os_DirFd = match dir_res {
+                    Ok(d) => d,
                     Err(code) => {
                         had_error = true;
                         if !((*opts).no_messages) {
@@ -1208,9 +1200,9 @@ pub fn seq_search_dir_fd(
                                                 Err(code)
                                             }
                                         }
-                                        Ok(d) => Ok(d.clone()),
+                                        Ok(d) => Ok(d),
                                     };
-                                match opened_c.clone() {
+                                match opened_c {
                                     Err(code) => {
                                         had_error = true;
                                         if !((*opts).no_messages) {
@@ -1229,7 +1221,7 @@ pub fn seq_search_dir_fd(
                                                     &((fr.ancestors).as_slice()),
                                                     cid,
                                                 ) {
-                                                    std_os_DirFd_close_quiet(cdir.clone());
+                                                    std_os_DirFd_close_quiet(cdir);
                                                     had_error = true;
                                                     if !((*opts).no_messages) {
                                                         std_sys_Stdio_eprintln(fmt_loop_msg(
@@ -1266,9 +1258,9 @@ pub fn seq_search_dir_fd(
                                                 Ok(value) => value,
                                                 Err(Errno { code: code }) => Err(code),
                                             };
-                                        match dots_res.clone() {
+                                        match dots_res {
                                             Err(code) => {
-                                                std_os_DirFd_close_quiet(cdir.clone());
+                                                std_os_DirFd_close_quiet(cdir);
                                                 had_error = true;
                                                 if !((*opts).no_messages) {
                                                     std_sys_Stdio_eprintln(fmt_errno_msg(
@@ -1331,21 +1323,21 @@ pub fn seq_search_dir_fd(
                                                         fr.kept_fd = saved_parent_fd;
                                                         open_dirs += 1usize;
                                                     };
-                                                    (stack).push(fr.clone());
+                                                    (stack).push(fr);
                                                 };
                                                 (stack).push(SeqFrame {
                                                     depth: cdepth,
-                                                    rel: crel.clone(),
-                                                    path_cstr: ccstr.clone(),
-                                                    names: cnames.clone(),
-                                                    spans: cspans.clone(),
+                                                    rel: crel,
+                                                    path_cstr: ccstr,
+                                                    names: cnames,
+                                                    spans: cspans,
                                                     next_i: 0,
-                                                    ig: cig.clone(),
-                                                    ancestors: canc.clone(),
+                                                    ig: cig,
+                                                    ancestors: canc,
                                                     trust_short: None,
                                                     kept_fd: -(1i32),
                                                 });
-                                                break Some(cdir.clone());
+                                                break Some(cdir);
                                             }
                                         };
                                     }
@@ -1449,7 +1441,7 @@ pub fn seq_search_dir_fd(
                                         }
                                         Ok(hit) => Ok(hit),
                                     };
-                                match file_res.clone() {
+                                match file_res {
                                     Err(code) => {
                                         if (code == sys::EPIPE) {
                                             return Err(Errno { code: code });
@@ -1495,13 +1487,13 @@ pub fn seq_search_dir_fd(
                     }
                 };
                 {
-                    (cur_pre) = (next_pre.clone());
+                    (cur_pre) = (next_pre);
                     continue;
                 };
             }
         };
-        match rem_dir.clone() {
-            Some(d) => std_os_DirFd_close_quiet(d.clone()),
+        match rem_dir {
+            Some(d) => std_os_DirFd_close_quiet(d),
             None => (),
         };
         if !(matches!(scfg.sink_mode, SinkMode::Buffer)) && ((*sink).len() > 0) {

@@ -232,7 +232,7 @@ pub fn take_frame_bufs(mut core: &mut WalkCore, mut slab_cap: usize) -> (Bytes, 
         Ok({
             let mut b: Bytes = (((*core).free_slabs).pop().ok_or(NotFound {}))?;
             (b).clear();
-            b.clone()
+            b
         })
     })() {
         Ok(value) => value,
@@ -242,13 +242,13 @@ pub fn take_frame_bufs(mut core: &mut WalkCore, mut slab_cap: usize) -> (Bytes, 
         Ok({
             let mut v: Vec<RawDirItem> = (((*core).free_entries).pop().ok_or(NotFound {}))?;
             (v).clear();
-            v.clone()
+            v
         })
     })() {
         Ok(value) => value,
         Err(NotFound {}) => Vec::<RawDirItem>::new(),
     };
-    (slab.clone(), entries.clone())
+    (slab, entries)
 }
 
 // pkg/walk/walk.blood:212
@@ -337,10 +337,10 @@ pub fn note_walk_err(
     mut errors: &mut Vec<String>,
     mut path: String,
 ) -> () {
-    if let None = ((*bad).clone()) {
+    if let None = (*bad) {
         (*bad) = Some((path).to_owned());
     };
-    (*errors).push(path.to_owned());
+    (*errors).push(path);
 }
 
 // pkg/walk/walk.blood:252
@@ -411,7 +411,7 @@ pub fn gitfile_paths(mut repo_dir: &[u8], mut ptr_text: &str) -> Option<(Bytes, 
     };
     let mut gitdir: Bytes = resolve_rel_dir_bytes(repo_dir, &(target));
     let mut common_path: Bytes = join_path_bytes(&((gitdir).as_slice()), b"commondir");
-    Some((gitdir.clone(), common_path.clone()))
+    Some((gitdir, common_path))
 }
 
 // pkg/walk/walk.blood:295
@@ -539,7 +539,7 @@ pub fn plan_root_ignores(
             kind: gk,
         });
     };
-    (repo, jobs.clone())
+    (repo, jobs)
 }
 
 // pkg/walk/walk.blood:369
@@ -616,19 +616,19 @@ pub fn push_walk_frame(
     mut prev_repo: bool,
     mut prev_git_floor: usize,
 ) -> () {
-    let mut dir_sep: Bytes = dir.clone();
+    let mut dir_sep: Bytes = dir;
     append_trailing_slash_bytes(&mut (dir_sep));
     let mut rel_len: usize = (rel).len();
-    let mut rel_sep: Bytes = rel.clone();
+    let mut rel_sep: Bytes = rel;
     if (rel_len > 0usize) && ((rel_sep).as_bytes()[(rel_len - 1usize)] != 47u8) {
         (rel_sep).push(47u8);
     };
     ((*core).stack).push(RawFrame {
-        dir_sep: dir_sep.clone(),
-        rel_sep: rel_sep.clone(),
+        dir_sep: dir_sep,
+        rel_sep: rel_sep,
         rel_len: rel_len,
-        slab: slab.clone(),
-        entries: entries.clone(),
+        slab: slab,
+        entries: entries,
         at: 0usize,
         mark: mark,
         depth: depth,
@@ -649,7 +649,7 @@ pub fn classify_root_stat(
             Some(md) => (md > 0usize),
         };
         return if descend {
-            RootAction::PushDir { dir: root.clone() }
+            RootAction::PushDir { dir: root }
         } else {
             RootAction::Skip
         };
@@ -657,9 +657,9 @@ pub fn classify_root_stat(
     let mut name: Bytes = raw_bytes_from_slice(&(leaf_of_bytes(&((root).as_slice()))));
     RootAction::Yield {
         entry: RawEntry {
-            path: root.clone(),
+            path: root,
             rel: Vec::<u8>::new(),
-            name: name.clone(),
+            name: name,
             kind: st.kind,
             depth: 0usize,
         },
@@ -725,19 +725,19 @@ pub fn walk_step_pure(
                             prev_repo: prev_repo,
                             prev_git_floor: prev_git_floor,
                             ..
-                        } = fr.clone();
+                        } = fr;
                         (*repo) = prev_repo;
                         Ignore_rewind(&mut (*ig), mark);
                         Ignore_restore_repo(&mut (*ig), prev_git_floor);
                         if (((*core).free_slabs).len() < 16usize)
                             && ((slab).capacity() <= 65_536usize)
                         {
-                            ((*core).free_slabs).push(slab.clone());
+                            ((*core).free_slabs).push(slab);
                         };
                         if (((*core).free_entries).len() < 16usize)
                             && ((entries).capacity() <= 1024usize)
                         {
-                            ((*core).free_entries).push(entries.clone());
+                            ((*core).free_entries).push(entries);
                         };
                     }
                     Err(NotFound {}) => (),
@@ -832,14 +832,14 @@ pub fn walk_step_pure(
                     );
                 } else {
                     let mut capped: String = lossy_path_bytes(&((path).as_slice()));
-                    note_walk_err(&mut (*bad), &mut (*errors), capped.to_owned());
+                    note_walk_err(&mut (*bad), &mut (*errors), capped);
                 };
             };
             return NextStep::Yield {
                 entry: RawEntry {
-                    path: path.clone(),
-                    rel: child.clone(),
-                    name: name.clone(),
+                    path: path,
+                    rel: child,
+                    name: name,
                     kind: item.kind,
                     depth: depth,
                 },
@@ -867,7 +867,7 @@ pub fn read_ignore_file_fs(mut path: &str) -> IgnoreRead {
         Ok(value) => value,
         Err(IoError { kind: kind, .. }) => Err(kind),
     };
-    match opened.clone() {
+    match opened {
         Ok(fd) => {
             defer!({
                 let _ = std_sys_Fs_close(fd.clone());
@@ -908,7 +908,7 @@ pub fn read_ignore_file_fs(mut path: &str) -> IgnoreRead {
                     };
                 }
             };
-            IgnoreRead::Ok { data: buf.clone() }
+            IgnoreRead::Ok { data: buf }
         }
         Err(kind) => {
             if !(matches!(kind, std_sys_IoKind::Invalid)) {
@@ -920,7 +920,7 @@ pub fn read_ignore_file_fs(mut path: &str) -> IgnoreRead {
                     Err(ReadError::Io(IoError { kind: rk, .. })) => Err(Some(rk)),
                     Err(ReadError::Bad(Malformed { .. })) => Err(None),
                 };
-            match text_res.clone() {
+            match text_res {
                 Ok(s) => {
                     if (s.len() > MAX_IGNORE_FILE_BYTES) {
                         return IgnoreRead::Skipped;
@@ -943,7 +943,7 @@ pub fn read_ignore_file_fs(mut path: &str) -> IgnoreRead {
                     if ((buf).len() > MAX_IGNORE_FILE_BYTES) {
                         return IgnoreRead::Skipped;
                     };
-                    IgnoreRead::Ok { data: buf.clone() }
+                    IgnoreRead::Ok { data: buf }
                 }
             }
         }
@@ -964,7 +964,7 @@ pub fn fs_load_file_tier(
     mut errors: &mut Vec<String>,
 ) -> () {
     let mut s: String = match decode_utf8_line(path) {
-        Some(value) => value.to_owned(),
+        Some(value) => value,
         None => {
             if !(optional) {
                 note_walk_err(&mut (*bad), &mut (*errors), lossy_path_bytes(path));
@@ -973,7 +973,7 @@ pub fn fs_load_file_tier(
         }
     };
     let mut res: ReadFileRes = match read_ignore_file_fs(&(s)) {
-        IgnoreRead::Ok { data: data } => ReadFileRes::Ok { data: data.clone() },
+        IgnoreRead::Ok { data: data } => ReadFileRes::Ok { data: data },
         IgnoreRead::Skipped => ReadFileRes::Skip,
         IgnoreRead::Io { kind: kind } => {
             let mut quiet: bool = ((if quiet_dir && let std_sys_IoKind::IsDir = (kind) {
@@ -1007,7 +1007,7 @@ pub fn fs_load_file_tier(
 // pkg/walk/walk.blood:608
 pub fn fs_read_text_quiet(mut path: &[u8]) -> Option<String> {
     let mut s: String = match decode_utf8_line(path) {
-        Some(value) => value.to_owned(),
+        Some(value) => value,
         None => return None,
     };
     match read_ignore_file_fs(&(s)) {
@@ -1029,7 +1029,7 @@ pub fn git_exclude_path(mut dir: &[u8], mut kind: std_sys_FileKind) -> Option<By
         std_sys_FileKind::File => gitfile_exclude_at(dir, &((git_path).as_slice())),
         std_sys_FileKind::Symlink => {
             let mut s: String = match decode_utf8_line(&((git_path).as_slice())) {
-                Some(value) => value.to_owned(),
+                Some(value) => value,
                 None => return None,
             };
             let mut resolved: Option<(String, std_sys_FileKind)> =
@@ -1042,7 +1042,7 @@ pub fn git_exclude_path(mut dir: &[u8], mut kind: std_sys_FileKind) -> Option<By
                     Ok(value) => value,
                     Err(IoError { .. }) => None,
                 };
-            match resolved.clone() {
+            match resolved {
                 Some(pair) => {
                     if let std_sys_FileKind::Dir = (pair.1) {
                         Some(join_path_bytes((pair.0).as_bytes(), b"info/exclude"))
@@ -1062,11 +1062,11 @@ pub fn git_exclude_path(mut dir: &[u8], mut kind: std_sys_FileKind) -> Option<By
 // pkg/walk/walk.blood:647
 pub fn gitfile_exclude_at(mut repo_dir: &[u8], mut git_file: &[u8]) -> Option<Bytes> {
     let mut ptr: String = match fs_read_text_quiet(git_file) {
-        Some(value) => value.to_owned(),
+        Some(value) => value,
         None => return None,
     };
     let (gitdir, common_path) = match gitfile_paths(repo_dir, &(ptr)) {
-        Some(value) => value.clone(),
+        Some(value) => value,
         None => return None,
     };
     Some(gitfile_exclude_path(
@@ -1181,7 +1181,7 @@ pub fn fs_push_root_ignores(
         fs_ensure_global_ignore(&mut ((*w).core), &((*w).opts.global_ignore));
     };
     for job in (jobs).iter().cloned() {
-        match job.clone() {
+        match job {
             RootIgnoreJob::GitExclude {
                 dir: gd,
                 base: base,
@@ -1376,10 +1376,10 @@ pub fn fs_walk_push(mut w: &mut Walk, mut dir: Bytes, mut rel: Bytes, mut depth:
     };
     push_walk_frame(
         &mut ((*w).core),
-        dir.clone(),
-        rel.clone(),
-        slab.clone(),
-        entries.clone(),
+        dir,
+        rel,
+        slab,
+        entries,
         mark,
         depth,
         prev_repo,
@@ -1402,7 +1402,7 @@ pub fn Walk_next(mut w: &mut Walk) -> Option<Entry> {
     };
     if (((*w).core.pending).len() > 0usize) {
         let mut p: PendingRawDir = ((*w).core.pending).pop().expect("nonempty buffer");
-        fs_walk_push(&mut (*w), p.dir.clone(), p.rel.clone(), p.depth);
+        fs_walk_push(&mut (*w), p.dir, p.rel, p.depth);
     };
     {
         loop {
@@ -1415,7 +1415,7 @@ pub fn Walk_next(mut w: &mut Walk) -> Option<Entry> {
                 &mut ((*w).bad),
                 &mut ((*w).errors),
             ) {
-                NextStep::Yield { entry: entry } => return Some(raw_to_entry(entry.clone())),
+                NextStep::Yield { entry: entry } => return Some(raw_to_entry(entry)),
                 NextStep::NeedRoot => {
                     if ((*w).root_at >= ((*w).opts.roots).len()) {
                         return None;
@@ -1433,10 +1433,10 @@ pub fn Walk_next(mut w: &mut Walk) -> Option<Entry> {
                     };
                     match classify_root_stat(raw_bytes_from_str(&(root)), st, cfg.max_depth) {
                         RootAction::PushDir { dir: dir } => {
-                            fs_walk_push(&mut (*w), dir.clone(), Vec::<u8>::new(), 0usize)
+                            fs_walk_push(&mut (*w), dir, Vec::<u8>::new(), 0usize)
                         }
                         RootAction::Yield { entry: entry } => {
-                            return Some(raw_to_entry(entry.clone()));
+                            return Some(raw_to_entry(entry));
                         }
                         RootAction::Skip => (),
                     };
@@ -1449,7 +1449,7 @@ pub fn Walk_next(mut w: &mut Walk) -> Option<Entry> {
 // pkg/walk/walk.blood:795
 pub fn read_bytes_quiet(mut path: &str) -> Option<Bytes> {
     match read_ignore_file_fs(path) {
-        IgnoreRead::Ok { data: data } => Some(data.clone()),
+        IgnoreRead::Ok { data: data } => Some(data),
         _ => None,
     }
 }
@@ -1464,7 +1464,7 @@ pub fn resolve_global_ignore(mut home: &str, mut xdg_config_home: &str) -> Optio
                     Err(Malformed { .. }) => decode_utf8_lines(&((cfg_raw).as_slice())),
                 };
             if let Some(excl) = (parse_gitconfig_excludes(&(cfg), home)) {
-                return Some(excl.to_owned());
+                return Some(excl);
             };
         };
     };
@@ -1540,7 +1540,7 @@ pub fn parse_gitconfig_excludes(mut text: &str, mut home: &str) -> Option<String
             };
         };
     }
-    found.clone()
+    found
 }
 
 // pkg/walk/walk.blood:852

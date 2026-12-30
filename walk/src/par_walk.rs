@@ -123,7 +123,7 @@ pub fn DirJob_root(
         parent_pin: None,
         known_dev: known_dev,
         pre_own_dsize: pre_own_dsize,
-        path_cstr: pc.clone(),
+        path_cstr: pc,
         leaf_off: end,
         rel_off: end,
         need_own_stat: false,
@@ -202,7 +202,7 @@ pub fn DirJob_child_in(
         parent_pin: None,
         known_dev: known_dev,
         pre_own_dsize: pre_own_dsize,
-        path_cstr: pc.clone(),
+        path_cstr: pc,
         leaf_off: child_leaf_off,
         rel_off: child_rel_off,
         need_own_stat: need_own_stat,
@@ -292,10 +292,10 @@ pub fn StealShared_new(
                 Ok(value) => value,
                 Err(NotFound {}) => break,
             };
-        let _ = (work_ch).send(j.clone());
+        let _ = (work_ch).send(j);
     }
     (
-        work_ch.clone(),
+        work_ch,
         std_sync_Atomic_new(seed_count),
         std_sync_Atomic_new(0u32),
         std_sync_Atomic_new(initial_next_ticket),
@@ -331,12 +331,12 @@ pub fn StealShared_finish(
         StealConfig,
     ),
 ) -> (u32, Vec<DirJob>) {
-    let (work_ch, outstanding, idle_workers, next_ticket, _cfg) = sh.clone();
-    let mut final_tk: u32 = std_sync_Atomic_into_inner(next_ticket.clone());
-    let _ = std_sync_Atomic_into_inner(outstanding.clone());
-    let _ = std_sync_Atomic_into_inner(idle_workers.clone());
-    let mut rem: Vec<DirJob> = std_sync_Channel_into_vec(work_ch.clone());
-    (final_tk, rem.clone())
+    let (work_ch, outstanding, idle_workers, next_ticket, _cfg) = sh;
+    let mut final_tk: u32 = std_sync_Atomic_into_inner(next_ticket);
+    let _ = std_sync_Atomic_into_inner(outstanding);
+    let _ = std_sync_Atomic_into_inner(idle_workers);
+    let mut rem: Vec<DirJob> = std_sync_Channel_into_vec(work_ch);
+    (final_tk, rem)
 }
 
 // pkg/walk/par_walk.blood:229
@@ -370,7 +370,7 @@ pub fn detach_job_pin(mut job: &mut DirJob, mut pins: &std_os_DirPinPool) -> () 
 
 // pkg/walk/par_walk.blood:256
 pub fn unwrap_job_send_err(mut e: std_sync_SendError<DirJob>) -> DirJob {
-    match e.clone() {
+    match e {
         std_sync_SendError::Closed { item: item } => item,
         std_sync_SendError::Full { item: item } => item,
     }
@@ -389,12 +389,12 @@ pub fn send_job_or_leftover(
     mut job_in: DirJob,
     mut leftover: &mut Vec<DirJob>,
 ) -> () {
-    let mut dj: DirJob = job_in.clone();
+    let mut dj: DirJob = job_in;
     detach_job_pin(&mut (dj), &(*pins));
-    if let Err(e) = (((*sh).0).send(dj.clone())) {
+    if let Err(e) = (((*sh).0).send(dj)) {
         dj = unwrap_job_send_err(e);
         detach_job_pin(&mut (dj), &(*pins));
-        (*leftover).push(dj.clone());
+        (*leftover).push(dj);
         let _ = ((*sh).1).fetch_sub(1usize, std_sync_Ordering::AcqRel);
     };
 }
@@ -427,7 +427,7 @@ pub fn donate_half_from_worker(
             Ok(value) => value,
             Err(NotFound {}) => break,
         };
-        ((*w).keep_scratch).push(kj.clone());
+        ((*w).keep_scratch).push(kj);
     }
     while (((*w).local_stack).len() > 0usize) {
         let mut dj: DirJob = match (|| -> Result<_, NotFound> {
@@ -436,7 +436,7 @@ pub fn donate_half_from_worker(
             Ok(value) => value,
             Err(NotFound {}) => break,
         };
-        send_job_or_leftover(&(*sh), &((*w).pins), dj.clone(), &mut ((*w).leftover));
+        send_job_or_leftover(&(*sh), &((*w).pins), dj, &mut ((*w).leftover));
     }
     while (((*w).keep_scratch).len() > 0usize) {
         let mut kj: DirJob = match (|| -> Result<_, NotFound> {
@@ -445,7 +445,7 @@ pub fn donate_half_from_worker(
             Ok(value) => value,
             Err(NotFound {}) => break,
         };
-        ((*w).local_stack).push(kj.clone());
+        ((*w).local_stack).push(kj);
     }
 }
 
@@ -463,18 +463,18 @@ pub fn StealWorker_next_job(
     mut before_wait: &dyn Fn(),
 ) -> Option<ActiveDirJob> {
     if ((*sh).4.deadline_ns != 0usize) && (std_perf_now_ns() >= (*sh).4.deadline_ns) {
-        match cur_active.clone() {
+        match cur_active {
             Some(aj) => {
                 let ActiveDirJob {
                     job: mut job,
                     parent_dir: parent_dir,
-                } = aj.clone();
-                match parent_dir.clone() {
-                    Some(d) => std_os_DirFd_close_quiet(d.clone()),
+                } = aj;
+                match parent_dir {
+                    Some(d) => std_os_DirFd_close_quiet(d),
                     None => (),
                 };
                 detach_job_pin(&mut (job), &((*w).pins));
-                ((*w).leftover).push(job.clone());
+                ((*w).leftover).push(job);
                 let _ = ((*sh).1).fetch_sub(1usize, std_sync_Ordering::AcqRel);
             }
             None => (),
@@ -487,15 +487,15 @@ pub fn StealWorker_next_job(
                 Err(NotFound {}) => break,
             };
             detach_job_pin(&mut (lj), &((*w).pins));
-            ((*w).leftover).push(lj.clone());
+            ((*w).leftover).push(lj);
             let _ = ((*sh).1).fetch_sub(1usize, std_sync_Ordering::AcqRel);
         }
         ((*sh).0).close();
         return None;
     };
     donate_half_from_worker(&(*sh), &mut (*w));
-    match cur_active.clone() {
-        Some(aj) => return Some(aj.clone()),
+    match cur_active {
+        Some(aj) => return Some(aj),
         None => (),
     };
     if (((*w).local_stack).len() > 0usize) {
@@ -505,9 +505,9 @@ pub fn StealWorker_next_job(
             Ok(value) => value,
             Err(NotFound {}) => None,
         };
-        if let Some(lj) = (local_pop.clone()) {
+        if let Some(lj) = (local_pop) {
             return Some(ActiveDirJob {
-                job: lj.clone(),
+                job: lj,
                 parent_dir: None,
             });
         };
@@ -524,9 +524,9 @@ pub fn StealWorker_next_job(
     if ((*sh).4.workers > 1usize) {
         let _ = ((*sh).2).fetch_sub(1u32, std_sync_Ordering::AcqRel);
     };
-    match recv_res.clone() {
+    match recv_res {
         Some(j) => Some(ActiveDirJob {
-            job: j.clone(),
+            job: j,
             parent_dir: None,
         }),
         None => None,
@@ -567,7 +567,7 @@ pub fn StealWorker_dispatch_children(
 ) -> (bool, Option<ActiveDirJob>) {
     let mut m: usize = (*child_jobs).len();
     if (m == 0usize) {
-        std_os_DirFd_close_quiet(dir.clone());
+        std_os_DirFd_close_quiet(dir);
         return (StealWorker_finish_failed_dir(&(*sh)), None);
     };
     if (m == 1usize) {
@@ -576,15 +576,15 @@ pub fn StealWorker_dispatch_children(
         })() {
             Ok(value) => value,
             Err(NotFound {}) => {
-                std_os_DirFd_close_quiet(dir.clone());
+                std_os_DirFd_close_quiet(dir);
                 return (StealWorker_finish_failed_dir(&(*sh)), None);
             }
         };
         return (
             false,
             Some(ActiveDirJob {
-                job: only.clone(),
-                parent_dir: Some(dir.clone()),
+                job: only,
+                parent_dir: Some(dir),
             }),
         );
     };
@@ -593,7 +593,7 @@ pub fn StealWorker_dispatch_children(
         match (|| -> Result<_, NotFound> { Ok({ ((*child_jobs).pop().ok_or(NotFound {}))? }) })() {
             Ok(value) => value,
             Err(NotFound {}) => {
-                std_os_DirFd_close_quiet(dir.clone());
+                std_os_DirFd_close_quiet(dir);
                 return (false, None);
             }
         };
@@ -608,13 +608,13 @@ pub fn StealWorker_dispatch_children(
                     Ok(value) => value,
                     Err(NotFound {}) => break,
                 };
-                send_job_or_leftover(&(*sh), &((*w).pins), cj.clone(), &mut ((*w).leftover));
+                send_job_or_leftover(&(*sh), &((*w).pins), cj, &mut ((*w).leftover));
             }
             return (
                 false,
                 Some(ActiveDirJob {
-                    job: self_job.clone(),
-                    parent_dir: Some(dir.clone()),
+                    job: self_job,
+                    parent_dir: Some(dir),
                 }),
             );
         };
@@ -629,14 +629,14 @@ pub fn StealWorker_dispatch_children(
                     Ok(value) => value,
                     Err(NotFound {}) => break,
                 };
-                send_job_or_leftover(&(*sh), &((*w).pins), cj.clone(), &mut ((*w).leftover));
+                send_job_or_leftover(&(*sh), &((*w).pins), cj, &mut ((*w).leftover));
             }
             if ((*child_jobs).len() == 0usize) {
                 return (
                     false,
                     Some(ActiveDirJob {
-                        job: self_job.clone(),
-                        parent_dir: Some(dir.clone()),
+                        job: self_job,
+                        parent_dir: Some(dir),
                     }),
                 );
             };
@@ -644,7 +644,7 @@ pub fn StealWorker_dispatch_children(
     };
     if ((*w).pin_budget > 0u32) && (((*w).pins).pinned_count() < (*w).pin_budget) {
         let mut need_refs: u32 = (((*child_jobs).len() as u32) + 1u32);
-        let mut pin_opt: Option<std_os_DirPin> = ((*w).pins).pin_or_close(dir.clone(), need_refs);
+        let mut pin_opt: Option<std_os_DirPin> = ((*w).pins).pin_or_close(dir, need_refs);
         if let Some(pin) = (pin_opt) {
             for i in 0..(*child_jobs).len() {
                 ((*child_jobs)[i]).parent_pin = Some(pin);
@@ -659,12 +659,12 @@ pub fn StealWorker_dispatch_children(
                 Ok(value) => value,
                 Err(NotFound {}) => break,
             };
-            ((*w).local_stack).push(cj.clone());
+            ((*w).local_stack).push(cj);
         }
         return (
             false,
             Some(ActiveDirJob {
-                job: self_job.clone(),
+                job: self_job,
                 parent_dir: None,
             }),
         );
@@ -677,13 +677,13 @@ pub fn StealWorker_dispatch_children(
             Ok(value) => value,
             Err(NotFound {}) => break,
         };
-        ((*w).local_stack).push(cj.clone());
+        ((*w).local_stack).push(cj);
     }
     (
         false,
         Some(ActiveDirJob {
-            job: self_job.clone(),
-            parent_dir: Some(dir.clone()),
+            job: self_job,
+            parent_dir: Some(dir),
         }),
     )
 }
@@ -696,22 +696,22 @@ pub fn StealWorker_close(mut w: StealWorker, mut cur_active: Option<ActiveDirJob
         local_stack: ls0,
         leftover: lo0,
         keep_scratch: keep_scratch,
-    } = w.clone();
-    let _ = keep_scratch.clone();
-    let mut local_stack: Vec<DirJob> = ls0.clone();
-    let mut leftover: Vec<DirJob> = lo0.clone();
-    match cur_active.clone() {
+    } = w;
+    let _ = keep_scratch;
+    let mut local_stack: Vec<DirJob> = ls0;
+    let mut leftover: Vec<DirJob> = lo0;
+    match cur_active {
         Some(oa) => {
             let ActiveDirJob {
                 job: mut oj,
                 parent_dir: op,
-            } = oa.clone();
-            match op.clone() {
-                Some(od) => std_os_DirFd_close_quiet(od.clone()),
+            } = oa;
+            match op {
+                Some(od) => std_os_DirFd_close_quiet(od),
                 None => (),
             };
             detach_job_pin(&mut (oj), &(pins));
-            (leftover).push(oj.clone());
+            (leftover).push(oj);
         }
         None => (),
     };
@@ -723,7 +723,7 @@ pub fn StealWorker_close(mut w: StealWorker, mut cur_active: Option<ActiveDirJob
             Err(NotFound {}) => break,
         };
         detach_job_pin(&mut (lj), &(pins));
-        (leftover).push(lj.clone());
+        (leftover).push(lj);
     }
     for i in 0..(leftover).len() {
         if let Some(pin) = (((leftover)[i]).parent_pin) {
@@ -731,8 +731,8 @@ pub fn StealWorker_close(mut w: StealWorker, mut cur_active: Option<ActiveDirJob
             ((leftover)[i]).parent_pin = None;
         };
     }
-    std_os_DirPinPool_close(pins.clone());
-    leftover.clone()
+    std_os_DirPinPool_close(pins);
+    leftover
 }
 
 // pkg/walk/par_walk.blood:478
@@ -785,8 +785,8 @@ pub fn build_root_ignore_with_tool_options(
         &mut (*errors),
     );
     RootIgnore {
-        root: root.clone(),
-        global: global.clone(),
+        root: root,
+        global: global,
         custom: Ignore_empty(),
         in_repo: in_repo,
         custom_on: !(iopts.no_ignore_files),
@@ -916,7 +916,7 @@ pub fn extend_dir_ignore_with_tool_options(
     );
     let mut has_new: bool = Ignore_has_any_rules(&(sub));
     if has_new {
-        ((*dig).ig_slot).push(sub.clone());
+        ((*dig).ig_slot).push(sub);
     };
     ((has_new || ((*dig).in_repo != prev_repo)) || ((*dig).hide_root_git != prev_hide))
 }
@@ -1071,7 +1071,7 @@ pub fn DigBank_release(mut bank: &mut DigBank, mut dig_id: usize) -> () {
 
 // pkg/walk/par_walk.blood:701
 pub fn DigBank_publish(mut bank: &mut DigBank, mut dig: DirIgnore, mut init_refs: usize) -> usize {
-    bank_publish(&mut (*bank), dig.clone(), init_refs, 0usize)
+    bank_publish(&mut (*bank), dig, init_refs, 0usize)
 }
 
 // pkg/walk/par_walk.blood:712
@@ -1085,13 +1085,13 @@ pub fn publish_and_release_dig(
         release_dig(&(*dig_mx), old_dig_id);
         return 0usize;
     };
-    let mut slot: Option<DirIgnore> = Some(dig.clone());
+    let mut slot: Option<DirIgnore> = Some(dig);
     (*dig_mx).with(|bank| {
         let mut d: DirIgnore = match std::mem::replace(&mut (slot), None) {
             Some(v) => v,
             None => DirIgnore_root(false),
         };
-        bank_publish(&mut (*bank), d.clone(), init_refs, old_dig_id)
+        bank_publish(&mut (*bank), d, init_refs, old_dig_id)
     })
 }
 
@@ -1108,20 +1108,20 @@ pub fn bank_publish(
     if (init_refs == 0usize) {
         return 0usize;
     };
-    let mut d: DirIgnore = dig.clone();
+    let mut d: DirIgnore = dig;
     let mut _gen: usize = ((*bank).next_gen & 0xffff_ffffusize);
     let mut next: usize = ((_gen + 1usize) & 0xffff_ffffusize);
     (*bank).next_gen = if (next == 0usize) { 1usize } else { next };
     let mut idx: usize = match (((*bank).free_slots).pop().ok_or(NotFound {})) {
         Ok(free_idx) => {
-            ((*bank).slots)[free_idx] = d.clone();
+            ((*bank).slots)[free_idx] = d;
             ((*bank).refs)[free_idx] = init_refs;
             ((*bank).gens)[free_idx] = _gen;
             free_idx
         }
         Err(NotFound {}) => {
             let mut n: usize = ((*bank).slots).len();
-            ((*bank).slots).push(d.clone());
+            ((*bank).slots).push(d);
             ((*bank).refs).push(init_refs);
             ((*bank).gens).push(_gen);
             n
@@ -1136,7 +1136,7 @@ pub fn publish_dig(
     mut dig: DirIgnore,
     mut init_refs: usize,
 ) -> usize {
-    publish_and_release_dig(&(*dig_mx), dig.clone(), init_refs, 0usize)
+    publish_and_release_dig(&(*dig_mx), dig, init_refs, 0usize)
 }
 
 // pkg/walk/par_walk.blood:773

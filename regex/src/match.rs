@@ -152,11 +152,11 @@ pub fn Matcher_compile(mut pattern: &str, mut options: CompileOptions) -> Result
             } else {
                 pat_ascii_word()
             };
-            (word_matcher(parsed.clone(), ws.clone(), options.budget))?
+            (word_matcher(parsed, ws, options.budget))?
         } else {
             (matcher_from_parsed(&(parsed), WB_NONE, false, options.budget))?
         };
-        apply_longest(m.clone(), options.longest)
+        apply_longest(m, options.longest)
     })
 }
 
@@ -192,11 +192,11 @@ pub fn Matcher_compile_with_unicode(
             } else {
                 pat_ascii_word()
             };
-            (word_matcher(parsed.clone(), ws.clone(), options.budget))?
+            (word_matcher(parsed, ws, options.budget))?
         } else {
             (matcher_from_parsed(&(parsed), WB_NONE, false, options.budget))?
         };
-        apply_longest(m.clone(), options.longest)
+        apply_longest(m, options.longest)
     })
 }
 
@@ -236,12 +236,12 @@ pub fn Matcher_from_parsed(
                         why: format!("a pattern may name at most {} distinct atoms", max_atoms),
                     });
                 };
-                (word_matcher((*parsed).clone(), ws.clone(), options.budget))?
+                (word_matcher((*parsed).clone(), ws, options.budget))?
             }
         } else {
             (matcher_from_parsed(&(*parsed), WB_NONE, false, options.budget))?
         };
-        apply_longest(m.clone(), options.longest)
+        apply_longest(m, options.longest)
     })
 }
 
@@ -251,7 +251,7 @@ pub fn apply_longest(mut m: Matcher, mut longest: bool) -> Matcher {
         m.longest = true;
         m.prog.longest = true;
     };
-    m.clone()
+    m
 }
 
 // pkg/regex/match.blood:272
@@ -280,7 +280,7 @@ pub fn word_matcher(
         };
         let mut wid: usize = find_word_set(&(parsed.sets), &(ws));
         if (wid == (parsed.sets).len()) {
-            (parsed.sets).push(ws.clone());
+            (parsed.sets).push(ws);
         };
         let mut max_atoms: usize = pat_max_atoms(budget);
         if ((parsed.sets).len() > max_atoms) {
@@ -305,7 +305,7 @@ pub fn pat_has_not_boundary(mut parts: &Vec<Part>) -> bool {
         if let Part::WordBound {
             kind: WordBoundKind::NotBoundary,
             ..
-        } = ((*parts)[i].clone())
+        } = ((*parts)[i])
         {
             return true;
         };
@@ -371,9 +371,9 @@ pub fn matcher_from_parsed(
                 extra_wb,
                 prefilter,
                 plan.inner,
-                tex.clone(),
+                tex,
                 pike_cap,
-                wide.clone(),
+                wide,
             ))?);
         };
         let mut over_nfa: bool = ((matches!(budget, BudgetMode::Runtime))
@@ -389,9 +389,9 @@ pub fn matcher_from_parsed(
             pat_partition_mode(&((*parsed).sets), &mut (sig), words, (*parsed).raw_ill);
         let mut pieces: Vec<Piece> = pat_compact(
             &(if (*parsed).raw_ill {
-                split.clone()
+                split
             } else {
-                pat_coalesce_surrogates(split.clone())
+                pat_coalesce_surrogates(split)
             }),
             &mut (sig),
             words,
@@ -412,9 +412,9 @@ pub fn matcher_from_parsed(
                     extra_wb,
                     prefilter,
                     plan.inner,
-                    tex.clone(),
+                    tex,
                     pike_cap,
-                    wide.clone(),
+                    wide,
                 ))?);
             };
             return Err(Refused {
@@ -435,8 +435,8 @@ pub fn matcher_from_parsed(
             counted_program(&(*parsed), &(masks))
         };
         if (use_pike || matches!(counted, Some(_))) {
-            let mut prog = match counted.clone() {
-                Some(run) => run.clone(),
+            let mut prog = match counted {
+                Some(run) => run,
                 None => {
                     (pike_compile_prog_with_cap(
                         &(*parsed),
@@ -446,7 +446,7 @@ pub fn matcher_from_parsed(
                         wrap_word,
                         word_uni,
                         plan.inner,
-                        tex.teddy.clone(),
+                        tex.teddy,
                         teddy_full,
                         pike_cap,
                     ))?
@@ -464,7 +464,7 @@ pub fn matcher_from_parsed(
                 next: Vec::<u16>::new(),
                 accepts: Vec::<usize>::new(),
                 inv: Vec::<usize>::new(),
-                alphabet: alphabet.clone(),
+                alphabet: alphabet,
                 anchored: (*parsed).anchored,
                 fwd: match_no_dfa(),
                 un: match_no_dfa(),
@@ -475,7 +475,7 @@ pub fn matcher_from_parsed(
                 teddy: None,
                 teddy_full: false,
                 prefilter: prefilter,
-                wide: wide.clone(),
+                wide: wide,
                 word_mask: word_mask,
                 word_start: 1,
                 prog: prog,
@@ -488,7 +488,7 @@ pub fn matcher_from_parsed(
                 longest: false,
             });
         };
-        let mut teddy_opt: Option<Teddy> = tex.teddy.clone();
+        let mut teddy_opt: Option<Teddy> = tex.teddy;
         let mut prog: PikeProg = (pike_compile_prog_with_cap(
             &(*parsed),
             &(masks),
@@ -563,7 +563,7 @@ pub fn matcher_from_parsed(
         let mut why: String = node_over(&(n));
         if (why.len() > 0) {
             if let BudgetMode::Runtime = (budget) {
-                prog.teddy = teddy_opt.clone();
+                prog.teddy = teddy_opt;
                 prog.teddy_full = teddy_full;
                 return Ok(Matcher {
                     stride: count,
@@ -584,7 +584,7 @@ pub fn matcher_from_parsed(
                     wide: None,
                     word_mask: word_mask,
                     word_start: 1,
-                    prog: prog.clone(),
+                    prog: prog,
                     use_pike: true,
                     wrap_word: wrap_word,
                     ill_prev_word: ill_prev_word,
@@ -597,7 +597,7 @@ pub fn matcher_from_parsed(
             return Err(Refused {
                 from: 0,
                 to: tlen,
-                why: why.to_owned(),
+                why: why,
             });
         };
         let mut full: bool = false;
@@ -626,7 +626,7 @@ pub fn matcher_from_parsed(
                 next: Vec::<u16>::new(),
                 accepts: Vec::<usize>::new(),
                 inv: Vec::<usize>::new(),
-                alphabet: alphabet.clone(),
+                alphabet: alphabet,
                 anchored: false,
                 fwd: match_no_dfa(),
                 un: match_no_dfa(),
@@ -634,13 +634,13 @@ pub fn matcher_from_parsed(
                 skip: SkipKind::None,
                 lead: LeadSkip::None,
                 inner: InnerSkip::None,
-                teddy: teddy_opt.clone(),
+                teddy: teddy_opt,
                 teddy_full: true,
                 prefilter: prefilter,
                 wide: None,
                 word_mask: word_mask,
                 word_start: 1,
-                prog: prog.clone(),
+                prog: prog,
                 use_pike: false,
                 wrap_word: wrap_word,
                 ill_prev_word: ill_prev_word,
@@ -651,7 +651,7 @@ pub fn matcher_from_parsed(
             });
         };
         if (blow || full) && (matches!(budget, BudgetMode::Runtime)) {
-            prog.teddy = teddy_opt.clone();
+            prog.teddy = teddy_opt;
             prog.teddy_full = teddy_full;
             return Ok(Matcher {
                 stride: count,
@@ -672,7 +672,7 @@ pub fn matcher_from_parsed(
                 wide: None,
                 word_mask: word_mask,
                 word_start: 1,
-                prog: prog.clone(),
+                prog: prog,
                 use_pike: true,
                 wrap_word: wrap_word,
                 ill_prev_word: ill_prev_word,
@@ -783,24 +783,24 @@ pub fn matcher_from_parsed(
         };
         Matcher {
             stride: m.stride,
-            next: m.next.clone(),
-            accepts: m.accepts.clone(),
-            inv: m.inv.clone(),
-            alphabet: alphabet.clone(),
+            next: m.next,
+            accepts: m.accepts,
+            inv: m.inv,
+            alphabet: alphabet,
             anchored: (*parsed).anchored,
-            fwd: fwd.clone(),
-            un: un.clone(),
+            fwd: fwd,
+            un: un,
             fast: fast,
             skip: skip,
             lead: lead,
             inner: inner,
-            teddy: teddy_opt.clone(),
+            teddy: teddy_opt,
             teddy_full: teddy_full,
             prefilter: prefilter,
             wide: None,
             word_mask: word_mask,
             word_start: word_start,
-            prog: prog.clone(),
+            prog: prog,
             use_pike: false,
             wrap_word: wrap_word,
             ill_prev_word: ill_prev_word,
@@ -825,7 +825,7 @@ pub fn byte_matcher(
     Ok({
         let mut atoms: Vec<Set> = Vec::<Set>::new();
         let mut wrap_word = (extra_wb != WB_NONE);
-        let mut word_edges = (if wrap_word && let Some(_) = (wide.clone()) {
+        let mut word_edges = (if wrap_word && let Some(_) = (wide) {
             true
         } else {
             false
@@ -851,7 +851,7 @@ pub fn byte_matcher(
             wrap_word,
             word_uni,
             inner,
-            tex.teddy.clone(),
+            tex.teddy,
             tex.full,
             cap,
         ))?;
@@ -872,10 +872,10 @@ pub fn byte_matcher(
             teddy: None,
             teddy_full: false,
             prefilter: prefilter,
-            wide: wide.clone(),
+            wide: wide,
             word_mask: word_mask,
             word_start: 1,
-            prog: prog.clone(),
+            prog: prog,
             use_pike: !(direct),
             wrap_word: wrap_word,
             ill_prev_word: word_uni,
@@ -937,8 +937,8 @@ pub fn match_flat(mut m: &Matcher, mut classes: usize, mut fast: &mut bool) -> D
     }
     (*fast) = true;
     Dfa {
-        trans: trans.clone(),
-        accepts: accepts.clone(),
+        trans: trans,
+        accepts: accepts,
         inv: ((*m).inv).clone(),
         shift: shift,
         direct: Vec::<u16>::new(),
@@ -993,7 +993,7 @@ pub fn match_build_direct(
         }
         s = (s + 1usize);
     }
-    direct.clone()
+    direct
 }
 
 // pkg/regex/match.blood:588
@@ -1101,7 +1101,7 @@ pub fn match_unanchored(
     let mut dfa: Dfa = match_flat(&(m), classes, &mut (ok));
     if ok {
         (*out_states) = (m.accepts).len();
-        dfa.clone()
+        dfa
     } else {
         (*fast) = false;
         match_no_dfa()
@@ -1358,9 +1358,9 @@ pub fn match_dfa(
     }
     Matcher {
         stride: eof,
-        next: next.clone(),
-        accepts: accepts.clone(),
-        inv: inv.clone(),
+        next: next,
+        accepts: accepts,
+        inv: inv,
         alphabet: Alphabet {
             ascii: [0u8; 128],
             pages: Vec::<u16>::new(),
@@ -1441,7 +1441,7 @@ pub fn node_accepts(mut n: &Nfa, mut inv_out: &mut Vec<u8>, mut settled: &mut bo
             break;
         };
     }
-    mask.clone()
+    mask
 }
 
 // pkg/regex/match.blood:872
@@ -1613,5 +1613,5 @@ pub fn match_hex(mut b: usize) -> String {
 pub fn match_bytes(mut s: &str) -> Vec<u8> {
     let mut b: Vec<u8> = vec![0; (*s).len()];
     (b).copy_from_str(0, s.to_owned(), 0, (*s).len());
-    b.clone()
+    b
 }

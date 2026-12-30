@@ -400,19 +400,19 @@ pub fn aho_build_fold(mut needles: &Vec<String>, mut fold: bool) -> Option<AhoCo
     let mut first_nib_ok: bool =
         (((nib_ok && (nib_cnt >= 1usize)) && (nib_cnt <= 32usize)) && (nib_freq <= 1200usize));
     Some(AhoCorasick {
-        nodes: nodes.clone(),
-        depth: depth.clone(),
-        edges: edges.clone(),
-        outs: outs.clone(),
-        first: first.clone(),
+        nodes: nodes,
+        depth: depth,
+        edges: edges,
+        outs: outs,
+        first: first,
         min_len: min_len,
         first_n: first_n,
         first_bytes: first_bytes,
         first_nib_ok: first_nib_ok,
         first_nib_lo: first_nib_lo,
         fold: fold,
-        dense_row: dense_row.clone(),
-        dense: dense.clone(),
+        dense_row: dense_row,
+        dense: dense,
     })
 }
 

@@ -987,12 +987,12 @@ pub fn search_at(mut m: &Matcher, mut d: &[u8], mut from: usize, mut raw: bool) 
         return None;
     };
     if !((*m).anchored)
-        && let Some(ac) = ((*m).wide.clone())
+        && let Some(ac) = ((*m).wide.as_ref())
     {
         return AhoCorasick_find_at_mode(&(ac), &(*m), d, start, (*m).longest);
     };
     if !((*m).anchored) && !((*m).use_pike) {
-        if let Some(td) = ((*m).teddy.clone()) {
+        if let Some(td) = ((*m).teddy.as_ref()) {
             if (*m).teddy_full {
                 return match Teddy_find_longest_at(&(td), d, start) {
                     Some(mm) => Some(Span {

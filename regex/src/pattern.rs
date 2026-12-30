@@ -167,14 +167,14 @@ pub fn pat_partition_mode(
                 };
             }
         };
-        let mut tmp_p: Vec<Piece> = pieces.clone();
-        pieces = out.clone();
-        out = tmp_p.clone();
+        let mut tmp_p: Vec<Piece> = pieces;
+        pieces = out;
+        out = tmp_p;
         if (n_classes >= PAT_CLASSES) {
             let mut joined: Vec<Piece> = if keep_surrogates {
-                pieces.clone()
+                pieces
             } else {
-                pat_coalesce_surrogates(pieces.clone())
+                pat_coalesce_surrogates(pieces)
             };
             pieces = pat_compact(&(joined), &mut (*sig), words);
             if (((*sig).len() / words) >= PAT_CLASSES) {
@@ -182,7 +182,7 @@ pub fn pat_partition_mode(
             };
         };
     }
-    pieces.clone()
+    pieces
 }
 
 // pkg/regex/pattern.blood:149
@@ -201,7 +201,7 @@ pub fn pat_coalesce_surrogates(mut pieces: Vec<Piece>) -> Vec<Piece> {
         { false }
     };
     if !(found) {
-        return pieces.clone();
+        return pieces;
     };
     let mut out: Vec<Piece> = Vec::<Piece>::new();
     for i in 0..(pieces).len() {
@@ -220,7 +220,7 @@ pub fn pat_coalesce_surrogates(mut pieces: Vec<Piece>) -> Vec<Piece> {
             pat_push_piece(&mut (out), sur_hi, p.hi, p.class);
         };
     }
-    out.clone()
+    out
 }
 
 // pkg/regex/pattern.blood:175
@@ -283,8 +283,8 @@ pub fn pat_compact(
             (next).push((*sig)[(base + w)]);
         }
     }
-    (*sig) = next.clone();
-    out.clone()
+    (*sig) = next;
+    out
 }
 
 // pkg/regex/pattern.blood:218
@@ -302,14 +302,14 @@ pub fn pat_masks(mut sig: &Vec<usize>, mut words: usize, mut atoms: usize) -> Ve
         }
         (masks).push(mask);
     }
-    masks.clone()
+    masks
 }
 
 // pkg/regex/pattern.blood:241
 pub fn pat_alphabet_mode(mut pieces: &Vec<Piece>, mut raw_ill: bool) -> Alphabet {
     let mut a: Alphabet = pat_alphabet(&(*pieces));
     a.raw_ill = raw_ill;
-    a.clone()
+    a
 }
 
 // pkg/regex/pattern.blood:247
@@ -443,8 +443,8 @@ pub fn pat_alphabet_pages(mut pieces: &Vec<Piece>, mut ascii: [u8; 128]) -> Alph
     }
     Alphabet {
         ascii: ascii,
-        pages: pages.clone(),
-        cells: cells.clone(),
+        pages: pages,
+        cells: cells,
         raw_ill: false,
     }
 }
@@ -736,7 +736,7 @@ pub fn pat_lower(
         } => {
             let mut mask: usize = 0;
             if is_possessive {
-                match (*parts)[body].clone() {
+                match (*parts)[body] {
                     Part::Sym { set: set } => mask = (*masks)[set],
                     _ => mask = 0,
                 };
@@ -744,7 +744,7 @@ pub fn pat_lower(
             if (mask != 0) {
                 possessive(&mut (*n), mask, min, max, to)
             } else if (max == usize::MAX) {
-                let mut q: usize = match (*parts)[body].clone() {
+                let mut q: usize = match (*parts)[body] {
                     Part::Sym { set: set } => star_shared(&mut (*n), (*masks)[set], to, lazy),
                     _ => {
                         let mut r: Repeat = open_repeat(&mut (*n), to);
@@ -835,7 +835,7 @@ pub fn pat_start_half_unicode(mut parts: &Vec<Part>, mut sets: &Vec<Set>) -> boo
         if let Part::WordBound {
             set: set,
             kind: kind,
-        } = ((*parts)[i].clone())
+        } = ((*parts)[i])
         {
             if let WordBoundKind::StartHalf = (kind) {
                 let mut s: Set = (*sets)[set].clone();
@@ -852,7 +852,7 @@ pub fn pat_start_half_unicode(mut parts: &Vec<Part>, mut sets: &Vec<Set>) -> boo
 pub fn pat_wb_set(mut parts: &Vec<Part>) -> usize {
     let mut found: usize = WB_NONE;
     for i in 0..(*parts).len() {
-        if let Part::WordBound { set: set, kind: _ } = ((*parts)[i].clone()) {
+        if let Part::WordBound { set: set, kind: _ } = ((*parts)[i]) {
             if (found == WB_NONE) {
                 found = set;
             } else if (found != set) {
@@ -1054,7 +1054,7 @@ pub fn pat_lower_wb(
         } => {
             let mut pm: usize = 0;
             if is_pos {
-                if let Part::Sym { set: set } = ((*parts)[body].clone()) {
+                if let Part::Sym { set: set } = ((*parts)[body]) {
                     pm = (*masks)[set];
                 };
             };
@@ -1197,7 +1197,7 @@ pub fn pattern_from_parsed(mut text: &str, mut parsed: &Parsed) -> Result<Compil
         let mut words: usize = pat_sig_words(((*parsed).sets).len());
         let mut sig: Vec<usize> = vec![0; words];
         let mut split: Vec<Piece> = pat_partition(&((*parsed).sets), &mut (sig), words);
-        let mut joined: Vec<Piece> = pat_coalesce_surrogates(split.clone());
+        let mut joined: Vec<Piece> = pat_coalesce_surrogates(split);
         let mut pieces: Vec<Piece> = pat_compact(&(joined), &mut (sig), words);
         let mut count: usize = ((sig).len() / words);
         if ((count + 1) > PAT_CLASSES) {
@@ -1230,14 +1230,14 @@ pub fn pattern_from_parsed(mut text: &str, mut parsed: &Parsed) -> Result<Compil
         );
         match compile(&(n), start, &(reps)) {
             Build::Ready { table: table } => Compiled {
-                table: table.clone(),
-                alphabet: alphabet.clone(),
+                table: table,
+                alphabet: alphabet,
             },
             Build::Refused { reason: reason } => {
                 return Err(Refused {
                     from: 0,
                     to: (*text).len(),
-                    why: reason.to_owned(),
+                    why: reason,
                 });
             }
         }

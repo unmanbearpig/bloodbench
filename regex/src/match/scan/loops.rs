@@ -233,7 +233,7 @@ pub fn match_run_anchored(mut m: &Matcher, mut d: &[u8]) -> bool {
 
 // pkg/regex/match/scan/loops.blood:124
 pub fn match_run_unanchored(mut m: &Matcher, mut d: &[u8], mut from: usize) -> bool {
-    if let Some(td) = ((*m).teddy.clone()) {
+    if let Some(td) = ((*m).teddy.as_ref()) {
         return matches!(
             match_un_teddy(&(*m), &(td), d, from, true),
             FwdStep::Match { value: _ }

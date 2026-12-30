@@ -601,11 +601,11 @@ pub fn teddy_build_flat(
         fold: fold,
         count: count,
         min_len: min_len,
-        blob: blob.clone(),
-        off: off.clone(),
-        len: len.clone(),
+        blob: blob,
+        off: off,
+        len: len,
         first_off: first_off,
-        first_idx: first_idx.clone(),
+        first_idx: first_idx,
         first_mask: first_mask,
     })
 }

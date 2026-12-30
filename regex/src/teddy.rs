@@ -127,14 +127,7 @@ pub fn Teddy_from_strs(mut needles: &[String], mut ascii_case_insensitive: bool)
             return None;
         };
     }
-    teddy_build_flat(
-        n,
-        min_len,
-        ascii_case_insensitive,
-        blob.clone(),
-        off.clone(),
-        len.clone(),
-    )
+    teddy_build_flat(n, min_len, ascii_case_insensitive, blob, off, len)
 }
 
 // pkg/regex/teddy.blood:118
@@ -159,14 +152,7 @@ pub fn Teddy_from_bytes(mut needles: &[Bytes], mut ascii_case_insensitive: bool)
             return None;
         };
     }
-    teddy_build_flat(
-        n,
-        min_len,
-        ascii_case_insensitive,
-        blob.clone(),
-        off.clone(),
-        len.clone(),
-    )
+    teddy_build_flat(n, min_len, ascii_case_insensitive, blob, off, len)
 }
 
 // pkg/regex/teddy.blood:134
@@ -194,14 +180,7 @@ pub fn Teddy_from_vecs(
             return None;
         };
     }
-    teddy_build_flat(
-        n,
-        min_len,
-        ascii_case_insensitive,
-        blob.clone(),
-        off.clone(),
-        len.clone(),
-    )
+    teddy_build_flat(n, min_len, ascii_case_insensitive, blob, off, len)
 }
 
 // pkg/regex/teddy.blood:150
@@ -309,7 +288,7 @@ pub fn Teddy_find_all(mut t: &Teddy, mut haystack: &[u8]) -> Vec<MultiMatch> {
             None => break,
         };
     }
-    out.clone()
+    out
 }
 
 // pkg/regex/teddy.blood:236
@@ -325,5 +304,5 @@ pub fn Teddy_find_all_longest(mut t: &Teddy, mut haystack: &[u8]) -> Vec<MultiMa
             None => break,
         };
     }
-    out.clone()
+    out
 }

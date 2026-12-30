@@ -13,7 +13,7 @@ pub fn bank_publish(
     mut dig: walk_DirIgnore,
     mut init_refs: usize,
 ) -> usize {
-    walk_DigBank_publish(&mut (*bank), dig.clone(), init_refs)
+    walk_DigBank_publish(&mut (*bank), dig, init_refs)
 }
 
 // apps/bgrep/walk/par.blood:19
@@ -30,7 +30,7 @@ pub fn release_heap_digs(mut st: &mut WalkState) -> () {
     let mut i: usize = 0;
     while (i < n) {
         match (((*st).work_heap).pop().ok_or(NotFound {})) {
-            Ok(it) => match it.clone() {
+            Ok(it) => match it {
                 WorkItem::Dir { value: dt } => {
                     walk_DigBank_release(&mut ((*st).dig_bank), dt.dig_id)
                 }
@@ -213,8 +213,8 @@ pub fn partition_sorted_dir(
             };
             if ((cur_spans).len() > 0) {
                 (batches).push(FileBatch {
-                    names: cur_names.clone(),
-                    spans: cur_spans.clone(),
+                    names: cur_names,
+                    spans: cur_spans,
                     order_pos: order_pos,
                 });
                 cur_names = Vec::<u8>::new();
@@ -228,8 +228,8 @@ pub fn partition_sorted_dir(
                 walk_join_path_cstr(&(sd.path_cstr), lf),
             );
             (subdirs).push(PendingChildDir {
-                rel: crel.clone(),
-                path_cstr: ccstr.clone(),
+                rel: crel,
+                path_cstr: ccstr,
                 rel_off: sd.rel_off,
                 order_pos: order_pos,
             });
@@ -238,8 +238,8 @@ pub fn partition_sorted_dir(
             let mut is_zip: bool = ((*run).opts.search_zip && name_is_compressed(leaf));
             if ((cur_spans).len() > 0) && (*run).opts.search_zip && (is_zip != cur_zip) {
                 (batches).push(FileBatch {
-                    names: cur_names.clone(),
-                    spans: cur_spans.clone(),
+                    names: cur_names,
+                    spans: cur_spans,
                     order_pos: order_pos,
                 });
                 cur_names = Vec::<u8>::new();
@@ -274,8 +274,8 @@ pub fn partition_sorted_dir(
             };
             if ((cur_spans).len() >= batch_limit) {
                 (batches).push(FileBatch {
-                    names: cur_names.clone(),
-                    spans: cur_spans.clone(),
+                    names: cur_names,
+                    spans: cur_spans,
                     order_pos: order_pos,
                 });
                 cur_names = Vec::<u8>::new();
@@ -287,13 +287,13 @@ pub fn partition_sorted_dir(
     }
     if ((cur_spans).len() > 0) {
         (batches).push(FileBatch {
-            names: cur_names.clone(),
-            spans: cur_spans.clone(),
+            names: cur_names,
+            spans: cur_spans,
             order_pos: order_pos,
         });
         order_pos += 1;
     };
-    (subdirs.clone(), batches.clone(), order_pos)
+    (subdirs, batches, order_pos)
 }
 
 // apps/bgrep/walk/par.blood:202
@@ -320,7 +320,7 @@ pub fn flush_sorted_stream_out(
         let mut chunk_out: Bytes = (*out).clone();
         (*out) = take_worker_out_buf(&((*pool).mutex), (*run).opts.quiet);
         let mut cb: BatchResult = BatchResult {
-            out: chunk_out.clone(),
+            out: chunk_out,
             errs: vec![],
             totals: Totals {
                 searches: 0,
@@ -347,7 +347,7 @@ pub fn flush_sorted_stream_out(
             cfg,
             dir_id,
             batch_idx,
-            cb.clone(),
+            cb,
             false,
             0,
             None,
@@ -418,8 +418,7 @@ pub fn stream_huge_preflight(
         if (size == 0) && ((*scratch).len() > 0) && !(matches!((*opts).encoding, Encoding::None)) {
             let (mut tc0, bskip) = Transcoder_sniff((*opts).encoding, &((*scratch).as_slice()));
             if Transcoder_needs_decode(tc0) {
-                let mut raw_init: Bytes = (*scratch).clone();
-                (*scratch) = Vec::<u8>::new();
+                let mut raw_init: Bytes = std::mem::take(&mut (*scratch));
                 return Ok(Some(
                     (stream_transcoded_raw_prefix(
                         shown,
@@ -428,7 +427,7 @@ pub fn stream_huge_preflight(
                         (*st),
                         tc0,
                         bskip,
-                        raw_init.clone(),
+                        raw_init,
                         &mut (*out),
                         &mut (*ctx),
                         &(*paint),
@@ -589,7 +588,7 @@ pub fn stream_walked_huge_sorted(
             size: size,
             dir_id: dir_id,
             batch_idx: batch_idx,
-        } = job.clone();
+        } = job;
         let mut cfg: WalkRunCfg = (*pool).cfg;
         defer!(std_os_close_quiet(fd.clone()));
         if (*tok).is_cancelled() {
@@ -888,7 +887,7 @@ pub fn lean_read_in_dir(
         Ok(value) => value,
         Err(Errno { code: code }) => Err(code),
     };
-    match opened.clone() {
+    match opened {
         Err(code) => Load::Failed { code: code },
         Ok(fd) => {
             let mut got_res: Result<usize, i32> = match (|| -> Result<_, Errno> {
@@ -897,9 +896,9 @@ pub fn lean_read_in_dir(
                 Ok(value) => value,
                 Err(Errno { code: code }) => Err(code),
             };
-            let mut got: usize = match got_res.clone() {
+            let mut got: usize = match got_res {
                 Err(code) => {
-                    std_os_close_quiet(fd.clone());
+                    std_os_close_quiet(fd);
                     return Load::Failed { code: code };
                 }
                 Ok(n) => n,
@@ -908,7 +907,7 @@ pub fn lean_read_in_dir(
             let mut needs_bom: bool = (((matches!(policy.encoding, Encoding::Auto)) && (got > 0))
                 && ((*scratch).as_bytes()[0] >= 0xEFu8));
             if short_read && !(needs_bom) {
-                std_os_close_quiet(fd.clone());
+                std_os_close_quiet(fd);
                 if let BinaryScan::Check = (policy.binary) {
                     let mut nul: usize = find_nul_range(&((*scratch).as_slice()), 0, got);
                     if (nul < got) {
@@ -921,7 +920,7 @@ pub fn lean_read_in_dir(
                 return Load::Whole;
             };
             read_lean_fd_from_head(
-                fd.clone(),
+                fd,
                 &mut (*scratch),
                 cap_now,
                 got,
@@ -1007,7 +1006,7 @@ pub fn par_walked_step_in(
             policy,
             trust_short_eof,
         );
-        match loaded.clone() {
+        match loaded {
             Load::Whole => {
                 let mut data: &[u8] = (*scratch).as_slice();
                 let mut limit: Option<usize> = file_limit(&(*opts));
@@ -1041,7 +1040,7 @@ pub fn par_walked_step_in(
                     Ok(value) => value,
                     Err(Errno { code: code }) => Err(code),
                 };
-                return WalkFileStep::Done { res: res.clone() };
+                return WalkFileStep::Done { res: res };
             }
             Load::Huge {
                 fd: hfd,
@@ -1051,7 +1050,7 @@ pub fn par_walked_step_in(
                     (*non_replayable) = true;
                 };
                 return WalkFileStep::Huge {
-                    fd: hfd.clone(),
+                    fd: hfd,
                     size: size,
                     key: None,
                     existing_pos: 0,
@@ -1095,7 +1094,7 @@ pub fn par_walked_step_in(
                         Err(Many::NotFound(NotFound {})) => Err(sys::EINVAL),
                         Err(e) => unreachable!("{e:?}"),
                     };
-                    return WalkFileStep::Done { res: res.clone() };
+                    return WalkFileStep::Done { res: res };
                 };
                 if (*opts).binary
                     && (!(can_stream)
@@ -1129,7 +1128,7 @@ pub fn par_walked_step_in(
                         Err(Many::NotFound(NotFound {})) => Err(sys::EINVAL),
                         Err(e) => unreachable!("{e:?}"),
                     };
-                    return WalkFileStep::Done { res: res.clone() };
+                    return WalkFileStep::Done { res: res };
                 };
                 let mut shown: &[u8] = (*shown_buf).as_slice();
                 let mut sfcfg: WalkFileCfg = fcfg;
@@ -1186,7 +1185,7 @@ pub fn par_walked_step_in(
                     Err(Many::NotFound(NotFound {})) => Err(sys::EINVAL),
                     Err(e) => unreachable!("{e:?}"),
                 };
-                return WalkFileStep::Done { res: res.clone() };
+                return WalkFileStep::Done { res: res };
             }
         };
     };
@@ -1482,7 +1481,7 @@ pub fn try_inline_batch(
     };
     let mut trust_short: bool = lean_trusts_short_eof(&(*dir), (*run).opts.follow);
     let mut need_path: bool = !((*run).opts.quiet && !((*run).opts.json));
-    let mut out: Bytes = init_out.clone();
+    let mut out: Bytes = init_out;
     (out).clear();
     let mut errs: Vec<String> = vec![];
     let mut totals: Totals = Totals {
@@ -1556,7 +1555,7 @@ pub fn try_inline_batch(
                         &((*run).opts),
                         &((*run).engine),
                         fcfg,
-                        hfd.clone(),
+                        hfd,
                         size,
                         &(*tok),
                         &mut ((*w).scratch),
@@ -1564,13 +1563,13 @@ pub fn try_inline_batch(
                         &mut ((*w).ctx),
                     )
                 } else {
-                    std_os_close_quiet(hfd.clone());
+                    std_os_close_quiet(hfd);
                     shrink_scratch_if_large(&mut ((*w).scratch));
                     if consumed_stream && (i > 0) {
                         return InlineBatch::Partial {
                             res: BatchResult {
-                                out: out.clone(),
-                                errs: errs.clone(),
+                                out: out,
+                                errs: errs,
                                 totals: totals,
                                 matched: matched,
                                 had_error: had_error,
@@ -1587,10 +1586,10 @@ pub fn try_inline_batch(
                 if step_nr {
                     consumed_stream = true;
                 };
-                r.clone()
+                r
             }
         };
-        match res.clone() {
+        match res {
             Err(code) => {
                 had_error = true;
                 if !((*run).opts.no_messages) {
@@ -1624,8 +1623,8 @@ pub fn try_inline_batch(
             if consumed_stream {
                 return InlineBatch::Partial {
                     res: BatchResult {
-                        out: out.clone(),
-                        errs: errs.clone(),
+                        out: out,
+                        errs: errs,
                         totals: totals,
                         matched: matched,
                         had_error: had_error,
@@ -1640,8 +1639,8 @@ pub fn try_inline_batch(
     }
     InlineBatch::Done {
         res: BatchResult {
-            out: out.clone(),
-            errs: errs.clone(),
+            out: out,
+            errs: errs,
             totals: totals,
             matched: matched,
             had_error: had_error,
@@ -1658,10 +1657,10 @@ pub fn split_inline_batch_head(
     mut total_steps: u32,
     mut split_idx: usize,
 ) -> (Vec<FileBatch>, u32) {
-    let mut b_in: Vec<FileBatch> = batches.clone();
+    let mut b_in: Vec<FileBatch> = batches;
     let mut rev: Vec<FileBatch> = Vec::<FileBatch>::with_capacity((b_in).len());
     while let Ok(item) = ((b_in).pop().ok_or(NotFound {})) {
-        (rev).push(item.clone());
+        (rev).push(item);
     }
     let mut b0: FileBatch =
         match (|| -> Result<_, NotFound> { Ok({ ((rev).pop().ok_or(NotFound {}))? }) })() {
@@ -1683,15 +1682,15 @@ pub fn split_inline_batch_head(
         order_pos: p0,
     });
     (out_batches).push(FileBatch {
-        names: b0.names.clone(),
-        spans: tail_spans.clone(),
+        names: b0.names,
+        spans: tail_spans,
         order_pos: (p0 + 1u32),
     });
     while let Ok(rest) = ((rev).pop().ok_or(NotFound {})) {
         let mut rp: u32 = (rest.order_pos + 1u32);
         (out_batches).push(FileBatch {
-            names: rest.names.clone(),
-            spans: rest.spans.clone(),
+            names: rest.names,
+            spans: rest.spans,
             order_pos: rp,
         });
     }
@@ -1700,7 +1699,7 @@ pub fn split_inline_batch_head(
             ((*subdirs)[si]).order_pos += 1u32;
         };
     }
-    (out_batches.clone(), (total_steps + 1u32))
+    (out_batches, (total_steps + 1u32))
 }
 
 // apps/bgrep/walk/par.blood:718
@@ -1732,7 +1731,7 @@ pub fn publish_failed_dir(
             0,
             walk_DirIgnore_root(false),
             vec![],
-            we.clone(),
+            we,
             vec![],
             vec![],
             0,
@@ -1744,7 +1743,7 @@ pub fn publish_failed_dir(
         claim_flush_and_wakes(&mut (*st), &(*opts), cfg)
     });
     run_flush_lease(
-        lease.clone(),
+        lease,
         &(*walk_mutex),
         &(*wake_ch),
         &(*captured_out),
@@ -1790,9 +1789,9 @@ pub fn process_sorted_dir(
         ancestors: dt_anc_in,
         inline_ok: inline_ok,
         ..
-    } = dt.clone();
+    } = dt;
     let mut cfg: WalkRunCfg = (*pool).cfg;
-    let mut dt_anc: Vec<DevIno> = dt_anc_in.clone();
+    let mut dt_anc: Vec<DevIno> = dt_anc_in;
     if (*tok).is_cancelled() {
         release_sorted_dig(&((*pool).mutex), dt_dig);
         let mut lease: FlushLease = ((*pool).mutex).with(|st| {
@@ -1802,7 +1801,7 @@ pub fn process_sorted_dir(
             claim_flush_and_wakes(&mut (*st), &((*run).opts), cfg)
         });
         run_flush_lease(
-            lease.clone(),
+            lease,
             &((*pool).mutex),
             &((*pool).wake),
             &((*pool).captured),
@@ -1822,7 +1821,7 @@ pub fn process_sorted_dir(
         Ok(value) => value,
         Err(Errno { code: code }) => Err(code),
     };
-    let mut sub_dir: std_os_DirFd = match opened.clone() {
+    let mut sub_dir: std_os_DirFd = match opened {
         Err(code) => {
             publish_failed_dir(
                 &((*pool).mutex),
@@ -1836,7 +1835,7 @@ pub fn process_sorted_dir(
             );
             return ();
         }
-        Ok(d) => d.clone(),
+        Ok(d) => d,
     };
     defer!(std_os_DirFd_close_quiet(sub_dir.clone()));
     if (*run).opts.follow {
@@ -1875,7 +1874,7 @@ pub fn process_sorted_dir(
         Ok(value) => value,
         Err(Errno { code: code }) => Err(code),
     };
-    let mut dots: walk_DirMeta = match dots_res.clone() {
+    let mut dots: walk_DirMeta = match dots_res {
         Err(code) => {
             publish_failed_dir(
                 &((*pool).mutex),
@@ -1938,52 +1937,47 @@ pub fn process_sorted_dir(
             &(sub_dir),
             &((rel).as_slice()),
             &((batches)[0]),
-            init_out.clone(),
+            init_out,
             &(*run),
             &(*pool),
             &(*tok),
             &mut (*w),
         );
-        match ib.clone() {
-            InlineBatch::Bail => (None, batches.clone(), total_steps, Vec::<u8>::new()),
-            InlineBatch::Done { res: res } => (
-                Some(res.clone()),
-                batches.clone(),
-                total_steps,
-                Vec::<u8>::new(),
-            ),
+        match ib {
+            InlineBatch::Bail => (None, batches, total_steps, Vec::<u8>::new()),
+            InlineBatch::Done { res: res } => (Some(res), batches, total_steps, Vec::<u8>::new()),
             InlineBatch::Partial {
                 res: res,
                 next_idx: next_idx,
             } => {
                 let (nb, ns): (Vec<FileBatch>, u32) =
-                    split_inline_batch_head(&mut (subdirs), batches.clone(), total_steps, next_idx);
-                (Some(res.clone()), nb.clone(), ns, Vec::<u8>::new())
+                    split_inline_batch_head(&mut (subdirs), batches, total_steps, next_idx);
+                (Some(res), nb, ns, Vec::<u8>::new())
             }
         }
     } else {
-        (None, batches.clone(), total_steps, init_out.clone())
+        (None, batches, total_steps, init_out)
     };
     let mut plan_h: Vec<DirPlanBox> = vec![DirPlanBox {
         depth: dt_depth,
-        rel: rel.clone(),
-        path_cstr: path_cstr.clone(),
-        ig: ig.clone(),
-        ancestors: dt_anc.clone(),
-        walk_errors: walk_errors.clone(),
-        subdirs: subdirs.clone(),
-        batches: batches.clone(),
-        inline_b0: inline_b0.clone(),
+        rel: rel,
+        path_cstr: path_cstr,
+        ig: ig,
+        ancestors: dt_anc,
+        walk_errors: walk_errors,
+        subdirs: subdirs,
+        batches: batches,
+        inline_b0: inline_b0,
     }];
     let mut rec_h: Vec<Bytes> = if ((spare_buf).capacity() > 0) {
-        vec![spare_buf.clone()]
+        vec![spare_buf]
     } else {
         vec![]
     };
     let mut lease: FlushLease = ((*pool).mutex).with(|st| {
         if (((*st).free_bufs).len() < cfg.max_free_bufs) {
             if let Ok(b) = ((rec_h).pop().ok_or(NotFound {})) {
-                ((*st).free_bufs).push(b.clone());
+                ((*st).free_bufs).push(b);
             };
         };
         if let Ok(p) = ((plan_h).pop().ok_or(NotFound {})) {
@@ -1991,16 +1985,16 @@ pub fn process_sorted_dir(
                 &mut (*st),
                 dir_id,
                 p.depth,
-                p.rel.clone(),
-                p.path_cstr.clone(),
+                p.rel,
+                p.path_cstr,
                 rel_off,
-                p.ig.clone(),
-                p.ancestors.clone(),
-                p.walk_errors.clone(),
-                p.subdirs.clone(),
-                p.batches.clone(),
+                p.ig,
+                p.ancestors,
+                p.walk_errors,
+                p.subdirs,
+                p.batches,
                 total_steps,
-                p.inline_b0.clone(),
+                p.inline_b0,
                 true,
                 &((*run).opts),
                 cfg.max_free_bufs,
@@ -2009,7 +2003,7 @@ pub fn process_sorted_dir(
         claim_flush_and_wakes(&mut (*st), &((*run).opts), cfg)
     });
     run_flush_lease(
-        lease.clone(),
+        lease,
         &((*pool).mutex),
         &((*pool).wake),
         &((*pool).captured),
@@ -2038,7 +2032,7 @@ pub fn post_dir_reopen_error(
         spans: spans,
         out: out,
         ..
-    } = job.clone();
+    } = job;
     let mut errs: Vec<String> = vec![];
     if !((*run).opts.no_messages) && (start_i < total_n) {
         let mut sp0: walk_RawDirItem = (spans)[start_i];
@@ -2051,8 +2045,8 @@ pub fn post_dir_reopen_error(
         (errs).push(fmt_errno_msg(&((sh0).as_slice()), code));
     };
     let mut eb: BatchResult = BatchResult {
-        out: out.clone(),
-        errs: errs.clone(),
+        out: out,
+        errs: errs,
         totals: Totals {
             searches: 0,
             matched_files: 0,
@@ -2076,7 +2070,7 @@ pub fn post_dir_reopen_error(
         (*pool).cfg,
         dir_id,
         batch_idx,
-        eb.clone(),
+        eb,
         true,
         reserved,
         None,
@@ -2104,8 +2098,8 @@ pub fn process_sorted_files(
         spans: spans,
         reserved: reserved,
         ..
-    } = ft.clone();
-    let mut out: Bytes = init_out.clone();
+    } = ft;
+    let mut out: Bytes = init_out;
     (out).clear();
     (*w).ctx.printed_any = false;
     let mut start_i: usize = (at as usize);
@@ -2125,7 +2119,7 @@ pub fn process_sorted_files(
                 Ok(value) => value,
                 Err(Errno { code: code }) => Err(code),
             };
-            match fdir_res.clone() {
+            match fdir_res {
                 Ok(fdir) => {
                     defer!(std_os_DirFd_close_quiet(fdir.clone()));
                     emit_files_batch(
@@ -2139,9 +2133,9 @@ pub fn process_sorted_files(
                             start_i: start_i,
                             total_n: total_n,
                             reserved: reserved,
-                            names: names.clone(),
-                            spans: spans.clone(),
-                            out: out.clone(),
+                            names: names,
+                            spans: spans,
+                            out: out,
                         },
                         &(((*dref).rel).as_slice()),
                         &(*run),
@@ -2159,9 +2153,9 @@ pub fn process_sorted_files(
                         start_i: start_i,
                         total_n: total_n,
                         reserved: reserved,
-                        names: names.clone(),
-                        spans: spans.clone(),
-                        out: out.clone(),
+                        names: names,
+                        spans: spans,
+                        out: out,
                     },
                     &(((*dref).rel).as_slice()),
                     &(*run),
@@ -2181,9 +2175,9 @@ pub fn process_sorted_files(
                     start_i: start_i,
                     total_n: total_n,
                     reserved: reserved,
-                    names: names.clone(),
-                    spans: spans.clone(),
-                    out: out.clone(),
+                    names: names,
+                    spans: spans,
+                    out: out,
                 },
                 &(((*dref).rel).as_slice()),
                 &(*run),
@@ -2204,9 +2198,9 @@ pub fn process_sorted_files(
                 start_i: start_i,
                 total_n: total_n,
                 reserved: reserved,
-                names: names.clone(),
-                spans: spans.clone(),
-                out: out.clone(),
+                names: names,
+                spans: spans,
+                out: out,
             },
             &(((*dref).rel).as_slice()),
             &(*run),
@@ -2229,8 +2223,8 @@ pub fn process_sorted_files(
         Ok(value) => value,
         Err(Errno { code: code }) => Err(code),
     };
-    let mut bdir: std_os_DirFd = match bdir_res.clone() {
-        Ok(d) => d.clone(),
+    let mut bdir: std_os_DirFd = match bdir_res {
+        Ok(d) => d,
         Err(code) => {
             post_dir_reopen_error(
                 code,
@@ -2242,9 +2236,9 @@ pub fn process_sorted_files(
                     start_i: start_i,
                     total_n: total_n,
                     reserved: reserved,
-                    names: names.clone(),
-                    spans: spans.clone(),
-                    out: out.clone(),
+                    names: names,
+                    spans: spans,
+                    out: out,
                 },
                 &(((*dref).rel).as_slice()),
                 &(*run),
@@ -2265,9 +2259,9 @@ pub fn process_sorted_files(
             start_i: start_i,
             total_n: total_n,
             reserved: reserved,
-            names: names.clone(),
-            spans: spans.clone(),
-            out: out.clone(),
+            names: names,
+            spans: spans,
+            out: out,
         },
         &(((*dref).rel).as_slice()),
         &(*run),
@@ -2298,9 +2292,9 @@ pub fn emit_files_batch(
         names: names,
         spans: spans,
         out: out_in,
-    } = job.clone();
+    } = job;
     let mut cfg: WalkRunCfg = (*pool).cfg;
-    let mut out: Bytes = out_in.clone();
+    let mut out: Bytes = out_in;
     let mut errs: Vec<String> = vec![];
     let mut totals: Totals = Totals {
         searches: 0,
@@ -2357,8 +2351,8 @@ pub fn emit_files_batch(
         };
         if ((i + 1) < total_n) && ((out).len() >= cfg.sub_batch_cap) {
             let mut pb: BatchResult = BatchResult {
-                out: out.clone(),
-                errs: errs.clone(),
+                out: out,
+                errs: errs,
                 totals: totals,
                 matched: matched,
                 had_error: false,
@@ -2371,8 +2365,8 @@ pub fn emit_files_batch(
                 step_idx: step_idx,
                 batch_idx: batch_idx,
                 at: ((i + 1) as u32),
-                names: names.clone(),
-                spans: spans.clone(),
+                names: names,
+                spans: spans,
                 reserved: 0,
                 deferred_huge: false,
             };
@@ -2385,17 +2379,17 @@ pub fn emit_files_batch(
                 cfg,
                 dir_id,
                 batch_idx,
-                pb.clone(),
+                pb,
                 false,
                 reserved,
-                Some(cont.clone()),
+                Some(cont),
             );
             return ();
         };
     }
     let mut db: BatchResult = BatchResult {
-        out: out.clone(),
-        errs: errs.clone(),
+        out: out,
+        errs: errs,
         totals: totals,
         matched: matched,
         had_error: false,
@@ -2411,7 +2405,7 @@ pub fn emit_files_batch(
         cfg,
         dir_id,
         batch_idx,
-        db.clone(),
+        db,
         true,
         reserved,
         None,
@@ -2439,9 +2433,9 @@ pub fn search_sorted_batch(
         names: names,
         spans: spans,
         out: init_out,
-    } = job.clone();
+    } = job;
     let mut cfg: WalkRunCfg = (*pool).cfg;
-    let mut out: Bytes = init_out.clone();
+    let mut out: Bytes = init_out;
     let mut errs: Vec<String> = vec![];
     let mut totals: Totals = Totals {
         searches: 0,
@@ -2513,7 +2507,7 @@ pub fn search_sorted_batch(
             &mut ((*w).ctx),
             &mut ((*w).log),
         ) {
-            WalkFileStep::Done { res: r } => r.clone(),
+            WalkFileStep::Done { res: r } => r,
             WalkFileStep::Huge {
                 fd: hfd,
                 size: size,
@@ -2527,7 +2521,7 @@ pub fn search_sorted_batch(
                                 || (live_reorder_bytes(&(*st)) < cfg.caps.soft_cap))
                         })));
                 if !(can_now) {
-                    std_os_close_quiet(hfd.clone());
+                    std_os_close_quiet(hfd);
                     defer_huge = true;
                     Ok(no_hit())
                 } else {
@@ -2536,7 +2530,7 @@ pub fn search_sorted_batch(
                             Ok((stream_walked_huge_sorted(
                                 &((shown_buf).as_slice()),
                                 SortedHugeJob {
-                                    fd: hfd.clone(),
+                                    fd: hfd,
                                     size: size,
                                     dir_id: dir_id,
                                     batch_idx: batch_idx,
@@ -2561,8 +2555,8 @@ pub fn search_sorted_batch(
         };
         if defer_huge {
             let mut partial: BatchResult = BatchResult {
-                out: out.clone(),
-                errs: errs.clone(),
+                out: out,
+                errs: errs,
                 totals: totals,
                 matched: matched,
                 had_error: had_error,
@@ -2575,8 +2569,8 @@ pub fn search_sorted_batch(
                 step_idx: step_idx,
                 batch_idx: batch_idx,
                 at: (i as u32),
-                names: names.clone(),
-                spans: spans.clone(),
+                names: names,
+                spans: spans,
                 reserved: 0,
                 deferred_huge: (i == start_i),
             };
@@ -2589,14 +2583,14 @@ pub fn search_sorted_batch(
                 cfg,
                 dir_id,
                 batch_idx,
-                partial.clone(),
+                partial,
                 false,
                 reserved,
-                Some(cont.clone()),
+                Some(cont),
             );
             return ();
         };
-        match res.clone() {
+        match res {
             Err(code) => {
                 if (code == sys::EPIPE) {
                     ((*pool).mutex).with(|st| {
@@ -2639,8 +2633,8 @@ pub fn search_sorted_batch(
         shrink_scratch_if_large(&mut ((*w).scratch));
         if ((i + 1) < total_n) && ((out).len() >= cfg.sub_batch_cap) && !((*tok).is_cancelled()) {
             let mut partial: BatchResult = BatchResult {
-                out: out.clone(),
-                errs: errs.clone(),
+                out: out,
+                errs: errs,
                 totals: totals,
                 matched: matched,
                 had_error: had_error,
@@ -2653,8 +2647,8 @@ pub fn search_sorted_batch(
                 step_idx: step_idx,
                 batch_idx: batch_idx,
                 at: ((i + 1) as u32),
-                names: names.clone(),
-                spans: spans.clone(),
+                names: names,
+                spans: spans,
                 reserved: 0,
                 deferred_huge: false,
             };
@@ -2667,17 +2661,17 @@ pub fn search_sorted_batch(
                 cfg,
                 dir_id,
                 batch_idx,
-                partial.clone(),
+                partial,
                 false,
                 reserved,
-                Some(cont.clone()),
+                Some(cont),
             );
             return ();
         };
     }
     let mut fb: BatchResult = BatchResult {
-        out: out.clone(),
-        errs: errs.clone(),
+        out: out,
+        errs: errs,
         totals: totals,
         matched: matched,
         had_error: had_error,
@@ -2693,7 +2687,7 @@ pub fn search_sorted_batch(
         cfg,
         dir_id,
         batch_idx,
-        fb.clone(),
+        fb,
         true,
         reserved,
         None,
@@ -2737,7 +2731,7 @@ pub fn run_sorted_worker(
                     },
                 )
             });
-            match pop.clone() {
+            match pop {
                 PopOutcome::Done => {
                     ((*pool).wake).close();
                     break;
@@ -2763,10 +2757,10 @@ pub fn run_sorted_worker(
                     dir_rel: dir_rel,
                     dir_cstr: dir_cstr,
                     rel_off: rel_off,
-                } => match item.clone() {
+                } => match item {
                     WorkItem::Dir { value: dt } => process_sorted_dir(
-                        dt.clone(),
-                        out_buf.clone(),
+                        dt,
+                        out_buf,
                         &(*root_dir),
                         root_path,
                         &(*run),
@@ -2776,11 +2770,11 @@ pub fn run_sorted_worker(
                         &mut (w),
                     ),
                     WorkItem::Files { value: ft } => process_sorted_files(
-                        ft.clone(),
-                        out_buf.clone(),
+                        ft,
+                        out_buf,
                         &(SortedDirRef {
-                            rel: dir_rel.clone(),
-                            cstr: dir_cstr.clone(),
+                            rel: dir_rel,
+                            cstr: dir_cstr,
                             off: rel_off,
                         }),
                         &(*root_dir),

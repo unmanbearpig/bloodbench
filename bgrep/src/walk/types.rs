@@ -31,17 +31,17 @@ pub fn clone_type_rule(mut rule: &TypeRule) -> TypeRule {
     }
     let mut globs: Vec<walk_Glob> = Vec::<walk_Glob>::with_capacity(((*rule).globs).len());
     for g in ((*rule).globs).iter().cloned() {
-        (globs).push((g).clone());
+        (globs).push((g));
     }
     let mut neg_globs: Vec<walk_Glob> = Vec::<walk_Glob>::with_capacity(((*rule).neg_globs).len());
     for g in ((*rule).neg_globs).iter().cloned() {
-        (neg_globs).push((g).clone());
+        (neg_globs).push((g));
     }
     TypeRule {
         include: (*rule).include,
-        exts: exts.clone(),
-        globs: globs.clone(),
-        neg_globs: neg_globs.clone(),
+        exts: exts,
+        globs: globs,
+        neg_globs: neg_globs,
     }
 }
 
@@ -52,7 +52,7 @@ pub fn clone_type_filter(mut tf: &TypeFilter) -> TypeFilter {
         (rules).push(clone_type_rule(&(r)));
     }
     TypeFilter {
-        rules: rules.clone(),
+        rules: rules,
         has_inc: (*tf).has_inc,
         has_exc: (*tf).has_exc,
     }
@@ -96,7 +96,7 @@ pub fn split_csv_globs(mut csv: &str) -> Vec<String> {
             (out).push((&(csv)[start..end]).to_owned());
         };
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/walk/types.blood:330
@@ -110,7 +110,7 @@ pub fn type_defs_builtin() -> Vec<TypeDef> {
             globs: split_csv_globs(&(globs)),
         });
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/walk/types.blood:340
@@ -203,7 +203,7 @@ pub fn type_defs_add(mut defs: &mut Vec<TypeDef>, mut raw: &str) -> Result<(), F
             };
         } else {
             (validate_glob(&(spec)))?;
-            (to_add).push((spec).to_owned());
+            (to_add).push((spec));
         };
         match find_type_def(&((*defs).as_slice()), &(name)) {
             Some(idx) => {
@@ -214,7 +214,7 @@ pub fn type_defs_add(mut defs: &mut Vec<TypeDef>, mut raw: &str) -> Result<(), F
             None => {
                 (*defs).push(TypeDef {
                     name: (name).to_owned(),
-                    globs: to_add.clone(),
+                    globs: to_add,
                 });
             }
         };
@@ -299,9 +299,9 @@ pub fn push_type_rule(
     if (((exts).len() > 0) || ((globs).len() > 0)) {
         ((*tf).rules).push(TypeRule {
             include: include,
-            exts: exts.clone(),
-            globs: globs.clone(),
-            neg_globs: neg_globs.clone(),
+            exts: exts,
+            globs: globs,
+            neg_globs: neg_globs,
         });
     };
 }
@@ -325,24 +325,12 @@ pub fn type_filter_add_from(
                     let mut d_globs: Vec<walk_Glob> = vec![];
                     let mut d_neg_globs: Vec<walk_Glob> = vec![];
                     add_type_glob_list(&(pats), &mut (d_exts), &mut (d_globs), &mut (d_neg_globs));
-                    push_type_rule(
-                        &mut (*tf),
-                        include,
-                        d_exts.clone(),
-                        d_globs.clone(),
-                        d_neg_globs.clone(),
-                    );
+                    push_type_rule(&mut (*tf), include, d_exts, d_globs, d_neg_globs);
                 } else {
                     add_type_glob_list(&(pats), &mut (exts), &mut (globs), &mut (neg_globs));
                 };
             }
-            push_type_rule(
-                &mut (*tf),
-                include,
-                exts.clone(),
-                globs.clone(),
-                neg_globs.clone(),
-            );
+            push_type_rule(&mut (*tf), include, exts, globs, neg_globs);
         } else {
             let mut idx: usize = match find_type_def(&(defs), name) {
                 Some(k) => k,
@@ -359,13 +347,7 @@ pub fn type_filter_add_from(
                 &mut (globs),
                 &mut (neg_globs),
             );
-            push_type_rule(
-                &mut (*tf),
-                include,
-                exts.clone(),
-                globs.clone(),
-                neg_globs.clone(),
-            );
+            push_type_rule(&mut (*tf), include, exts, globs, neg_globs);
         };
         if include {
             (*tf).has_inc = true;

@@ -761,9 +761,7 @@ pub struct BgrepCli {
 
 // apps/bgrep/cli.blood:469
 pub fn usage_err(mut msg: String) -> Fault {
-    Fault::Usage {
-        msg: msg.to_owned(),
-    }
+    Fault::Usage { msg: msg }
 }
 
 // apps/bgrep/cli.blood:475

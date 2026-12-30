@@ -669,7 +669,7 @@ pub fn pcre_raw_set_holds(mut s: &Set, mut c: usize) -> bool {
 
 // pkg/regex/pcre/analyze.blood:407
 pub fn pcre_is_follow_transparent(mut ast: &PcreAst, mut node_id: usize) -> bool {
-    match ((*ast).nodes)[node_id].clone() {
+    match ((*ast).nodes)[node_id] {
         Part::Nothing
         | Part::ResetStart
         | Part::WordBound { .. }
@@ -763,7 +763,7 @@ pub fn pcre_follow_of(
                 if let Part::Look {
                     kind: kind,
                     body: body,
-                } = (((*ast).nodes)[k].clone())
+                } = (((*ast).nodes)[k])
                 {
                     if allow_lookahead && (matches!(kind, PcreLookKind::PosAhead)) {
                         let mut f: FollowInfo =

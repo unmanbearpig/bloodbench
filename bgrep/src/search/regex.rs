@@ -10,7 +10,7 @@ pub fn regex_spans_line(mut m: &rx_Matcher, mut line: &[u8]) -> Vec<Submatch> {
             end: sp.hi,
         });
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/search/regex.blood:17
@@ -24,7 +24,7 @@ pub fn regex_pike_spans_line(mut m: &rx_Matcher, mut line: &[u8]) -> Vec<Submatc
             end: sp.hi,
         });
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/search/regex.blood:29
@@ -176,7 +176,7 @@ pub fn anchor_line_spans_from(
             None => break,
         };
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/search/regex.blood:115
@@ -241,7 +241,7 @@ pub fn record_regex_line(
                         start: start,
                         text_end: te,
                         full_end: full_end,
-                        matches: subs.clone(),
+                        matches: subs,
                     });
                     return reached_limit((*out).len(), limit);
                 };
@@ -310,7 +310,7 @@ pub fn record_regex_line(
         start: start,
         text_end: te,
         full_end: full_end,
-        matches: subs.clone(),
+        matches: subs,
     });
     reached_limit((*out).len(), limit)
 }
@@ -357,7 +357,7 @@ pub fn record_regex_tail(
             start: start,
             text_end: line_te,
             full_end: full_end,
-            matches: subs.clone(),
+            matches: subs,
         });
         return reached_limit((*out).len(), limit);
     };
@@ -400,7 +400,7 @@ pub fn record_regex_tail(
         start: start,
         text_end: line_te,
         full_end: full_end,
-        matches: subs.clone(),
+        matches: subs,
     });
     reached_limit((*out).len(), limit)
 }
@@ -2178,7 +2178,7 @@ pub fn pcre_spans_line_scratch(
                 };
             }
         };
-        out.clone()
+        out
     })
 }
 

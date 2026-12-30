@@ -177,7 +177,7 @@ pub fn tool_command(mut kind: Compression, mut path: &str) -> std_sys_Command {
     std_sys_arg(&mut (cmd), &(tool_flag(kind)));
     std_sys_arg(&mut (cmd), "--");
     std_sys_arg(&mut (cmd), path);
-    cmd.clone()
+    cmd
 }
 
 // apps/bgrep/file/decompress.blood:142
@@ -189,15 +189,14 @@ pub fn decompress_tool(
     Ok({
         let mut cmd: std_sys_Command = tool_command(kind, path);
         cmd.stderr = std_sys_Stream::Null;
-        let mut output: std_sys_BytesOutput = match (|| -> Result<_, IoError> {
-            Ok({ (std_sys_run_bytes(cmd.clone(), max_out))? })
-        })() {
-            Ok(value) => value,
-            Err(IoError { kind: io_kind, .. }) => match io_kind {
-                std_sys_IoKind::NotFound => return Err(DecompressError::ToolMissing),
-                _ => return Err(DecompressError::ToolFailed),
-            },
-        };
+        let mut output: std_sys_BytesOutput =
+            match (|| -> Result<_, IoError> { Ok({ (std_sys_run_bytes(cmd, max_out))? }) })() {
+                Ok(value) => value,
+                Err(IoError { kind: io_kind, .. }) => match io_kind {
+                    std_sys_IoKind::NotFound => return Err(DecompressError::ToolMissing),
+                    _ => return Err(DecompressError::ToolFailed),
+                },
+            };
         if output.truncated {
             return Err(DecompressError::OutputTooLarge);
         };
@@ -264,7 +263,7 @@ pub fn gz_finish_bounded(
 
 // apps/bgrep/file/decompress.blood:190
 pub fn zstd_to_decompress_err(mut e: &std_compress_zstd_Error) -> DecompressError {
-    match (*e).clone() {
+    match (*e) {
         std_compress_zstd_Error::BadMagic => DecompressError::BadMagic,
         std_compress_zstd_Error::Corrupt => DecompressError::Corrupt,
         std_compress_zstd_Error::Truncated => DecompressError::Truncated,
@@ -371,7 +370,7 @@ pub fn new_stream(
     DecompressStream {
         kind: kind,
         buffered: false,
-        fd: fd.clone(),
+        fd: fd,
         mem: Vec::<u8>::new(),
         mem_at: 0,
         mem_src: false,
@@ -397,7 +396,7 @@ pub fn replay_stream(
     mut data: Vec<u8>,
     mut max_out: usize,
 ) -> DecompressStream {
-    let mut s: DecompressStream = new_stream(kind, fd.clone(), max_out);
+    let mut s: DecompressStream = new_stream(kind, fd, max_out);
     s.src = (data);
     s.have = (s.src).len();
     s.buffered = true;
@@ -429,7 +428,7 @@ pub fn stream_from_fd(
         if is_tool_kind(kind) {
             if (std_os_target_os() == 2u8) {
                 let mut data: Vec<u8> = (decompress_tool(kind, path, max_out))?;
-                return Ok(replay_stream(kind, Some(fd.clone()), data.clone(), max_out));
+                return Ok(replay_stream(kind, Some(fd), data, max_out));
             };
             let mut child: ToolChild = {
                 let _layers = layer("std.sys.ProcSys");
@@ -437,7 +436,7 @@ pub fn stream_from_fd(
             };
             return Ok(tool_stream(kind, child, max_out));
         };
-        new_stream(kind, Some(fd.clone()), max_out)
+        new_stream(kind, Some(fd), max_out)
     })
 }
 
@@ -454,14 +453,14 @@ pub fn stream_from_bytes(
         if is_tool_kind(kind) {
             if (std_os_target_os() == 2u8) {
                 let mut data: Vec<u8> = (stdin_tool_bytes(kind, &((bytes).into_vec()), max_out))?;
-                return Ok(replay_stream(kind, None, data.clone(), max_out));
+                return Ok(replay_stream(kind, None, data, max_out));
             };
             let mut child: ToolChild = (stdin_tool_child(kind, &((bytes).into_vec())))?;
             return Ok(tool_stream(kind, child, max_out));
         };
         let mut have: usize = (bytes).len();
         let mut s: DecompressStream = new_stream(kind, None, max_out);
-        s.mem = bytes.clone();
+        s.mem = bytes;
         s.mem_src = (have > 0);
         s
     })
@@ -953,7 +952,7 @@ pub fn decompress_bytes(
             );
         };
         if let Compression::None = (kind) {
-            return Ok(bytes.clone());
+            return Ok(bytes);
         };
         return Err(DecompressError::ToolRequired);
     })
@@ -1028,7 +1027,7 @@ pub fn zip_file_is_compressed(mut path: &[u8]) -> bool {
         Ok(value) => value,
         Err(Errno { .. }) => None,
     };
-    match opened.clone() {
+    match opened {
         None => false,
         Some(fd) => {
             defer!(std_os_close_quiet(fd.clone()));
@@ -1072,7 +1071,7 @@ pub fn zip_dir_file_is_compressed(
         Ok(value) => value,
         Err(Errno { .. }) => None,
     };
-    match opened.clone() {
+    match opened {
         None => false,
         Some(fd) => {
             defer!(std_os_close_quiet(fd.clone()));
@@ -1189,8 +1188,8 @@ pub fn spawn_tool(mut kind: Compression, mut raw: i32) -> Result<ToolChild, Deco
                 return Err(DecompressError::ToolFailed);
             };
             let mut argv: Vec<String> = Vec::<String>::with_capacity(2usize);
-            (argv).push((tool_name(kind)).to_owned());
-            (argv).push((tool_flag(kind)).to_owned());
+            (argv).push((tool_name(kind)));
+            (argv).push((tool_flag(kind)));
             let mut envp: Vec<String> = std_sys_inherited_env();
             let mut darwin_attrs: std_sys_SpawnAttrs = std_sys_SpawnAttrs { words: [0; 48] };
             let mut has_attrs: bool = false;
@@ -1222,10 +1221,10 @@ pub fn spawn_tool(mut kind: Compression, mut raw: i32) -> Result<ToolChild, Deco
                     (std_sys_ProcSys_spawn_attrs(
                         &mut (pid),
                         tool_name(kind),
-                        acts.clone(),
-                        attrs_opt.clone(),
-                        argv.clone(),
-                        envp.clone(),
+                        acts,
+                        attrs_opt,
+                        argv,
+                        envp,
                     ))?
                 })
             })() {
@@ -1261,10 +1260,10 @@ pub fn open_zip_stream_fd(
 ) -> Result<DecompressStream, Errno> {
     Ok({
         match (|| -> Result<_, DecompressError> {
-            Ok({ (stream_from_fd(fd.clone(), head, path, max_out))? })
+            Ok({ (stream_from_fd(fd, head, path, max_out))? })
         })() {
             Ok(value) => value,
-            Err(e) => return Err(zip_errno(e.clone())),
+            Err(e) => return Err(zip_errno(e)),
         }
     })
 }
@@ -1283,7 +1282,7 @@ pub fn stream_from_fd_worker(
             let mut child: ToolChild = (spawn_tool(kind, (fd).raw_fd()))?;
             return Ok(tool_stream(kind, child, max_out));
         };
-        new_stream(kind, Some(fd.clone()), max_out)
+        new_stream(kind, Some(fd), max_out)
     })
 }
 
@@ -1296,10 +1295,10 @@ pub fn open_zip_stream_fd_worker(
 ) -> Result<DecompressStream, Errno> {
     Ok({
         match (|| -> Result<_, DecompressError> {
-            Ok({ (stream_from_fd_worker(fd.clone(), head, path, max_out))? })
+            Ok({ (stream_from_fd_worker(fd, head, path, max_out))? })
         })() {
             Ok(value) => value,
-            Err(e) => return Err(zip_errno(e.clone())),
+            Err(e) => return Err(zip_errno(e)),
         }
     })
 }
@@ -1313,10 +1312,10 @@ pub fn open_zip_stream_bytes(
 ) -> Result<DecompressStream, Errno> {
     Ok({
         match (|| -> Result<_, DecompressError> {
-            Ok({ (stream_from_bytes(bytes.clone(), head, path, max_out))? })
+            Ok({ (stream_from_bytes(bytes, head, path, max_out))? })
         })() {
             Ok(value) => value,
-            Err(e) => return Err(zip_errno(e.clone())),
+            Err(e) => return Err(zip_errno(e)),
         }
     })
 }

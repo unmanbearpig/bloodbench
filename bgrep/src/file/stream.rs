@@ -100,7 +100,7 @@ pub fn extend_after_matches(
                 start: (tail_start + em.start),
                 text_end: (tail_start + em.text_end),
                 full_end: (tail_start + em.full_end),
-                matches: subs.clone(),
+                matches: subs,
             });
         }
     })
@@ -679,7 +679,7 @@ pub fn search_slice_live(
             let mut n_o: Options = copy_options(&(*opts));
             n_o.crlf = false;
             n_o.text = true;
-            n_o.clone()
+            n_o
         } else {
             (*opts).clone()
         };
@@ -1768,7 +1768,7 @@ pub fn search_huge(
     mut sink_mode: SinkMode,
 ) -> Result<FileHit, Many> {
     Ok({
-        let mut raw_fd: i32 = std_os_into_raw(fd.clone());
+        let mut raw_fd: i32 = std_os_into_raw(fd);
         let mut owned_fd: std_os_Fd = std_os_from_raw(raw_fd);
         defer!(std_os_close_quiet(owned_fd.clone()));
         let mut step: usize = if (size == 0) { READ_BLOCK } else { CHUNK };

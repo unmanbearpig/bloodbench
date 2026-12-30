@@ -250,7 +250,7 @@ pub fn sort_spans_desc_by_size(
     for i in 0..n {
         (out).push((spans)[((tagged)[i]).idx]);
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/walk/workers.blood:164
@@ -538,7 +538,7 @@ pub fn emit_flat_stripe_sub(
         Ok(value) => value,
         Err(Errno { .. }) => Err(COUNT_RANGE_FALLBACK),
     };
-    let mut hh: HumanHit = match hr.clone() {
+    let mut hh: HumanHit = match hr {
         Ok(h) => h,
         Err(c) => return Err(c),
     };
@@ -609,7 +609,7 @@ pub fn scan_flat_stripe_human(
         Ok(value) => value,
         Err(Errno { .. }) => Err(COUNT_RANGE_FALLBACK),
     };
-    let mut mc: usize = match cr.clone() {
+    let mut mc: usize = match cr {
         Ok(c) => c,
         Err(c) => return Err(c),
     };
@@ -671,7 +671,7 @@ pub fn scan_flat_stripe_human(
                     Ok(value) => value,
                     Err(Errno { .. }) => Err(COUNT_RANGE_FALLBACK),
                 };
-                match lr.clone() {
+                match lr {
                     Ok(0usize) => {
                         sub_pos = first_end;
                         continue;
@@ -844,8 +844,8 @@ pub fn run_flat_stripe_one(
         Ok(value) => value,
         Err(Errno { code: code }) => Err(code),
     };
-    let mut fd: std_os_Fd = match fd_res.clone() {
-        Ok(f) => f.clone(),
+    let mut fd: std_os_Fd = match fd_res {
+        Ok(f) => f,
         Err(_) => {
             return FlatStripeOut {
                 count: 0usize,
@@ -952,7 +952,7 @@ pub fn run_flat_stripe_one(
     FlatStripeOut {
         count: total,
         err: 0i32,
-        out: out_buf.clone(),
+        out: out_buf,
     }
 }
 
@@ -1039,7 +1039,7 @@ pub fn run_flat_stripe_mapped(
     FlatStripeOut {
         count: total,
         err: 0i32,
-        out: out_buf.clone(),
+        out: out_buf,
     }
 }
 
@@ -1133,13 +1133,10 @@ pub fn flat_stripe_worker_maps(
                         &mut (path_buf),
                     )
                 };
-            (done).push(FlatStripeDone {
-                idx: idx,
-                res: res.clone(),
-            });
+            (done).push(FlatStripeDone { idx: idx, res: res });
         }
     };
-    done.clone()
+    done
 }
 
 // apps/bgrep/walk/workers.blood:589
@@ -1204,7 +1201,7 @@ pub fn fork_flat_stripes_maps(
         )
     });
     for part in (parts).iter().cloned() {
-        (*all).push(part.clone());
+        (*all).push(part);
     }
 }
 
@@ -1571,7 +1568,7 @@ pub fn try_search_flat_striped(
                 if let Some(m) = (((maps).pop().ok_or(NotFound {})).ok()) {
                     let mut _closed: bool = match (|| -> Result<_, Errno> {
                         Ok({
-                            (std_ReadMap_close(m.clone()))?;
+                            (std_ReadMap_close(m))?;
                             true
                         })
                     })() {
@@ -1674,9 +1671,9 @@ pub fn try_search_flat_striped(
                 &mut (all_done),
             );
         };
-        let _ = std_sync_Atomic_into_inner(next.clone());
-        let _ = std_sync_Atomic_into_inner(used_bytes.clone());
-        let mut peak_buffered_bytes: usize = std_sync_Atomic_into_inner(peak_bytes.clone());
+        let _ = std_sync_Atomic_into_inner(next);
+        let _ = std_sync_Atomic_into_inner(used_bytes);
+        let mut peak_buffered_bytes: usize = std_sync_Atomic_into_inner(peak_bytes);
         let mut results: Vec<FlatStripeOut> = Vec::<FlatStripeOut>::with_capacity(ns);
         for _si in 0usize..ns {
             (results).push(FlatStripeOut {
@@ -1700,7 +1697,7 @@ pub fn try_search_flat_striped(
                     Err(NotFound {}) => break,
                 };
                 if (item.idx < ns) {
-                    (results)[item.idx] = item.res.clone();
+                    (results)[item.idx] = item.res;
                 };
             }
         }

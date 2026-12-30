@@ -61,7 +61,7 @@ pub fn clip_subs_to_line(
             (out).push(c);
         };
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/output/multiline.blood:34
@@ -100,7 +100,7 @@ pub fn line_spans(
             (out).push(c);
         };
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/output/multiline.blood:57
@@ -810,7 +810,7 @@ pub fn build_positive_multiline_lines(mut data: &[u8], mut ms: &MultiScan, mut c
         }
     }
     Scan {
-        lines: lines.clone(),
+        lines: lines,
         binary: false,
     }
 }
@@ -825,7 +825,7 @@ pub fn build_inverted_multiline_scan(
     let mut lines: Vec<LineMatch> = Vec::<LineMatch>::new();
     if (budget_spent(limit) || (data.len() == 0)) {
         return Scan {
-            lines: lines.clone(),
+            lines: lines,
             binary: false,
         };
     };
@@ -866,7 +866,7 @@ pub fn build_inverted_multiline_scan(
         ln += 1;
     }
     Scan {
-        lines: lines.clone(),
+        lines: lines,
         binary: false,
     }
 }
@@ -1645,7 +1645,7 @@ pub fn search_multiline_fd(
                 || (find_nul_range(&((*carry).as_slice()), 0, READ_BLOCK) == READ_BLOCK));
             if head_ok {
                 let mut map_opt: Option<std_ReadMap> = try_map_multiline_fd(&(*fd), known);
-                match map_opt.clone() {
+                match map_opt {
                     Some(map) => {
                         defer!({
                             let _ = std_ReadMap_close(map.clone());
@@ -1695,8 +1695,7 @@ pub fn search_multiline_fd(
                 let mut rv: &[u8] = (raw).as_slice();
                 if !(Transcoder_needs_decode(tc)) && (bskip == 0) && (known > rv.len()) {
                     (raw).reserve((known - rv.len()));
-                    (*carry) = raw.clone();
-                    raw = Vec::<u8>::new();
+                    (*carry) = std::mem::take(&mut raw);
                 } else if (rv.len() > bskip) {
                     if !(Transcoder_needs_decode(tc)) && (known > bskip) {
                         (*carry).reserve((known - bskip));

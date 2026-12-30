@@ -549,7 +549,7 @@ pub fn shown_path_bytes_in(
     if (run_start < path.len()) {
         (out).extend_from_slice(&(&(path)[run_start..path.len()]));
     };
-    out.clone()
+    out
 }
 
 // apps/bgrep/output.blood:401

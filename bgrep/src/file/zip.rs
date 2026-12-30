@@ -388,7 +388,7 @@ pub fn zip_whole_search(
                 break;
             };
         }
-        let mut data: Vec<u8> = zip_transcode_all(&(*opts), raw.clone());
+        let mut data: Vec<u8> = zip_transcode_all(&(*opts), raw);
         let mut hit: FileHit = (finish_zip_search(
             path,
             &(*opts),
@@ -587,7 +587,7 @@ pub fn search_compressed_stdin(
         let mut whole: bool = ((*opts).null_data || (*opts).multiline);
         let mut max_out: usize = if whole { ZIP_WHOLE_MAX_BYTES } else { 0usize };
         let mut s: DecompressStream =
-            (open_zip_stream_bytes(bytes.clone(), head, &(path_lossy(path)), max_out))?;
+            (open_zip_stream_bytes(bytes, head, &(path_lossy(path)), max_out))?;
         let mut s = scopeguard::guard(s, |mut value| zip_stream_close(&mut value));
         if whole {
             return Ok((zip_whole_search(

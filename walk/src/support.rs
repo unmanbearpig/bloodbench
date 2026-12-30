@@ -649,12 +649,11 @@ impl ByteOps for Bytes {
         self.extend(b.to_le_bytes())
     }
     fn read_from_fd(&mut self, f: std_os_Fd, n: usize) -> Result<usize, Errno> {
-        let at = self.len();
         self.reserve(n.max(1));
-        self.resize(self.capacity().min(at + 0x7ffff000), 0);
-        let got = (&*f.0).read(&mut self[at..]);
-        self.truncate(at + got.as_ref().copied().unwrap_or(0));
-        Ok(got?)
+        Ok(rustix::io::retry_on_intr(|| {
+            rustix::io::read(&*f.0, rustix::buffer::spare_capacity(self))
+        })
+        .map_err(std::io::Error::from)?)
     }
     fn into_str_lossy(self) -> String {
         String::from_utf8_lossy(&self).into_owned()

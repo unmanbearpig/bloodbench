@@ -654,7 +654,7 @@ pub fn pike_exec_raw(
         loop {
             if !(anchored) && !(matched) && (((*w).raw_cur_pc).len() == 0) && (at < d.len()) {
                 let mut jump: usize = at;
-                if let Some(td) = ((*prog).teddy.clone()) {
+                if let Some(td) = ((*prog).teddy.as_ref()) {
                     jump = Teddy_find_candidate_at(&(td), d, at);
                     if (jump >= d.len()) {
                         break;
@@ -1513,7 +1513,7 @@ pub fn pike_exec(
         loop {
             if !(anchored) && !(matched) && (((*w).raw_cur_pc).len() == 0) && (at < d.len()) {
                 let mut jump: usize = at;
-                if let Some(td) = ((*prog).teddy.clone()) {
+                if let Some(td) = ((*prog).teddy.as_ref()) {
                     jump = Teddy_find_candidate_at(&(td), d, at);
                     if (jump >= d.len()) {
                         break;

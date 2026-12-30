@@ -146,7 +146,7 @@ pub fn split_line_slices(mut window: &[u8], mut workers: usize) -> Vec<SliceRang
             end: window.len(),
         });
     };
-    out.clone()
+    out
 }
 
 // apps/bgrep/file/pread_par.blood:67
@@ -165,7 +165,7 @@ pub fn engine_wants_par(mut opts: &Options, mut e: &Engine) -> bool {
             ..
         } => {
             ((fold && !(std_bytes_is_ascii(&((needle).as_slice()))))
-                && match fold_needle.clone() {
+                && match fold_needle {
                     Some(fn_) => !(fn_.has_anchor),
                     None => true,
                 })
@@ -282,8 +282,8 @@ pub fn scan_one_slice(
         Ok(value) => value,
         Err(Errno { code: code }) => Err(code),
     };
-    let mut found: Scan = match found_res.clone() {
-        Ok(f) => f.clone(),
+    let mut found: Scan = match found_res {
+        Ok(f) => f,
         Err(code) => {
             return SliceOut {
                 errno_code: code,
@@ -316,7 +316,7 @@ pub fn scan_one_slice(
         0
     };
     let mut kept: Scan = if cfg.keep_scan {
-        found.clone()
+        found
     } else {
         Scan {
             lines: vec![],
@@ -329,7 +329,7 @@ pub fn scan_one_slice(
         nl_count: nlc,
         first_full_end: ffe,
         nul_at: 0,
-        scan: kept.clone(),
+        scan: kept,
         errno_code: 0,
     }
 }
@@ -544,7 +544,7 @@ pub fn stream_window_par(
                             color,
                         );
                     };
-                    part.clone()
+                    part
                 });
             } else {
                 for k in 0..(outs).len() {
@@ -581,7 +581,7 @@ pub fn stream_window_par(
         (*st).matches += total_matches;
         (*st).base += window.len();
         (*st).line_no = cur_line;
-        parts.clone()
+        parts
     })
 }
 
@@ -695,8 +695,8 @@ pub fn render_subchunks(
             Ok(value) => value,
             Err(Errno { code: code }) => Err(code),
         };
-        let mut found: Scan = match found_res.clone() {
-            Ok(f) => f.clone(),
+        let mut found: Scan = match found_res {
+            Ok(f) => f,
             Err(code) => {
                 return RenderedPart {
                     errno_code: code,
@@ -744,7 +744,7 @@ pub fn render_subchunks(
         pos = sub_end;
     }
     RenderedPart {
-        out: out.clone(),
+        out: out,
         matched_lines: ml_sum,
         matches: mc_sum,
         first_full_end: ffe,
@@ -789,7 +789,7 @@ pub fn run_one_pread_job(
         return (
             pread_empty(job.nom_start, job.nom_start, rerr, false),
             keep_recycled_buf(buf),
-            rout.clone(),
+            rout,
         );
     };
     let mut local_start: usize = if job.is_first_in_wave {
@@ -803,7 +803,7 @@ pub fn run_one_pread_job(
             return (
                 pread_empty(job.nom_end, job.nom_end, 0, has_nul),
                 keep_recycled_buf(buf),
-                rout.clone(),
+                rout,
             );
         };
         (nl0 + 1)
@@ -843,7 +843,7 @@ pub fn run_one_pread_job(
                         return (
                             pread_empty(job.nom_start, job.nom_start, ext, false),
                             keep_recycled_buf(buf),
-                            rout.clone(),
+                            rout,
                         );
                     };
                     if (ext < 0) {
@@ -866,7 +866,7 @@ pub fn run_one_pread_job(
         return (
             pread_empty(real_start, real_start, 0, false),
             keep_recycled_buf(buf),
-            rout.clone(),
+            rout,
         );
     };
     let mut full_view: &[u8] = (buf).as_slice();
@@ -880,7 +880,7 @@ pub fn run_one_pread_job(
         return (
             pread_empty(real_start, real_end, 0, true),
             keep_recycled_buf(buf),
-            rout.clone(),
+            rout,
         );
     };
     let mut slice: &[u8] = (&(full_view)[local_start..local_end]);
@@ -890,27 +890,27 @@ pub fn run_one_pread_job(
             Ok(ml) => {
                 let mut r: PreadRes = pread_empty(real_start, real_end, 0, false);
                 r.matched_lines = ml;
-                (r.clone(), keep_recycled_buf(buf), rout.clone())
+                (r, keep_recycled_buf(buf), rout)
             }
             Err(Errno { code: code }) => (
                 pread_empty(real_start, real_end, code, false),
                 keep_recycled_buf(buf),
-                rout.clone(),
+                rout,
             ),
         };
     };
     if job.direct_human_no_ln {
         (rout).clear();
-        return match (scan_human_block(slice, path, 1, &(*opts), &(*engine), None, rout.clone())) {
+        return match (scan_human_block(slice, path, 1, &(*opts), &(*engine), None, rout)) {
             Ok((hh, rendered)) => {
-                let (dout, kout) = split_out_buf(rendered.clone());
+                let (dout, kout) = split_out_buf(rendered);
                 (
                     PreadRes {
                         real_start: real_start,
                         real_end: real_end,
                         matched_lines: hh.matched_lines,
                         first_full_end: hh.last_full_end,
-                        direct_out: dout.clone(),
+                        direct_out: dout,
                         buf: Vec::<u8>::new(),
                         scan: Scan {
                             lines: vec![],
@@ -924,7 +924,7 @@ pub fn run_one_pread_job(
                         local_end: 0,
                     },
                     keep_recycled_buf(buf),
-                    kout.clone(),
+                    kout,
                 )
             }
             Err(Errno { code: code }) => (
@@ -946,16 +946,16 @@ pub fn run_one_pread_job(
             job.color,
             limit,
             job.spans,
-            rout.clone(),
+            rout,
         );
         if (rp.errno_code != 0) {
             return (
                 pread_empty(real_start, real_end, rp.errno_code, false),
                 keep_recycled_buf(buf),
-                keep_recycled_buf(rp.out.clone()),
+                keep_recycled_buf(rp.out),
             );
         };
-        let (dout, kout) = split_out_buf(rp.out.clone());
+        let (dout, kout) = split_out_buf(rp.out);
         return (
             PreadRes {
                 real_start: real_start,
@@ -963,7 +963,7 @@ pub fn run_one_pread_job(
                 matched_lines: rp.matched_lines,
                 matches: rp.matches,
                 first_full_end: rp.first_full_end,
-                direct_out: dout.clone(),
+                direct_out: dout,
                 buf: Vec::<u8>::new(),
                 scan: Scan {
                     lines: vec![],
@@ -976,7 +976,7 @@ pub fn run_one_pread_job(
                 local_end: 0,
             },
             keep_recycled_buf(buf),
-            kout.clone(),
+            kout,
         );
     };
     if job.keep_scan && !(job.is_context) && !(job.limit_one) {
@@ -991,7 +991,7 @@ pub fn run_one_pread_job(
                 return (
                     pread_empty(real_start, real_end, code, false),
                     keep_recycled_buf(buf),
-                    rout.clone(),
+                    rout,
                 );
             }
         };
@@ -1003,7 +1003,7 @@ pub fn run_one_pread_job(
                     nl_count: nl_count,
                     matched_lines: 1,
                     direct_out: Vec::<u8>::new(),
-                    buf: buf.clone(),
+                    buf: buf,
                     local_start: local_start,
                     local_end: local_end,
                     scan: Scan {
@@ -1016,12 +1016,12 @@ pub fn run_one_pread_job(
                     first_full_end: 0,
                 },
                 Vec::<u8>::new(),
-                rout.clone(),
+                rout,
             );
         };
         let mut r: PreadRes = pread_empty(real_start, real_end, 0, false);
         r.nl_count = nl_count;
-        return (r.clone(), keep_recycled_buf(buf), rout.clone());
+        return (r, keep_recycled_buf(buf), rout);
     };
     let mut found_res: Result<Scan, i32> = match (|| -> Result<_, Errno> {
         Ok({ Ok((scan_block(slice, &(*opts), &(*engine), limit, job.spans))?) })
@@ -1029,13 +1029,13 @@ pub fn run_one_pread_job(
         Ok(value) => value,
         Err(Errno { code: code }) => Err(code),
     };
-    let mut found: Scan = match found_res.clone() {
-        Ok(f) => f.clone(),
+    let mut found: Scan = match found_res {
+        Ok(f) => f,
         Err(code) => {
             return (
                 pread_empty(real_start, real_end, code, false),
                 keep_recycled_buf(buf),
-                rout.clone(),
+                rout,
             );
         }
     };
@@ -1059,7 +1059,7 @@ pub fn run_one_pread_job(
         if ((*opts).before == 0) {
             let mut r: PreadRes = pread_empty(real_start, real_end, 0, false);
             r.nl_count = nl_count;
-            return (r.clone(), keep_recycled_buf(buf), rout.clone());
+            return (r, keep_recycled_buf(buf), rout);
         };
         let (fl, tpos) = tail_lines_start(slice, (*opts).before);
         if (fl == (*opts).before)
@@ -1074,7 +1074,7 @@ pub fn run_one_pread_job(
                     real_end: real_end,
                     nl_count: nl_count,
                     first_full_end: tpos,
-                    direct_out: tbuf.clone(),
+                    direct_out: tbuf,
                     buf: Vec::<u8>::new(),
                     scan: Scan {
                         lines: vec![],
@@ -1088,7 +1088,7 @@ pub fn run_one_pread_job(
                     local_end: 0,
                 },
                 keep_recycled_buf(buf),
-                rout.clone(),
+                rout,
             );
         };
         return (
@@ -1097,7 +1097,7 @@ pub fn run_one_pread_job(
                 real_end: real_end,
                 nl_count: nl_count,
                 direct_out: Vec::<u8>::new(),
-                buf: buf.clone(),
+                buf: buf,
                 local_start: local_start,
                 local_end: local_end,
                 scan: Scan {
@@ -1111,7 +1111,7 @@ pub fn run_one_pread_job(
                 first_full_end: 0,
             },
             Vec::<u8>::new(),
-            rout.clone(),
+            rout,
         );
     };
     if job.keep_scan && (matched_lines > 0) {
@@ -1124,15 +1124,15 @@ pub fn run_one_pread_job(
                 matches: matches,
                 first_full_end: first_full_end,
                 direct_out: Vec::<u8>::new(),
-                buf: buf.clone(),
+                buf: buf,
                 local_start: local_start,
                 local_end: local_end,
-                scan: found.clone(),
+                scan: found,
                 errno_code: 0,
                 saw_nul: false,
             },
             Vec::<u8>::new(),
-            rout.clone(),
+            rout,
         )
     } else {
         let mut r: PreadRes = pread_empty(real_start, real_end, 0, false);
@@ -1140,7 +1140,7 @@ pub fn run_one_pread_job(
         r.matched_lines = matched_lines;
         r.matches = matches;
         r.first_full_end = first_full_end;
-        (r.clone(), keep_recycled_buf(buf), rout.clone())
+        (r, keep_recycled_buf(buf), rout)
     }
 }
 
@@ -1199,32 +1199,26 @@ pub fn run_pread_worker(
                     if ((ni).capacity() == 0usize) {
                         ins_avail = false;
                     } else {
-                        reuse_in = ni.clone();
+                        reuse_in = ni;
                     };
                 };
                 if wo {
                     if ((no).capacity() == 0usize) {
                         outs_avail = false;
                     } else {
-                        reuse_out = no.clone();
+                        reuse_out = no;
                     };
                 };
             };
-            let (res, rb_in, rb_out) = run_one_pread_job(
-                (jobs)[idx],
-                path,
-                &(*opts),
-                &(*engine),
-                reuse_in.clone(),
-                reuse_out.clone(),
-            );
-            reuse_in = rb_in.clone();
-            reuse_out = rb_out.clone();
-            let mut held: Option<PreadRes> = Some(res.clone());
+            let (res, rb_in, rb_out) =
+                run_one_pread_job((jobs)[idx], path, &(*opts), &(*engine), reuse_in, reuse_out);
+            reuse_in = rb_in;
+            reuse_out = rb_out;
+            let mut held: Option<PreadRes> = Some(res);
             (*slots).with(|s| (*s)[idx] = std::mem::replace(&mut (held), None));
         }
     };
-    (reuse_in.clone(), reuse_out.clone())
+    (reuse_in, reuse_out)
 }
 
 // apps/bgrep/file/pread_par.blood:512
@@ -1257,7 +1251,7 @@ pub fn run_render_worker(
                 if ((b).capacity() == 0usize) {
                     outs_avail = false;
                 };
-                b.clone()
+                b
             } else {
                 Vec::<u8>::new()
             };
@@ -1272,7 +1266,7 @@ pub fn run_render_worker(
                 &(*e),
                 color,
                 shape,
-                reuse_out.clone(),
+                reuse_out,
             ));
             (*slots).with(|s| (*s)[idx] = std::mem::replace(&mut (held), None));
         }
@@ -1317,21 +1311,15 @@ pub fn run_pread_wave(
             if need_out && ((reuse_out).capacity() == 0usize) {
                 reuse_out = PreadBufPool_take(&mut (*out_pool));
             };
-            let (r, rb_in, rb_out) = run_one_pread_job(
-                (jobs)[k],
-                path,
-                &(*opts),
-                &(*engine),
-                reuse_in.clone(),
-                reuse_out.clone(),
-            );
-            (out).push(r.clone());
-            reuse_in = rb_in.clone();
-            reuse_out = rb_out.clone();
+            let (r, rb_in, rb_out) =
+                run_one_pread_job((jobs)[k], path, &(*opts), &(*engine), reuse_in, reuse_out);
+            (out).push(r);
+            reuse_in = rb_in;
+            reuse_out = rb_out;
         }
-        PreadBufPool_give(&mut (*in_pool), reuse_in.clone());
-        PreadBufPool_give(&mut (*out_pool), reuse_out.clone());
-        return out.clone();
+        PreadBufPool_give(&mut (*in_pool), reuse_in);
+        PreadBufPool_give(&mut (*out_pool), reuse_out);
+        return out;
     };
     let mut has_in: bool = (PreadBufPool_len(&(*in_pool)) > 0usize);
     let mut has_out: bool = (need_out && (PreadBufPool_len(&(*out_pool)) > 0usize));
@@ -1342,33 +1330,26 @@ pub fn run_pread_wave(
     if (n <= w) {
         let mut pairs: Vec<(PreadRes, Bytes, Bytes)> = std_tasks_run_workers(n, |idx| {
             let (ri, ro) = take_wave_pair(&(pool_m), has_in, has_out);
-            run_one_pread_job(
-                (jobs)[idx],
-                path,
-                &(*opts),
-                &(*engine),
-                ri.clone(),
-                ro.clone(),
-            )
+            run_one_pread_job((jobs)[idx], path, &(*opts), &(*engine), ri, ro)
         });
-        let mut back: WaveBufPools = std_sync_Mutex_into_inner(pool_m.clone());
-        (*in_pool) = back.ins.clone();
-        (*out_pool) = back.outs.clone();
+        let mut back: WaveBufPools = std_sync_Mutex_into_inner(pool_m);
+        (*in_pool) = back.ins;
+        (*out_pool) = back.outs;
         let mut out: Vec<PreadRes> = Vec::<PreadRes>::with_capacity(n);
         for pair in (pairs).iter().cloned() {
-            let (r, rb_in, rb_out) = pair.clone();
-            (out).push(r.clone());
-            PreadBufPool_give(&mut (*in_pool), rb_in.clone());
-            PreadBufPool_give(&mut (*out_pool), rb_out.clone());
+            let (r, rb_in, rb_out) = pair;
+            (out).push(r);
+            PreadBufPool_give(&mut (*in_pool), rb_in);
+            PreadBufPool_give(&mut (*out_pool), rb_out);
         }
-        return out.clone();
+        return out;
     };
     let mut init: Vec<Option<PreadRes>> = Vec::<Option<PreadRes>>::with_capacity(n);
     for _k in 0..n {
         (init).push(None);
     }
     let mut next_idx: std_sync_Atomic<usize> = std_sync_Atomic_new(0);
-    let mut slots: std_sync_Mutex<Vec<Option<PreadRes>>> = std_sync_Mutex_new(init.clone());
+    let mut slots: std_sync_Mutex<Vec<Option<PreadRes>>> = std_sync_Mutex_new(init);
     let mut leftover: Vec<(Bytes, Bytes)> = std_tasks_run_workers(w, |_wi| {
         run_pread_worker(
             &(jobs),
@@ -1383,22 +1364,22 @@ pub fn run_pread_wave(
             (has_in && need_in_refill),
         )
     });
-    let _ = std_sync_Atomic_into_inner(next_idx.clone());
-    let mut back: WaveBufPools = std_sync_Mutex_into_inner(pool_m.clone());
-    (*in_pool) = back.ins.clone();
-    (*out_pool) = back.outs.clone();
+    let _ = std_sync_Atomic_into_inner(next_idx);
+    let mut back: WaveBufPools = std_sync_Mutex_into_inner(pool_m);
+    (*in_pool) = back.ins;
+    (*out_pool) = back.outs;
     for pair in (leftover).iter().cloned() {
-        let (rb_in, rb_out) = pair.clone();
-        PreadBufPool_give(&mut (*in_pool), rb_in.clone());
-        PreadBufPool_give(&mut (*out_pool), rb_out.clone());
+        let (rb_in, rb_out) = pair;
+        PreadBufPool_give(&mut (*in_pool), rb_in);
+        PreadBufPool_give(&mut (*out_pool), rb_out);
     }
     let mut out: Vec<PreadRes> = Vec::<PreadRes>::with_capacity(n);
-    for item in (std_sync_Mutex_into_inner(slots.clone())).iter().cloned() {
+    for item in (std_sync_Mutex_into_inner(slots)).iter().cloned() {
         if let Some(v) = (item) {
             (out).push(v);
         };
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/file/pread_par.blood:591
@@ -1409,9 +1390,9 @@ pub fn recycle_pread_results(
     mut out_pool: &mut PreadBufPool,
 ) -> () {
     for r in (results).iter().cloned() {
-        PreadBufPool_give(&mut (*in_pool), r.buf.clone());
+        PreadBufPool_give(&mut (*in_pool), r.buf);
         if keep_direct_out {
-            PreadBufPool_give(&mut (*out_pool), r.direct_out.clone());
+            PreadBufPool_give(&mut (*out_pool), r.direct_out);
         };
     }
 }
@@ -1428,20 +1409,12 @@ pub fn render_one_pread_buf(
     mut shape: Shape,
     mut reuse_out: Bytes,
 ) -> RenderedPart {
-    let mut ro: Bytes = reuse_out.clone();
+    let mut ro: Bytes = reuse_out;
     (ro).clear();
     if is_direct_human(&(*opts), color, shape) {
-        return match (scan_human_block(
-            sl,
-            path,
-            first_line,
-            &(*opts),
-            &(*engine),
-            None,
-            ro.clone(),
-        )) {
+        return match (scan_human_block(sl, path, first_line, &(*opts), &(*engine), None, ro)) {
             Ok((hh, out)) => RenderedPart {
-                out: out.clone(),
+                out: out,
                 matched_lines: hh.matched_lines,
                 matches: 0,
                 first_full_end: 0,
@@ -1467,7 +1440,7 @@ pub fn render_one_pread_buf(
         color,
         None,
         needs_spans(&(*opts), color),
-        ro.clone(),
+        ro,
     )
 }
 
@@ -1688,7 +1661,7 @@ pub fn emit_pread_prefix(
                             &(*e),
                             color,
                             shape,
-                            reuse_out.clone(),
+                            reuse_out,
                         )
                     })
                 } else {
@@ -1700,7 +1673,7 @@ pub fn emit_pread_prefix(
                     }
                     let mut r_next: std_sync_Atomic<usize> = std_sync_Atomic_new(0);
                     let mut r_slots: std_sync_Mutex<Vec<Option<RenderedPart>>> =
-                        std_sync_Mutex_new(p_init.clone());
+                        std_sync_Mutex_new(p_init);
                     std_tasks_parallel_for(rw, |_wi| {
                         run_render_worker(
                             &(results),
@@ -1717,15 +1690,15 @@ pub fn emit_pread_prefix(
                             has_out,
                         );
                     });
-                    let _ = std_sync_Atomic_into_inner(r_next.clone());
-                    for item in (std_sync_Mutex_into_inner(r_slots.clone())).iter().cloned() {
+                    let _ = std_sync_Atomic_into_inner(r_next);
+                    for item in (std_sync_Mutex_into_inner(r_slots)).iter().cloned() {
                         if let Some(v) = (item) {
                             (seq_p).push(v);
                         };
                     }
-                    seq_p.clone()
+                    seq_p
                 };
-                (*out_pool) = std_sync_Mutex_into_inner(out_m.clone());
+                (*out_pool) = std_sync_Mutex_into_inner(out_m);
                 for rp in (parts).iter().cloned() {
                     if (rp.errno_code != 0) {
                         return Err(Errno {
@@ -1739,7 +1712,7 @@ pub fn emit_pread_prefix(
                             stats_visible_len(&((rp.out).as_slice()), (color && !((*opts).json)));
                     };
                     (emit_buf_to_sink(&mut (*sink), &((rp.out).as_slice()), sink_mode))?;
-                    PreadBufPool_give(&mut (*out_pool), rp.out.clone());
+                    PreadBufPool_give(&mut (*out_pool), rp.out);
                 }
             } else {
                 wave_hits = 0;
@@ -1791,7 +1764,7 @@ pub fn emit_pread_prefix(
                         &(*e),
                         color,
                         shape,
-                        reuse_out.clone(),
+                        reuse_out,
                     );
                     if (rp.errno_code != 0) {
                         return Err(Errno {
@@ -1805,9 +1778,9 @@ pub fn emit_pread_prefix(
                             stats_visible_len(&((rp.out).as_slice()), (color && !((*opts).json)));
                     };
                     (emit_buf_to_sink(&mut (*sink), &((rp.out).as_slice()), sink_mode))?;
-                    reuse_out = keep_recycled_buf(rp.out.clone());
+                    reuse_out = keep_recycled_buf(rp.out);
                 }
-                PreadBufPool_give(&mut (*out_pool), reuse_out.clone());
+                PreadBufPool_give(&mut (*out_pool), reuse_out);
             };
         };
         (wave_hits, wave_matches, cur_line)
@@ -1918,7 +1891,7 @@ pub fn run_count_range(
             Ok(value) => value,
             Err(Errno { code: code }) => Err(code),
         };
-        match n_res.clone() {
+        match n_res {
             Ok(c) => total += c,
             Err(code) => return (0usize, code),
         };
@@ -2337,12 +2310,7 @@ pub fn par_pread_file(
                     next_off,
                     &mut (st),
                 );
-                recycle_pread_results(
-                    results.clone(),
-                    pre_rendered,
-                    &mut (in_pool),
-                    &mut (out_pool),
-                );
+                recycle_pread_results(results, pre_rendered, &mut (in_pool), &mut (out_pool));
                 wave_off = next_off;
                 st.base = wave_off;
                 continue;
@@ -2381,12 +2349,7 @@ pub fn par_pread_file(
                     &mut (first_lines),
                 ))?
             };
-            recycle_pread_results(
-                results.clone(),
-                pre_rendered,
-                &mut (in_pool),
-                &mut (out_pool),
-            );
+            recycle_pread_results(results, pre_rendered, &mut (in_pool), &mut (out_pool));
             st.matched_lines += wave_hits;
             st.matches += wave_matches;
             st.line_no = cur_line;

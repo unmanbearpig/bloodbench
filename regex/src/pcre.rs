@@ -264,7 +264,7 @@ pub fn PcreScratch_budget_exceeded(mut sc: &PcreScratch) -> bool {
 // pkg/regex/pcre.blood:248
 pub fn Parsed_allows_whole_buf(mut parsed: &Parsed) -> bool {
     for i in 0..((*parsed).parts).len() {
-        match ((*parsed).parts)[i].clone() {
+        match ((*parsed).parts)[i] {
             Part::AtEnd
             | Part::AtStart
             | Part::LineStart { .. }
@@ -280,7 +280,7 @@ pub fn Parsed_allows_whole_buf(mut parsed: &Parsed) -> bool {
 // pkg/regex/pcre.blood:260
 pub fn Parsed_allows_line_mode(mut parsed: &Parsed, mut crlf: bool) -> bool {
     for i in 0..((*parsed).parts).len() {
-        match ((*parsed).parts)[i].clone() {
+        match ((*parsed).parts)[i] {
             Part::AtEnd
             | Part::AtStart
             | Part::LineStart { .. }
@@ -338,8 +338,7 @@ pub fn compile_pcre_with(mut pattern: &str, mut opts: PcreOptions) -> Result<Pcr
         p.flags.crlf = opts.crlf;
         let mut ast = pcre_ast_new();
         let mut root = (pat_tree(&mut (p), &(u), &mut (ast)))?;
-        ast.nodes = p.parts.clone();
-        p.parts = Vec::<Part>::new();
+        ast.nodes = std::mem::take(&mut p.parts);
         (pcre_validate_refs(&(p), &mut (ast)))?;
         if (pcre_node_cost(&(ast), root, 0) > PCRE_MAX_OPS) {
             return Err(Refused {
@@ -348,7 +347,7 @@ pub fn compile_pcre_with(mut pattern: &str, mut opts: PcreOptions) -> Result<Pcr
                 why: "pattern exceeds the 32768 instruction budget".to_owned(),
             });
         };
-        (pcre_compile_ast(&mut (p), &(u), ast.clone(), root, opts.need_captures))?
+        (pcre_compile_ast(&mut (p), &(u), ast, root, opts.need_captures))?
     })
 }
 
@@ -470,7 +469,7 @@ pub fn PcreMatcher_scratch(mut m: &PcreMatcher) -> PcreScratch {
     if !((*m).is_linear) {
         pcre_ensure_slots(&(*m), &mut (sc));
     };
-    sc.clone()
+    sc
 }
 
 // pkg/regex/pcre.blood:385
@@ -744,7 +743,7 @@ pub fn pcre_linear_caps(mut groups: usize, mut span: Span) -> Vec<Option<Span>> 
     for _g in 1..groups {
         (out).push(None);
     }
-    out.clone()
+    out
 }
 
 // pkg/regex/pcre.blood:587
@@ -787,7 +786,7 @@ pub fn PcreMatcher_captures_at_scratch(
             (out).push(None);
         };
     }
-    Some(out.clone())
+    Some(out)
 }
 
 // pkg/regex/pcre.blood:620
@@ -802,7 +801,7 @@ pub fn PcreMatcher_try_captures_at_scratch(
         if PcreScratch_budget_exceeded(&(*sc)) {
             return Err(MatchLimitExceeded {});
         };
-        hit.clone()
+        hit
     })
 }
 

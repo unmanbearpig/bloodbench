@@ -7,7 +7,7 @@ pub fn pike_matches_bytes(
     mut d: &[u8],
 ) -> bool {
     if (*prog).teddy_full {
-        if let Some(td) = ((*prog).teddy.clone()) {
+        if let Some(td) = ((*prog).teddy.as_ref()) {
             return Teddy_matches_whole(&(td), d);
         };
     };
@@ -26,7 +26,7 @@ pub fn pike_is_match_bytes(
         return false;
     };
     if (*prog).teddy_full && !((*prog).anchored) {
-        if let Some(td) = ((*prog).teddy.clone()) {
+        if let Some(td) = ((*prog).teddy.as_ref()) {
             let mut start: usize = if (*prog).byte_mode {
                 from
             } else {
@@ -87,7 +87,7 @@ pub fn pike_find_first(
         return None;
     };
     if (*prog).teddy_full && !((*prog).anchored) {
-        if let Some(td) = ((*prog).teddy.clone()) {
+        if let Some(td) = ((*prog).teddy.as_ref()) {
             let mut start: usize = if ((raw && !((*alpha).raw_ill)) || (*prog).byte_mode) {
                 from
             } else {
@@ -184,7 +184,7 @@ pub fn pike_find_all_first(
 ) -> Vec<Span> {
     let mut out: Vec<Span> = Vec::<Span>::new();
     pike_find_all_first_into(&(*prog), &(*alpha), &mut (*w), d, byte_step, &mut (out));
-    out.clone()
+    out
 }
 
 // pkg/regex/pike/search.blood:85
@@ -201,7 +201,7 @@ pub fn pike_find_all_first_into(
     };
     let mut bs = (byte_step || (*prog).byte_mode);
     if (*prog).teddy_full && !((*prog).anchored) {
-        if let Some(td) = ((*prog).teddy.clone()) {
+        if let Some(td) = ((*prog).teddy.as_ref()) {
             teddy_find_all_spans_into_pure(&(td), d, (*prog).longest, &mut (*out));
             return ();
         };
@@ -251,8 +251,8 @@ pub fn pike_pack_captures(mut prog: &PikeProg, mut w: &PikeWork, mut nslots: usi
     Captures {
         nslots: nslots,
         inline_slots: inline_slots,
-        extra: extra.clone(),
-        names: names.clone(),
+        extra: extra,
+        names: names,
     }
 }
 
@@ -318,7 +318,7 @@ pub fn pike_try_captures_onepass_at(
         nslots: nslots,
         inline_slots: inline_slots,
         extra: Vec::<usize>::new(),
-        names: names.clone(),
+        names: names,
     })
 }
 
@@ -331,7 +331,7 @@ pub fn pike_captures_exact_at(
     mut lo: usize,
 ) -> Option<Captures> {
     if let Some(cap) = (pike_try_captures_onepass_at(&(*prog), &(*alpha), d, lo)) {
-        return Some(cap.clone());
+        return Some(cap);
     };
     let mut nslots: usize = (((*prog).captures + 1) * 2);
     if !(pike_exec(
@@ -360,7 +360,7 @@ pub fn pike_prog_captures_all(
 ) -> Vec<Captures> {
     let mut out: Vec<Captures> = Vec::<Captures>::new();
     if (d.len() < (*prog).min_bytes) {
-        return out.clone();
+        return out;
     };
     let mut bs = (byte_step || (*prog).byte_mode);
     let mut at: usize = 0;
@@ -375,7 +375,7 @@ pub fn pike_prog_captures_all(
                 if (sp.lo == sp.hi) && (last_end == Some(sp.hi)) {
                     at = pike_step_empty_mode(d, sp.lo, bs);
                 } else {
-                    (out).push(cap.clone());
+                    (out).push(cap);
                     last_end = Some(sp.hi);
                     at = pike_advance_mode(d, sp, bs);
                 };
@@ -383,7 +383,7 @@ pub fn pike_prog_captures_all(
             None => break,
         };
     }
-    out.clone()
+    out
 }
 
 // pkg/regex/pike/search.blood:188

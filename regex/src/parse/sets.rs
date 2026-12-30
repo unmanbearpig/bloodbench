@@ -378,7 +378,7 @@ pub fn pat_pairs(mut data: &Vec<u8>) -> Result<Vec<Fold>, Refused> {
         for row in (rows).iter().cloned() {
             (pairs).push(row);
         }
-        pairs.clone()
+        pairs
     })
 }
 
@@ -415,7 +415,7 @@ pub fn pat_general(mut p: &mut Parser, mut name: &str, mut u: &Unicode) -> Resul
                     });
                 };
             }
-            if let None = ((*p).gc_table.clone()) {
+            if let None = ((*p).gc_table) {
                 (*p).gc_table = Some(decode_gc());
             };
             let mut ranges: Vec<Chars> = match (*p).gc_table.clone() {
@@ -426,11 +426,9 @@ pub fn pat_general(mut p: &mut Parser, mut name: &str, mut u: &Unicode) -> Resul
             ((*p).gc_sets).push(Set {
                 ranges: (ranges).clone(),
             });
-            return Ok(Set {
-                ranges: ranges.clone(),
-            });
+            return Ok(Set { ranges: ranges });
         };
-        if let None = ((*p).general.clone()) {
+        if let None = ((*p).general) {
             (*p).general = Some((pat_rows(&((*u).general)))?);
         };
         let mut want: usize = pat_gc_mask(&(*p), &(name));
@@ -472,14 +470,14 @@ pub fn pat_general_table(mut rows: &Vec<Range>, mut want: usize) -> Set {
     if held_match {
         pat_union(&(all), &(category))
     } else {
-        all.clone()
+        all
     }
 }
 
 // pkg/regex/parse/sets.blood:383
 pub fn pat_property(mut p: &mut Parser, mut name: &str, mut u: &Unicode) -> Result<Set, Refused> {
     Ok({
-        if let None = ((*p).properties.clone()) {
+        if let None = ((*p).properties) {
             (*p).properties = Some((pat_rows(&((*u).properties)))?);
         };
         match (*p).properties.clone() {
@@ -503,44 +501,22 @@ pub fn pat_property_table(mut rows: &Vec<Range>, mut name: &str) -> Set {
             );
         };
     }
-    Set {
-        ranges: out.clone(),
-    }
+    Set { ranges: out }
 }
 
 // pkg/regex/parse/sets.blood:405
 pub fn pat_builtin_prop(mut prop: &str, mut pcre: bool) -> (Set, bool) {
     if !(pcre) {
         if let Some(ranges) = (lookup_age_chars(&(prop))) {
-            return (
-                Set {
-                    ranges: ranges.clone(),
-                },
-                false,
-            );
+            return (Set { ranges: ranges }, false);
         } else if let Some(ranges) = (lookup_prefixed_script_ext_chars(&(prop))) {
-            return (
-                Set {
-                    ranges: ranges.clone(),
-                },
-                true,
-            );
+            return (Set { ranges: ranges }, true);
         };
     } else if let Some(ranges) = (lookup_script_ext_chars(&(prop))) {
-        return (
-            Set {
-                ranges: ranges.clone(),
-            },
-            true,
-        );
+        return (Set { ranges: ranges }, true);
     };
     match lookup_script_chars(&(prop)) {
-        Some(ranges) => (
-            Set {
-                ranges: ranges.clone(),
-            },
-            true,
-        ),
+        Some(ranges) => (Set { ranges: ranges }, true),
         None => (pat_none(), false),
     }
 }
@@ -550,9 +526,7 @@ pub fn pat_ascii_space() -> Set {
     let mut out: Vec<Chars> = Vec::<Chars>::new();
     (out).push(Chars { lo: 9, hi: 14 });
     (out).push(Chars { lo: 32, hi: 33 });
-    Set {
-        ranges: out.clone(),
-    }
+    Set { ranges: out }
 }
 
 // pkg/regex/parse/sets.blood:432
@@ -572,9 +546,7 @@ pub fn pat_pcre_hspace(mut unicode: bool) -> Set {
             hi: 12289,
         });
     };
-    Set {
-        ranges: out.clone(),
-    }
+    Set { ranges: out }
 }
 
 // pkg/regex/parse/sets.blood:449
@@ -585,9 +557,7 @@ pub fn pat_pcre_vspace(mut unicode: bool) -> Set {
         (out).push(Chars { lo: 133, hi: 134 });
         (out).push(Chars { lo: 8232, hi: 8234 });
     };
-    Set {
-        ranges: out.clone(),
-    }
+    Set { ranges: out }
 }
 
 // pkg/regex/parse/sets.blood:460
@@ -602,9 +572,7 @@ pub fn pat_ascii_word() -> Set {
     (out).push(Chars { lo: 65, hi: 91 });
     (out).push(Chars { lo: 95, hi: 96 });
     (out).push(Chars { lo: 97, hi: 123 });
-    Set {
-        ranges: out.clone(),
-    }
+    Set { ranges: out }
 }
 
 // pkg/regex/parse/sets.blood:473
@@ -614,14 +582,14 @@ pub fn pat_space(mut p: &mut Parser, mut u: &Unicode) -> Result<Set, Refused> {
             return Ok(pat_ascii_space());
         };
         if (*p).builtin {
-            if let None = ((*p).space.clone()) {
+            if let None = ((*p).space) {
                 (*p).space = Some(Set {
                     ranges: space_ranges(),
                 });
             };
             return Ok(match (*p).space.clone() {
                 Some(sp) => Set {
-                    ranges: (sp.ranges).clone(),
+                    ranges: (sp.ranges),
                 },
                 None => pat_none(),
             });
@@ -637,15 +605,13 @@ pub fn pat_digit(mut p: &mut Parser, mut u: &Unicode) -> Result<Set, Refused> {
             return Ok(pat_ascii_digit());
         };
         if (*p).builtin {
-            if let None = ((*p).digit.clone()) {
+            if let None = ((*p).digit) {
                 (*p).digit = Some(Set {
                     ranges: digit_ranges(),
                 });
             };
             return Ok(match (*p).digit.clone() {
-                Some(d) => Set {
-                    ranges: (d.ranges).clone(),
-                },
+                Some(d) => Set { ranges: (d.ranges) },
                 None => pat_none(),
             });
         };
@@ -695,9 +661,7 @@ pub fn pat_byte_range(mut lo: u8, mut hi_incl: u8) -> Set {
             hi: (PAT_RAW_BASE + r_hi),
         });
     };
-    Set {
-        ranges: out.clone(),
-    }
+    Set { ranges: out }
 }
 
 // pkg/regex/parse/sets.blood:546
@@ -730,9 +694,7 @@ pub fn pat_word(mut p: &mut Parser, mut u: &Unicode) -> Result<Set, Refused> {
                     Some(tbl) => general_ranges_from(&(&(tbl)[0..(tbl).len()]), mask),
                     None => Vec::<Chars>::new(),
                 };
-                (*p).pcre_word = Some(Set {
-                    ranges: ranges.clone(),
-                });
+                (*p).pcre_word = Some(Set { ranges: ranges });
             };
             return Ok(match p.pcre_word.as_ref() {
                 Some(w) => Set {
@@ -772,9 +734,7 @@ pub fn pat_word(mut p: &mut Parser, mut u: &Unicode) -> Result<Set, Refused> {
 pub fn pat_single(mut lo: usize, mut hi: usize) -> Set {
     let mut out: Vec<Chars> = Vec::<Chars>::new();
     (out).push(Chars { lo: lo, hi: hi });
-    Set {
-        ranges: out.clone(),
-    }
+    Set { ranges: out }
 }
 
 // pkg/regex/parse/sets.blood:607
@@ -871,9 +831,7 @@ pub fn pat_union(mut a: &Set, mut b: &Set) -> Set {
         &(((*b).ranges).as_slice()),
         &mut (out),
     );
-    Set {
-        ranges: out.clone(),
-    }
+    Set { ranges: out }
 }
 
 // pkg/regex/parse/sets.blood:673
@@ -895,9 +853,7 @@ pub fn pat_intersect(mut a: &Set, mut b: &Set) -> Set {
             j = (j + 1);
         };
     }
-    Set {
-        ranges: out.clone(),
-    }
+    Set { ranges: out }
 }
 
 // pkg/regex/parse/sets.blood:689
@@ -933,9 +889,7 @@ pub fn pat_difference(mut a: &Set, mut b: &Set) -> Set {
             pat_append(&mut (out), Chars { lo: cur, hi: ra.hi });
         };
     }
-    Set {
-        ranges: out.clone(),
-    }
+    Set { ranges: out }
 }
 
 // pkg/regex/parse/sets.blood:710
@@ -966,9 +920,7 @@ pub fn pat_complement_to(mut a: &Set, mut limit: usize) -> Set {
     if (at < limit) {
         (out).push(Chars { lo: at, hi: limit });
     };
-    Set {
-        ranges: out.clone(),
-    }
+    Set { ranges: out }
 }
 
 // pkg/regex/parse/sets.blood:730
@@ -980,11 +932,9 @@ pub fn pat_complement(mut a: &Set) -> Set {
 pub fn pat_normalize_owned(mut ranges: Vec<Chars>) -> Set {
     let mut n: usize = (ranges).len();
     if (n <= 1usize) {
-        return Set {
-            ranges: ranges.clone(),
-        };
+        return Set { ranges: ranges };
     };
-    let mut list: Vec<Chars> = ranges.clone();
+    let mut list: Vec<Chars> = ranges;
     if (n <= 16usize) {
         for i in 1..n {
             let mut x: Chars = (list)[i];
@@ -1088,7 +1038,7 @@ pub fn pat_fold_step(mut s: &Set, mut folds: &Vec<Fold>) -> Vec<Chars> {
     let mut extra: Vec<Chars> = Vec::<Chars>::new();
     let mut n: usize = ((*s).ranges).len();
     if (n == 0) {
-        return extra.clone();
+        return extra;
     };
     {
         let mut fs: &[Fold] = (&(*folds)[0..(*folds).len()]);
@@ -1133,7 +1083,7 @@ pub fn pat_fold_step(mut s: &Set, mut folds: &Vec<Fold>) -> Vec<Chars> {
             }
         };
     };
-    extra.clone()
+    extra
 }
 
 // pkg/regex/parse/sets.blood:861
@@ -1161,9 +1111,7 @@ pub fn pat_fold_ascii(mut s: &Set) -> Set {
                     lo: lo,
                     hi: (lo + 1usize),
                 });
-                return Set {
-                    ranges: out.clone(),
-                };
+                return Set { ranges: out };
             };
             return Set { ranges: vec![r] };
         };
@@ -1221,20 +1169,18 @@ pub fn pat_fold_close(mut p: &mut Parser, mut s: &Set, mut u: &Unicode) -> Resul
                             hi: 8491usize,
                         });
                     };
-                    return Ok(Set {
-                        ranges: out.clone(),
-                    });
+                    return Ok(Set { ranges: out });
                 };
                 return Ok(Set { ranges: vec![r] });
             };
         };
-        if let None = ((*p).folds.clone()) {
+        if let None = ((*p).folds) {
             let mut pairs: Vec<Fold> = if (*p).builtin {
                 simple_folds()
             } else {
                 (pat_pairs(&((*u).folding)))?
             };
-            (*p).folds = Some(pairs.clone());
+            (*p).folds = Some(pairs);
         };
         match (*p).folds.clone() {
             Some(folds) => {
@@ -1247,7 +1193,7 @@ pub fn pat_fold_close(mut p: &mut Parser, mut s: &Set, mut u: &Unicode) -> Resul
                         loop {
                             let mut extra: Vec<Chars> = pat_fold_step(&(cur), &(folds));
                             if ((extra).len() == 0) {
-                                break cur.clone();
+                                break cur;
                             };
                             cur = pat_union(&(cur), &(pat_normalize(&(extra))));
                         }

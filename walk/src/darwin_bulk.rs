@@ -211,7 +211,7 @@ pub fn bulk_read_dir_chunk(
                     Ok(value) => value,
                     Err(Errno { code: code }) => Err(code),
                 };
-                match attempt.clone() {
+                match attempt {
                     Ok(n) => return Ok(n),
                     Err(code) => {
                         if (code == sys::EINTR) {

@@ -47,7 +47,7 @@ pub fn RawOptions_from_strs(mut roots: &Vec<String>) -> RawOptions {
         (raw).push(raw_bytes_from_str(&((*roots)[i])));
     }
     RawOptions {
-        roots: raw.clone(),
+        roots: raw,
         hidden: false,
         no_ignore: false,
         gitignore: GitIgnorePolicy::RepoOnly,
@@ -126,8 +126,8 @@ pub fn root_dev_of(mut path: &[u8]) -> usize {
             Ok(value) => value,
             Err(Errno { code: code }) => Err(code),
         };
-    let _: i32 = std_os_DirFd_into_raw(cwd.clone());
-    match res.clone() {
+    let _: i32 = std_os_DirFd_into_raw(cwd);
+    match res {
         Ok(st) => std_sys_stat_dev(st),
         Err(_) => 0usize,
     }
@@ -138,7 +138,7 @@ pub fn new_cstr(mut s: &str) -> Bytes {
     let mut out: Bytes = Vec::<u8>::with_capacity(((*s).len() + 1usize));
     (out).extend_from_slice((s).as_bytes());
     (out).push(0u8);
-    out.clone()
+    out
 }
 
 // pkg/walk/raw_walk.blood:97
@@ -173,7 +173,7 @@ pub fn join_path_cstr_in(
     };
     (out).extend_from_slice(leaf);
     (out).push(0u8);
-    out.clone()
+    out
 }
 
 // pkg/walk/raw_walk.blood:113
@@ -239,8 +239,8 @@ pub fn raw_stat_at(mut path: &[u8], mut follow: bool) -> Result<std_sys_Stat, Io
                 Ok(value) => value,
                 Err(Errno { code: code }) => Err(code),
             };
-        let _: i32 = std_os_DirFd_into_raw(cwd.clone());
-        match res.clone() {
+        let _: i32 = std_os_DirFd_into_raw(cwd);
+        match res {
             Ok(st) => std_sys_stat_meta(st),
             Err(code) => return Err(std_sys_io_of(code, &(lossy_path_bytes(path)))),
         }
@@ -836,7 +836,7 @@ pub fn read_fd_bounded_ignore(mut fd: &std_os_Fd) -> Result<Option<Bytes>, Errno
                 };
             }
         };
-        Some(data.clone())
+        Some(data)
     })
 }
 
@@ -865,7 +865,7 @@ pub fn read_at_res(
                 ((*dir).open_at_bytes(name, (sys::O_RDONLY | sys::O_NONBLOCK), 0u32))?;
             defer!(std_os_close_quiet(fd.clone()));
             match (read_fd_bounded_ignore(&(fd)))? {
-                Some(data) => ReadFileRes::Ok { data: data.clone() },
+                Some(data) => ReadFileRes::Ok { data: data },
                 None => ReadFileRes::Skip,
             }
         })
@@ -891,8 +891,8 @@ pub fn read_ignore_path_bytes(mut path: &[u8]) -> Result<Option<Bytes>, Errno> {
             Ok(value) => value,
             Err(Errno { code: code }) => Err(code),
         };
-        let _: i32 = std_os_DirFd_into_raw(cwd.clone());
-        match opened.clone() {
+        let _: i32 = std_os_DirFd_into_raw(cwd);
+        match opened {
             Ok(fd) => {
                 defer!(std_os_close_quiet(fd.clone()));
                 (read_fd_bounded_ignore(&(fd)))?
@@ -907,7 +907,7 @@ pub fn raw_read_file_res(mut path: &[u8], mut optional: bool, mut quiet_dir: boo
     match (|| -> Result<_, Errno> {
         Ok({
             match (read_ignore_path_bytes(path))? {
-                Some(data) => ReadFileRes::Ok { data: data.clone() },
+                Some(data) => ReadFileRes::Ok { data: data },
                 None => ReadFileRes::Skip,
             }
         })
@@ -943,7 +943,7 @@ pub fn raw_load_gitdir_text_exclude(
     mut errors: &mut Vec<String>,
 ) -> () {
     let (gitdir, common_path) = match gitfile_paths(repo_dir, ptr_text) {
-        Some(value) => value.clone(),
+        Some(value) => value,
         None => return (),
     };
     let mut excl: Bytes = gitfile_exclude_path(
@@ -1052,7 +1052,7 @@ pub fn resolve_raw_dir(mut dir: &[u8]) -> Bytes {
                 Ok(value) => value,
                 Err(IoError { .. }) => None,
             };
-        if let Some(r) = (resolved.clone()) {
+        if let Some(r) = (resolved) {
             if (utf8_end == dir.len()) {
                 return raw_bytes_from_str(&(r));
             };
@@ -1076,7 +1076,7 @@ pub fn resolve_raw_dir(mut dir: &[u8]) -> Bytes {
             Ok(value) => value,
             Err(IoError { .. }) => None,
         };
-    if let Some(cwd) = (cwd_opt.clone())
+    if let Some(cwd) = (cwd_opt)
         && (cwd.len() > 0usize)
     {
         let mut joined: Bytes = join_path_bytes((cwd).as_bytes(), dir);
@@ -1104,7 +1104,7 @@ pub fn raw_ensure_global_ignore(
             Ok(value) => value,
             Err(Errno { .. }) => read_bytes_quiet(&(p)),
         };
-        if let Some(raw) = (raw_opt.clone()) {
+        if let Some(raw) = (raw_opt) {
             Ignore_add_bytes_tiered_raw(
                 &mut (*global_ig),
                 b"",
@@ -1168,7 +1168,7 @@ pub fn raw_load_root_ignores_into(
         raw_ensure_global_ignore(&mut (*global_ig), &mut (*global_loaded), &(*global_ignore));
     };
     for job in (jobs).iter().cloned() {
-        match job.clone() {
+        match job {
             RootIgnoreJob::GitExclude {
                 dir: gd,
                 base: base,
@@ -1509,10 +1509,10 @@ pub fn raw_walk_push(mut w: &mut RawWalk, mut dir: Bytes, mut rel: Bytes, mut de
     };
     push_walk_frame(
         &mut ((*w).core),
-        dir.clone(),
-        rel.clone(),
-        slab.clone(),
-        entries.clone(),
+        dir,
+        rel,
+        slab,
+        entries,
         mark,
         depth,
         prev_repo,
@@ -1531,7 +1531,7 @@ pub fn RawWalk_next(mut w: &mut RawWalk) -> Option<RawEntry> {
     };
     if (((*w).core.pending).len() > 0usize) {
         let mut p: PendingRawDir = ((*w).core.pending).pop().expect("nonempty buffer");
-        raw_walk_push(&mut (*w), p.dir.clone(), p.rel.clone(), p.depth);
+        raw_walk_push(&mut (*w), p.dir, p.rel, p.depth);
     };
     {
         loop {
@@ -1544,7 +1544,7 @@ pub fn RawWalk_next(mut w: &mut RawWalk) -> Option<RawEntry> {
                 &mut ((*w).bad),
                 &mut ((*w).errors),
             ) {
-                NextStep::Yield { entry: entry } => return Some(entry.clone()),
+                NextStep::Yield { entry: entry } => return Some(entry),
                 NextStep::NeedRoot => {
                     if ((*w).root_at >= ((*w).opts.roots).len()) {
                         return None;
@@ -1570,11 +1570,11 @@ pub fn RawWalk_next(mut w: &mut RawWalk) -> Option<RawEntry> {
                     } else {
                         0usize
                     };
-                    match classify_root_stat(root.clone(), st, cfg.max_depth) {
+                    match classify_root_stat(root, st, cfg.max_depth) {
                         RootAction::PushDir { dir: dir } => {
-                            raw_walk_push(&mut (*w), dir.clone(), Vec::<u8>::new(), 0usize)
+                            raw_walk_push(&mut (*w), dir, Vec::<u8>::new(), 0usize)
                         }
-                        RootAction::Yield { entry: entry } => return Some(entry.clone()),
+                        RootAction::Yield { entry: entry } => return Some(entry),
                         RootAction::Skip => (),
                     };
                 }
@@ -1669,7 +1669,7 @@ pub fn DirIgnore_clone_state(mut d: &DirIgnore) -> DirIgnore {
     DirIgnore {
         in_repo: (*d).in_repo,
         hide_root_git: (*d).hide_root_git,
-        ig_slot: slot.clone(),
+        ig_slot: slot,
     }
 }
 

@@ -501,7 +501,7 @@ pub fn str_un_window(mut m: &Matcher, mut d: &[u8], mut from: usize) -> FwdStep 
     if (from > d.len()) {
         return FwdStep::NoMatch;
     };
-    if let Some(td) = ((*m).teddy.clone()) {
+    if let Some(td) = ((*m).teddy.as_ref()) {
         return match_un_teddy(&(*m), &(td), d, from, false);
     };
     if inner_ready((*m).inner, d, from) {
@@ -686,10 +686,10 @@ pub fn fwd64_prefilter(
     mut has_hit: &mut bool,
     mut next_hit: &mut usize,
 ) -> usize {
-    if let Some(td) = ((*m).teddy.clone()) {
+    if let Some(td) = ((*m).teddy.as_ref()) {
         return Teddy_find_candidate_at(&(td), d, at);
     };
-    if let Some(td) = ((*m).prog.teddy.clone()) {
+    if let Some(td) = ((*m).prog.teddy.as_ref()) {
         return Teddy_find_candidate_at(&(td), d, at);
     };
     if use_inner {
@@ -949,15 +949,15 @@ pub fn Matcher_next_candidate(
     if (from >= to) {
         return to;
     };
-    if let Some(ac) = ((*m).wide.clone()) {
+    if let Some(ac) = ((*m).wide.as_ref()) {
         let mut hit: usize = AhoCorasick_find_candidate_at(&(ac), &(*m), data, from);
         return if (hit < to) { hit } else { to };
     };
-    if let Some(td) = ((*m).teddy.clone()) {
+    if let Some(td) = ((*m).teddy.as_ref()) {
         let mut hit: usize = Teddy_find_candidate_at(&(td), data, from);
         return if (hit < to) { hit } else { to };
     };
-    if let Some(td) = ((*m).prog.teddy.clone()) {
+    if let Some(td) = ((*m).prog.teddy.as_ref()) {
         let mut hit: usize = Teddy_find_candidate_at(&(td), data, from);
         return if (hit < to) { hit } else { to };
     };

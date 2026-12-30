@@ -30,7 +30,7 @@ pub fn make_paint(mut path: &[u8], mut opts: &Options, mut color: bool, mut shap
     let mut fmt: Format = fmt_for(&(*opts), color);
     let mut heading: bool = use_heading(&(*opts));
     let (ctx_sep_on, ctx_sep): (bool, String) = match (*opts).context_separator.clone() {
-        Some(s) => (true, (s).to_owned()),
+        Some(s) => (true, (s)),
         None => (false, "".to_owned()),
     };
     let mut paint: Paint = Paint {
@@ -48,7 +48,7 @@ pub fn make_paint(mut path: &[u8], mut opts: &Options, mut color: bool, mut shap
         vimgrep: (*opts).vimgrep,
         heading: heading,
         ctx_sep_on: ctx_sep_on,
-        ctx_sep: ctx_sep.to_owned(),
+        ctx_sep: ctx_sep,
         with_filename: (*opts).with_filename,
         invert: (*opts).invert,
         word: ((*opts).word && !(query_no_unicode(&(*opts)))),
@@ -63,7 +63,7 @@ pub fn make_paint(mut path: &[u8], mut opts: &Options, mut color: bool, mut shap
         paint.path = shown_path_bytes(path, (*opts).path_separator);
         paint.field_sep = ((*opts).field_sep).to_owned();
         paint.replace = match (*opts).replace.clone() {
-            Some(t) => Some((t).to_owned()),
+            Some(t) => Some((t)),
             None => None,
         };
         if (*opts).invert {
@@ -74,7 +74,7 @@ pub fn make_paint(mut path: &[u8], mut opts: &Options, mut color: bool, mut shap
             paint.query = ((*opts).query).to_owned();
         };
     };
-    paint.clone()
+    paint
 }
 
 // apps/bgrep/output/context.blood:65
@@ -120,7 +120,7 @@ pub fn Ctx_new(mut before: usize, mut after: usize) -> Ctx {
     Ctx {
         before: before,
         after: after,
-        ring: ring.clone(),
+        ring: ring,
         head: 0,
         count: 0,
         match_in_ring: 0,
@@ -162,12 +162,12 @@ pub fn make_inv_probe_opts(mut paint: &Paint) -> Options {
     for i in 0..((*paint).patterns).len() {
         (pats).push((((*paint).patterns)[i]).to_owned());
     }
-    probe_opts.patterns = pats.clone();
+    probe_opts.patterns = pats;
     probe_opts.replace = match (*paint).replace.clone() {
-        Some(t) => Some((t).to_owned()),
+        Some(t) => Some((t)),
         None => None,
     };
-    probe_opts.clone()
+    probe_opts
 }
 
 // apps/bgrep/output/context.blood:130
@@ -526,9 +526,9 @@ pub fn Ctx_push_with(
             ((*c).ring).push(WindowLine {
                 number: number,
                 offset: offset,
-                text: owned.clone(),
+                text: owned,
                 matched: matched,
-                subs: svec.clone(),
+                subs: svec,
             });
         } else {
             let mut cap: usize = ((*c).ring).len();
@@ -635,7 +635,7 @@ pub fn replace_context_tail(
             ((*c).ring).push(WindowLine {
                 number: num,
                 offset: (tail_base + at),
-                text: owned.clone(),
+                text: owned,
                 matched: false,
                 subs: Vec::<Submatch>::new(),
             });

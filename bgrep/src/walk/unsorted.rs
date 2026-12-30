@@ -233,9 +233,9 @@ pub fn make_child_dir_job(
         follow_self: false,
         snap_ok: snap_ok,
         dig_sig: dig_sig,
-        path_cstr: pc.clone(),
+        path_cstr: pc,
         dig_id: dig_id,
-        ancestors: ancestors.clone(),
+        ancestors: ancestors,
     }
 }
 
@@ -418,7 +418,7 @@ pub fn handle_unsorted_file(
 
 // apps/bgrep/walk/unsorted.blood:276
 pub fn unsorted_work_dig(mut it: UnsortedWork) -> usize {
-    match it.clone() {
+    match it {
         UnsortedWork::Dir { value: j } => j.dig_id,
         UnsortedWork::Files { value: _ } => 0usize,
     }
@@ -430,14 +430,14 @@ pub fn send_unsorted_work(
     mut work_ch: &std_sync_Channel<UnsortedWork>,
     mut it: UnsortedWork,
 ) -> bool {
-    match (*work_ch).send(it.clone()) {
+    match (*work_ch).send(it) {
         Ok(_) => true,
         Err(e) => {
             let mut back: UnsortedWork = match e {
                 std_sync_SendError::Closed { item: item } => item,
                 std_sync_SendError::Full { item: item } => item,
             };
-            walk_release_dig(&(*dig_mx), unsorted_work_dig(back.clone()));
+            walk_release_dig(&(*dig_mx), unsorted_work_dig(back));
             false
         }
     }
@@ -455,7 +455,7 @@ pub fn release_unsorted_stack(
             Ok(value) => value,
             Err(NotFound {}) => break,
         };
-        walk_release_dig(&(*dig_mx), unsorted_work_dig(it.clone()));
+        walk_release_dig(&(*dig_mx), unsorted_work_dig(it));
     }
 }
 
@@ -484,7 +484,7 @@ pub fn publish_unsorted_children(
                 Ok(value) => value,
                 Err(NotFound {}) => break,
             };
-            if !(send_unsorted_work(&(*dig_mx), &((*pool).ch), it.clone())) {
+            if !(send_unsorted_work(&(*dig_mx), &((*pool).ch), it)) {
                 let _ = ((*pool).live).fetch_sub(1, std_sync_Ordering::AcqRel);
             };
         }
@@ -496,7 +496,7 @@ pub fn publish_unsorted_children(
                 Ok(value) => value,
                 Err(NotFound {}) => break,
             };
-            (*local_stack).push(it.clone());
+            (*local_stack).push(it);
         }
     };
 }
@@ -520,7 +520,7 @@ pub fn donate_unsorted_half(
             Ok(value) => value,
             Err(NotFound {}) => break,
         };
-        if !(send_unsorted_work(&(*dig_mx), &((*pool).ch), it.clone())) {
+        if !(send_unsorted_work(&(*dig_mx), &((*pool).ch), it)) {
             let _ = ((*pool).live).fetch_sub(1, std_sync_Ordering::AcqRel);
         };
     }
@@ -637,11 +637,11 @@ pub fn split_unsorted_batches(
         (*out_items).push(UnsortedWork::Files {
             value: UnsortedFileBatch {
                 root_id: root_id,
-                dir_cstr: dc_copy.clone(),
+                dir_cstr: dc_copy,
                 rel_off: rel_off,
                 follow_self: follow_self,
-                names: b_names.clone(),
-                spans: b_spans.clone(),
+                names: b_names,
+                spans: b_spans,
             },
         });
         i = end_i;
@@ -766,22 +766,22 @@ pub fn run_unsorted_worker(
                 if (pc.workers > 1) {
                     let _ = ((*pool).idle).fetch_sub(1u32, std_sync_Ordering::AcqRel);
                 };
-                if let None = (recv_opt.clone()) {
+                if let None = (recv_opt) {
                     release_unsorted_stack(&(*dig_mx), &mut (local_stack));
                 };
-                match recv_opt.clone() {
-                    Some(it) => it.clone(),
+                match recv_opt {
+                    Some(it) => it,
                     None => break,
                 }
             };
             if (((*pool).stop).load(std_sync_Ordering::Relaxed) != 0u32) {
-                walk_release_dig(&(*dig_mx), unsorted_work_dig(item.clone()));
+                walk_release_dig(&(*dig_mx), unsorted_work_dig(item));
                 release_unsorted_stack(&(*dig_mx), &mut (local_stack));
                 finish_unsorted_item(&(*pool));
                 ((*pool).ch).close();
                 break;
             };
-            match item.clone() {
+            match item {
                 UnsortedWork::Files { value: fb } => {
                     let mut rmeta: UnsortedRoot = (roots)[(fb.root_id as usize)].clone();
                     let mut flen: usize = if ((fb.dir_cstr).len() > 0) {
@@ -806,7 +806,7 @@ pub fn run_unsorted_worker(
                         Ok(value) => value,
                         Err(Errno { code: code }) => Err(code),
                     };
-                    match opened.clone() {
+                    match opened {
                         Err(code) => {
                             ub.had_error = true;
                             if !(wcfg.opts.no_messages) && ((fb.spans).len() > 0) {
@@ -880,10 +880,10 @@ pub fn run_unsorted_worker(
                             finish_unsorted_item(&(*pool));
                             continue;
                         }
-                        Ok(d) => d.clone(),
+                        Ok(d) => d,
                     };
                     defer!(std_os_DirFd_close_quiet(dir.clone()));
-                    let mut cur_anc: Vec<DevIno> = job.ancestors.clone();
+                    let mut cur_anc: Vec<DevIno> = job.ancestors;
                     if wcfg.opts.follow {
                         if let Some(cid) = (dir_dev_ino(&(dir))) {
                             if (job.depth > 0u32) && ancestors_contain(&((cur_anc).as_slice()), cid)
@@ -952,7 +952,7 @@ pub fn run_unsorted_worker(
                                 Ok(value) => value,
                                 Err(Errno { code: code }) => Err(code),
                             };
-                        let mut dots: walk_DirMeta = match dots_res.clone() {
+                        let mut dots: walk_DirMeta = match dots_res {
                             Err(code) => {
                                 ub.had_error = true;
                                 if !(wcfg.opts.no_messages) {
@@ -1118,9 +1118,9 @@ pub fn run_unsorted_worker(
                             };
                         };
                         if ((subs).len() > 0) {
-                            sub_dig = walk_publish_dig(&(*dig_mx), dig.clone(), (subs).len());
+                            sub_dig = walk_publish_dig(&(*dig_mx), dig, (subs).len());
                         } else {
-                            let _ = dig.clone();
+                            let _ = dig;
                         };
                     };
                     for si in 0..(subs).len() {
@@ -1138,7 +1138,7 @@ pub fn run_unsorted_worker(
                                 sub_dig,
                                 child_snap_ok,
                                 child_dig_sig,
-                                canc.clone(),
+                                canc,
                             ),
                         });
                     }
@@ -1249,7 +1249,7 @@ pub fn run_unsorted_worker(
     };
     flush_unsorted(&(*pool), &(wcfg.opts), pc.sink_mode, &mut (ub));
     UnsortedWorkerRes {
-        log: ub.log.clone(),
+        log: ub.log,
         totals: ub.totals,
         matched: ub.matched,
         had_error: ub.had_error,
@@ -1432,7 +1432,7 @@ pub fn run_unsorted_pool(
         };
         let mut has_dir_seed: bool = 'done: {
             for s in (*seeds).iter().cloned() {
-                if let UnsortedWork::Dir { value: _ } = (s.clone()) {
+                if let UnsortedWork::Dir { value: _ } = (s) {
                     break 'done true;
                 };
             }
@@ -1454,7 +1454,7 @@ pub fn run_unsorted_pool(
                 Ok(value) => value,
                 Err(NotFound {}) => break,
             };
-            let _ = (work_ch).send(it.clone());
+            let _ = (work_ch).send(it);
         }
         let mut live: std_sync_Atomic<usize> = std_sync_Atomic_new(seed_n);
         let mut idle: std_sync_Atomic<u32> = std_sync_Atomic_new(0u32);
@@ -1477,11 +1477,11 @@ pub fn run_unsorted_pool(
             sink_mode: pc.sink_mode,
         };
         let mut pool: UnsortedPool = UnsortedPool {
-            ch: work_ch.clone(),
-            live: live.clone(),
-            idle: idle.clone(),
-            stop: stop.clone(),
-            out: out_mx.clone(),
+            ch: work_ch,
+            live: live,
+            idle: idle,
+            stop: stop,
+            out: out_mx,
         };
         let mut w_outs: Vec<UnsortedWorkerRes> = std_tasks_run_workers(eff_w, |_wi| {
             run_unsorted_worker(&(*dig_mx), &(roots), wcfg, wpc, &(pool))
@@ -1492,8 +1492,8 @@ pub fn run_unsorted_pool(
             idle: idle,
             stop: stop,
             out: out_mx,
-        } = pool.clone();
-        let mut rest: Vec<UnsortedWork> = std_sync_Channel_into_vec(work_ch.clone());
+        } = pool;
+        let mut rest: Vec<UnsortedWork> = std_sync_Channel_into_vec(work_ch);
         while ((rest).len() > 0) {
             let mut it: UnsortedWork = match (|| -> Result<_, NotFound> {
                 Ok({ ((rest).pop().ok_or(NotFound {}))? })
@@ -1501,12 +1501,12 @@ pub fn run_unsorted_pool(
                 Ok(value) => value,
                 Err(NotFound {}) => break,
             };
-            walk_release_dig(&(*dig_mx), unsorted_work_dig(it.clone()));
+            walk_release_dig(&(*dig_mx), unsorted_work_dig(it));
         }
-        let _ = std_sync_Atomic_into_inner(live.clone());
-        let _ = std_sync_Atomic_into_inner(idle.clone());
-        let _ = std_sync_Atomic_into_inner(stop.clone());
-        let mut uo: UnsortedOut = std_sync_Mutex_into_inner(out_mx.clone());
+        let _ = std_sync_Atomic_into_inner(live);
+        let _ = std_sync_Atomic_into_inner(idle);
+        let _ = std_sync_Atomic_into_inner(stop);
+        let mut uo: UnsortedOut = std_sync_Mutex_into_inner(out_mx);
         if (uo.write_errno != 0) {
             return Err(Errno {
                 code: uo.write_errno,
@@ -1580,7 +1580,7 @@ pub fn par_walk_unsorted_listed(
             errors: errors,
             names: names,
             spans: spans,
-        } = lr.clone();
+        } = lr;
         let mut had_error: bool = false;
         for bad in (errors).iter().cloned() {
             had_error = true;
@@ -1592,9 +1592,9 @@ pub fn par_walk_unsorted_listed(
         let mut fast_no_ig: bool = can_use_fast_no_ig(&(wcfg.opts), &(ig), &(wcfg.excludes));
         let mut seeds: Vec<UnsortedWork> = vec![];
         let mut root: UnsortedRoot = UnsortedRoot {
-            shown_prefix: shown_prefix.clone(),
-            glob_prefix: glob_prefix.clone(),
-            root_ig: ig.clone(),
+            shown_prefix: shown_prefix,
+            glob_prefix: glob_prefix,
+            root_ig: ig,
             fast_no_ig: fast_no_ig,
         };
         seed_listed_root(
@@ -1614,7 +1614,7 @@ pub fn par_walk_unsorted_listed(
             &mut (seeds),
             &mut (had_error),
         );
-        let mut roots: Vec<UnsortedRoot> = vec![root.clone()];
+        let mut roots: Vec<UnsortedRoot> = vec![root];
         (run_unsorted_pool(
             &(*dig_mx),
             &((roots).as_slice()),
@@ -1646,7 +1646,7 @@ pub fn par_walk_unsorted(
             ig: ig,
             in_repo: in_repo,
             errors: errors,
-        } = wr.clone();
+        } = wr;
         let mut had_error: bool = false;
         for bad in (errors).iter().cloned() {
             had_error = true;
@@ -1677,15 +1677,15 @@ pub fn par_walk_unsorted(
                 follow_self: true,
                 snap_ok: true,
                 dig_sig: root_sig,
-                path_cstr: root_cstr.clone(),
+                path_cstr: root_cstr,
                 dig_id: root_dig_id,
-                ancestors: root_anc.clone(),
+                ancestors: root_anc,
             },
         }];
         let mut roots: Vec<UnsortedRoot> = vec![UnsortedRoot {
-            shown_prefix: shown_prefix.clone(),
-            glob_prefix: glob_prefix.clone(),
-            root_ig: ig.clone(),
+            shown_prefix: shown_prefix,
+            glob_prefix: glob_prefix,
+            root_ig: ig,
             fast_no_ig: fast_no_ig,
         }];
         (run_unsorted_pool(
@@ -1782,7 +1782,7 @@ pub fn par_search_dirs_unsorted(
                     };
                     continue;
                 }
-                Ok(d) => d.clone(),
+                Ok(d) => d,
             };
             defer!(std_os_DirFd_close_quiet(root_dir.clone()));
             let mut rdots_res: Result<walk_DirMeta, i32> = match (|| -> Result<_, Errno> {
@@ -1800,7 +1800,7 @@ pub fn par_search_dirs_unsorted(
                 Ok(value) => value,
                 Err(Errno { code: code }) => Err(code),
             };
-            let mut dots: walk_DirMeta = match rdots_res.clone() {
+            let mut dots: walk_DirMeta = match rdots_res {
                 Err(code) => {
                     had_error = true;
                     if !((*opts).no_messages) {
@@ -1847,9 +1847,9 @@ pub fn par_search_dirs_unsorted(
             let mut fast_no_ig: bool = can_use_fast_no_ig(&(*opts), &(root_ig), &(excludes));
             let mut rid: u32 = ((roots).len() as u32);
             let mut rroot: UnsortedRoot = UnsortedRoot {
-                shown_prefix: shown_prefix.clone(),
-                glob_prefix: glob_prefix.clone(),
-                root_ig: root_ig.clone(),
+                shown_prefix: shown_prefix,
+                glob_prefix: glob_prefix,
+                root_ig: root_ig,
                 fast_no_ig: fast_no_ig,
             };
             seed_listed_root(
@@ -1869,7 +1869,7 @@ pub fn par_search_dirs_unsorted(
                 &mut (seeds),
                 &mut (had_error),
             );
-            (roots).push(rroot.clone());
+            (roots).push(rroot);
         }
         let mut res_u: Result<ParDirOutcome, Errno> = match (|| -> Result<_, Errno> {
             Ok({
@@ -1889,8 +1889,8 @@ pub fn par_search_dirs_unsorted(
             Ok(value) => value,
             Err(Errno { code: code }) => Err(Errno { code: code }),
         };
-        let mut _bank: walk_DigBank = std_sync_Mutex_into_inner(dig_mx.clone());
-        match res_u.clone() {
+        let mut _bank: walk_DigBank = std_sync_Mutex_into_inner(dig_mx);
+        match res_u {
             Ok(o) => o,
             Err(Errno { code: code }) => return Err(Errno { code: code }),
         }

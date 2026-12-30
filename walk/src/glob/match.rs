@@ -624,13 +624,13 @@ pub fn expand_braces(mut pat: &str) -> Vec<String> {
                 }
             };
         }
-        cur = next.clone();
+        cur = next;
         cur_bytes = next_bytes;
         if ((!(expanded) || capped) || !(may_have_more)) {
             break;
         };
     }
-    cur.clone()
+    cur
 }
 
 // pkg/walk/glob/match.blood:407
@@ -954,5 +954,5 @@ pub fn split_brace_alts(mut s: &str, mut lo: usize, mut hi: usize) -> Vec<String
     if (hi > start) {
         (out).push((&(s)[start..hi]).to_owned());
     };
-    out.clone()
+    out
 }

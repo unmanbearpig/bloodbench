@@ -31,7 +31,7 @@ pub fn req_acc_flush(mut acc: &mut ReqAcc) -> () {
         let mut lit: PcreLitSpec = pcre_lit_finish(((*acc).cur).clone(), (*acc).fmask);
         lit.pre = (*acc).run_pre;
         lit.pre_ne = (*acc).run_pre_ne;
-        ((*acc).runs).push(lit.clone());
+        ((*acc).runs).push(lit);
     };
     ((*acc).cur).clear();
     (*acc).fmask = 0;
@@ -304,7 +304,7 @@ pub fn pcre_collect_reqs(
                 (*acc).prev = saved;
                 let mut single_sym: bool = false;
                 if (min > 1) {
-                    if let Part::Sym { set: set } = (((*ast).nodes)[body].clone()) {
+                    if let Part::Sym { set: set } = (((*ast).nodes)[body]) {
                         let mut fs: FixedScalar = fixed_scalar(&((*sets)[set]));
                         if (fs.width != 0) {
                             single_sym = true;
@@ -342,10 +342,10 @@ pub fn pcre_collect_reqs(
                     let mut jb: Vec<u8> = ((*acc).cur).clone();
                     let mut jf: usize = (*acc).fmask;
                     literal_append_masked(&mut (jb), &mut (jf), ap_b, ap_f);
-                    let mut lit: PcreLitSpec = pcre_lit_finish(jb.clone(), jf);
+                    let mut lit: PcreLitSpec = pcre_lit_finish(jb, jf);
                     lit.pre = (*acc).run_pre;
                     lit.pre_ne = (*acc).run_pre_ne;
-                    ((*acc).runs).push(lit.clone());
+                    ((*acc).runs).push(lit);
                 };
             };
             if let PcreLookKind::PosAhead | PcreLookKind::PosBehind = (kind) {
@@ -369,7 +369,7 @@ pub fn pcre_collect_reqs(
                 let mut prefix =
                     literal_prefix(&((*ast).nodes), &(*sets), node_id, depth, LiteralUse::Probe);
                 if ((prefix.bytes).len() > 0) && (((*acc).runs).len() < PCRE_MAX_RUNS) {
-                    ((*acc).runs).push(pcre_lit_finish(prefix.bytes.clone(), prefix.fmask));
+                    ((*acc).runs).push(pcre_lit_finish(prefix.bytes, prefix.fmask));
                 };
             };
         }
@@ -702,7 +702,7 @@ pub fn pcre_extract_pos_masks_walk(
             if (min == 0) {
                 return false;
             };
-            if let Part::Sym { set: set } = (((*ast).nodes)[body].clone()) {
+            if let Part::Sym { set: set } = (((*ast).nodes)[body]) {
                 let mut m: ByteMask = set_to_mask(&((*sets)[set]));
                 if (m.wide || mask_is_empty(m)) {
                     return false;
@@ -737,7 +737,7 @@ pub fn pcre_extract_pos_masks_walk(
                     if let Part::Look {
                         kind: kind,
                         body: body,
-                    } = (((*ast).nodes)[k].clone())
+                    } = (((*ast).nodes)[k])
                     {
                         if let PcreLookKind::PosAhead = (kind) {
                             let mut sub: PcrePosMasks = pcre_pos_masks_empty();
@@ -755,7 +755,7 @@ pub fn pcre_extract_pos_masks_walk(
                         continue;
                     };
                 };
-                if let Part::Look { .. } = (((*ast).nodes)[k].clone()) {
+                if let Part::Look { .. } = (((*ast).nodes)[k]) {
                     continue;
                 };
                 if !(pcre_extract_pos_masks_walk(&(*ast), &(*sets), k, (depth + 1), &mut (*pm))) {
@@ -826,7 +826,7 @@ pub fn pcre_leading_word_bound(
         Part::Series { kids: kids } => {
             for i in 0..(kids).len() {
                 let mut k: usize = (kids)[i];
-                match ((*ast).nodes)[k].clone() {
+                match ((*ast).nodes)[k] {
                     Part::Nothing
                     | Part::AtStart
                     | Part::AtEnd
@@ -958,7 +958,7 @@ pub fn pcre_extract_alt_lits(
                 }
                 (out).push(pcre_lit_clone(&((acc.runs)[best_i])));
             }
-            Some(out.clone())
+            Some(out)
         }
         _ => None,
     }
@@ -976,7 +976,7 @@ pub fn pcre_extract_plan(
     pcre_collect_reqs(&(*ast), &(*sets), root, 0, &mut (acc));
     req_acc_flush(&mut (acc));
     let mut prefix = literal_prefix(&((*ast).nodes), &(*sets), root, 0, LiteralUse::Probe);
-    let mut pref_b = prefix.bytes.clone();
+    let mut pref_b = prefix.bytes;
     let mut pref_f = prefix.fmask;
     let mut beh_b: Vec<u8> = Vec::<u8>::new();
     let mut beh_f: usize = 0;
@@ -1047,7 +1047,7 @@ pub fn pcre_extract_plan(
     };
     let mut start_skip: SkipKind = edge_to_ascii_skip(start_edge);
     if start_edge.ne && start_edge.mask.wide {
-        if let Part::Sym { set: set } = (((*ast).nodes)[root].clone()) {
+        if let Part::Sym { set: set } = (((*ast).nodes)[root]) {
             start_skip = literal_twin(&((*sets)[set]));
         };
     };
@@ -1067,18 +1067,18 @@ pub fn pcre_extract_plan(
     if !(anchored) {
         if ((comb_b).len() > 0) {
             start_scan = PcreStartScan::Lit {
-                lit: pcre_lit_finish(comb_b.clone(), comb_f),
+                lit: pcre_lit_finish(comb_b, comb_f),
                 behind_shift: comb_shift,
             };
         } else if ((pref_b).len() > 0) && ((beh_b).len() == 0) {
             start_scan = PcreStartScan::Lit {
-                lit: pcre_lit_finish(pref_b.clone(), pref_f),
+                lit: pcre_lit_finish(pref_b, pref_f),
                 behind_shift: 0,
             };
         } else if ((beh_b).len() > 0) {
             let mut bshift: usize = (beh_b).len();
             start_scan = PcreStartScan::Lit {
-                lit: pcre_lit_finish(beh_b.clone(), beh_f),
+                lit: pcre_lit_finish(beh_b, beh_f),
                 behind_shift: bshift,
             };
         } else if !(matches!(start_skip, SkipKind::None)) {
@@ -1101,13 +1101,13 @@ pub fn pcre_extract_plan(
         if let Some(b2) = (best2) {
             let mut req2: PcreLitSpec = pcre_lit_clone(&((acc.runs)[b2]));
             buf_pf = PcreBufPf::Lit2 {
-                req1: req1.clone(),
-                req2: req2.clone(),
+                req1: req1,
+                req2: req2,
                 at_line_start: at_line_start,
             };
         } else {
             buf_pf = PcreBufPf::Lit1 {
-                req: req1.clone(),
+                req: req1,
                 at_line_start: at_line_start,
             };
         };
@@ -1123,7 +1123,7 @@ pub fn pcre_extract_plan(
             };
         }
         buf_pf = PcreBufPf::AltLits {
-            lits: alits.clone(),
+            lits: alits,
             any_nl: any_nl,
             any_cr: any_cr,
         };
@@ -1131,13 +1131,13 @@ pub fn pcre_extract_plan(
         buf_pf = PcreBufPf::StartSkip { kind: start_skip };
     };
     PcrePlan {
-        start_scan: start_scan.clone(),
+        start_scan: start_scan,
         start_mask: start_mask,
         pos_masks: pos_masks,
         min_match_bytes: min_match_bytes,
         min_behind_bytes: min_behind_bytes,
         min_line_bytes: min_line_bytes,
-        buf_pf: buf_pf.clone(),
+        buf_pf: buf_pf,
         anchor: pcre_run_anchor_none(),
     }
 }

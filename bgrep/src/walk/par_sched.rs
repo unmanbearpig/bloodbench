@@ -98,7 +98,7 @@ pub fn par_search_dir_inner(
                 root_path,
                 &((shown_prefix).as_slice()),
                 &(empty_ig),
-                empty_dig.clone(),
+                empty_dig,
                 &(*opts),
                 &(*engine),
                 color,
@@ -176,13 +176,13 @@ pub fn par_search_dir_inner(
                                 Ok(value) => value,
                                 Err(Errno { code: code }) => Err(Errno { code: code }),
                             };
-                        match f_res.clone() {
+                        match f_res {
                             Err(Errno { code: code }) => {
-                                std_os_DirFd_close_quiet(f_dir.clone());
+                                std_os_DirFd_close_quiet(f_dir);
                                 return Err(Errno { code: code });
                             }
                             Ok(Some(out_f)) => {
-                                std_os_DirFd_close_quiet(f_dir.clone());
+                                std_os_DirFd_close_quiet(f_dir);
                                 return Ok(out_f);
                             }
                             Ok(None) => {
@@ -196,11 +196,11 @@ pub fn par_search_dir_inner(
                                                 UnsortedListedRoot {
                                                     dir: &f_dir,
                                                     cstr: &f_cstr,
-                                                    shown_prefix: shown_prefix.clone(),
+                                                    shown_prefix: shown_prefix,
                                                     ig: walk_RootIgnore_empty(),
                                                     dig: walk_DirIgnore_root(false),
                                                     errors: &[],
-                                                    names: f_names.clone(),
+                                                    names: f_names,
                                                     spans: (f_spans).as_slice(),
                                                 },
                                                 UnsortedWalk {
@@ -224,17 +224,16 @@ pub fn par_search_dir_inner(
                                         Ok(value) => value,
                                         Err(Errno { code: code }) => Err(Errno { code: code }),
                                     };
-                                let mut _bank: walk_DigBank =
-                                    std_sync_Mutex_into_inner(dig_mx.clone());
-                                std_os_DirFd_close_quiet(f_dir.clone());
-                                return Ok(match res_l.clone() {
+                                let mut _bank: walk_DigBank = std_sync_Mutex_into_inner(dig_mx);
+                                std_os_DirFd_close_quiet(f_dir);
+                                return Ok(match res_l {
                                     Ok(o) => o,
                                     Err(Errno { code: code }) => return Err(Errno { code: code }),
                                 });
                             }
                         };
                     };
-                    std_os_DirFd_close_quiet(f_dir.clone());
+                    std_os_DirFd_close_quiet(f_dir);
                 };
             };
             let mut uw: UnsortedWalk = UnsortedWalk {
@@ -256,7 +255,7 @@ pub fn par_search_dir_inner(
                         &(dig_mx),
                         root_path,
                         UnsortedWalkRoot {
-                            shown_prefix: shown_prefix.clone(),
+                            shown_prefix: shown_prefix,
                             ig: walk_RootIgnore_empty(),
                             in_repo: false,
                             errors: &[],
@@ -272,8 +271,8 @@ pub fn par_search_dir_inner(
                 Ok(value) => value,
                 Err(Errno { code: code }) => Err(Errno { code: code }),
             };
-            let mut _bank: walk_DigBank = std_sync_Mutex_into_inner(dig_mx.clone());
-            return Ok(match res_u.clone() {
+            let mut _bank: walk_DigBank = std_sync_Mutex_into_inner(dig_mx);
+            return Ok(match res_u {
                 Ok(o) => o,
                 Err(Errno { code: code }) => return Err(Errno { code: code }),
             });
@@ -284,7 +283,7 @@ pub fn par_search_dir_inner(
                 Ok(value) => value,
                 Err(Errno { code: code }) => Err(code),
             };
-        let mut root_dir: std_os_DirFd = match rdir_res.clone() {
+        let mut root_dir: std_os_DirFd = match rdir_res {
             Err(code) => {
                 if !((*opts).no_messages) {
                     std_sys_Stdio_eprintln(fmt_errno_msg(root_path, code));
@@ -295,7 +294,7 @@ pub fn par_search_dir_inner(
                     peak_buffered_bytes: 0,
                 });
             }
-            Ok(d) => d.clone(),
+            Ok(d) => d,
         };
         let mut dent_buf: Bytes = Vec::<u8>::new();
         let mut root_names: Bytes = Vec::<u8>::new();
@@ -318,9 +317,9 @@ pub fn par_search_dir_inner(
             Ok(value) => value,
             Err(Errno { code: code }) => Err(code),
         };
-        let mut dots: walk_DirMeta = match rdots_res.clone() {
+        let mut dots: walk_DirMeta = match rdots_res {
             Err(code) => {
-                std_os_DirFd_close_quiet(root_dir.clone());
+                std_os_DirFd_close_quiet(root_dir);
                 if !((*opts).no_messages) {
                     std_sys_Stdio_eprintln(fmt_errno_msg(root_path, code));
                 };
@@ -370,12 +369,12 @@ pub fn par_search_dir_inner(
             return Ok((seq_search_dir_fd(
                 root_path,
                 &((shown_prefix).as_slice()),
-                root_dir.clone(),
+                root_dir,
                 &(root_ig),
                 walk_DirIgnore_clone_state(&(root_dig)),
                 &((root_errors).as_slice()),
-                root_names.clone(),
-                root_spans.clone(),
+                root_names,
+                root_spans,
                 &(excludes),
                 &(*opts),
                 &(*engine),
@@ -419,13 +418,13 @@ pub fn par_search_dir_inner(
             Ok(value) => value,
             Err(Errno { code: code }) => Err(Errno { code: code }),
         };
-        match flat_res.clone() {
+        match flat_res {
             Err(Errno { code: code }) => {
-                std_os_DirFd_close_quiet(root_dir.clone());
+                std_os_DirFd_close_quiet(root_dir);
                 return Err(Errno { code: code });
             }
             Ok(Some(out_f)) => {
-                std_os_DirFd_close_quiet(root_dir.clone());
+                std_os_DirFd_close_quiet(root_dir);
                 return Ok(out_f);
             }
             Ok(None) => (),
@@ -451,12 +450,12 @@ pub fn par_search_dir_inner(
                 return Ok((seq_search_dir_fd(
                     root_path,
                     &((shown_prefix).as_slice()),
-                    root_dir.clone(),
+                    root_dir,
                     &(root_ig),
                     walk_DirIgnore_clone_state(&(root_dig)),
                     &((root_errors).as_slice()),
-                    root_names.clone(),
-                    root_spans.clone(),
+                    root_names,
+                    root_spans,
                     &(excludes),
                     &(*opts),
                     &(*engine),
@@ -492,14 +491,14 @@ pub fn par_search_dir_inner(
                 } else {
                     OUT_CHUNK
                 };
-                std_os_DirFd_close_quiet(root_dir.clone());
+                std_os_DirFd_close_quiet(root_dir);
                 let mut lean_res: Result<ParDirOutcome, Errno> = match (|| -> Result<_, Errno> {
                     Ok({
                         Ok((par_walk_direct_unsorted(
                             root_path,
                             &((shown_prefix).as_slice()),
                             &(root_ig),
-                            root_dig.clone(),
+                            root_dig,
                             &(*opts),
                             &(*engine),
                             color,
@@ -515,7 +514,7 @@ pub fn par_search_dir_inner(
                     Ok(value) => value,
                     Err(Errno { code: code }) => Err(Errno { code: code }),
                 };
-                match lean_res.clone() {
+                match lean_res {
                     Ok(o) => return Ok(o),
                     Err(Errno { code: code }) => return Err(Errno { code: code }),
                 };
@@ -528,11 +527,11 @@ pub fn par_search_dir_inner(
                         UnsortedListedRoot {
                             dir: &root_dir,
                             cstr: &root_cstr,
-                            shown_prefix: shown_prefix.clone(),
-                            ig: root_ig.clone(),
-                            dig: root_dig.clone(),
+                            shown_prefix: shown_prefix,
+                            ig: root_ig,
+                            dig: root_dig,
                             errors: (root_errors).as_slice(),
-                            names: root_names.clone(),
+                            names: root_names,
                             spans: (root_spans).as_slice(),
                         },
                         UnsortedWalk {
@@ -556,15 +555,15 @@ pub fn par_search_dir_inner(
                 Ok(value) => value,
                 Err(Errno { code: code }) => Err(Errno { code: code }),
             };
-            let mut _bank: walk_DigBank = std_sync_Mutex_into_inner(dig_mx.clone());
-            let mut out_u: ParDirOutcome = match res_u.clone() {
+            let mut _bank: walk_DigBank = std_sync_Mutex_into_inner(dig_mx);
+            let mut out_u: ParDirOutcome = match res_u {
                 Ok(o) => o,
                 Err(Errno { code: code }) => {
-                    std_os_DirFd_close_quiet(root_dir.clone());
+                    std_os_DirFd_close_quiet(root_dir);
                     return Err(Errno { code: code });
                 }
             };
-            std_os_DirFd_close_quiet(root_dir.clone());
+            std_os_DirFd_close_quiet(root_dir);
             return Ok(out_u);
         };
         let mut rlen: usize = root_path.len();
@@ -577,8 +576,8 @@ pub fn par_search_dir_inner(
         let mut glob_prefix: Bytes = glob_prefix_bytes_for(&((shown_prefix).as_slice()));
         let mut part_errors: Vec<String> = vec![];
         let mut root_run: SortedRun = SortedRun {
-            shown_prefix: shown_prefix.clone(),
-            glob_prefix: glob_prefix.clone(),
+            shown_prefix: shown_prefix,
+            glob_prefix: glob_prefix,
             opts: (*opts).clone(),
             engine: (*engine).clone(),
         };
@@ -605,12 +604,12 @@ pub fn par_search_dir_inner(
             return Ok((seq_search_dir_fd(
                 root_path,
                 &((root_run.shown_prefix).as_slice()),
-                root_dir.clone(),
+                root_dir,
                 &(root_ig),
-                root_dig.clone(),
+                root_dig,
                 &((root_errors).as_slice()),
-                root_names.clone(),
-                root_spans.clone(),
+                root_names,
+                root_spans,
                 &(excludes),
                 &(*opts),
                 &(*engine),
@@ -708,26 +707,26 @@ pub fn par_search_dir_inner(
             0,
             0,
             Vec::<u8>::new(),
-            root_cstr.clone(),
+            root_cstr,
             (rlen as u32),
-            root_dig.clone(),
-            root_anc.clone(),
-            root_errors.clone(),
-            subdirs.clone(),
-            batches.clone(),
+            root_dig,
+            root_anc,
+            root_errors,
+            subdirs,
+            batches,
             total_steps,
             None,
             false,
             &(*opts),
             cfg.max_free_bufs,
         );
-        let mut walk_mutex: std_sync_Mutex<WalkState> = std_sync_Mutex_new(init_st.clone());
+        let mut walk_mutex: std_sync_Mutex<WalkState> = std_sync_Mutex_new(init_st);
         let mut wake_ch: std_sync_Channel<()> = std_sync_Channel_unbounded();
         let mut captured_out: std_sync_Mutex<Bytes> = std_sync_Mutex_new(Vec::<u8>::new());
         let mut sorted_pool: SortedPool = SortedPool {
-            mutex: walk_mutex.clone(),
-            wake: wake_ch.clone(),
-            captured: captured_out.clone(),
+            mutex: walk_mutex,
+            wake: wake_ch,
+            captured: captured_out,
             cfg: cfg,
         };
         std::thread::scope(|scope| {
@@ -749,11 +748,11 @@ pub fn par_search_dir_inner(
             wake: wake_ch,
             captured: captured_out,
             cfg: _sort_cfg,
-        } = sorted_pool.clone();
+        } = sorted_pool;
         (wake_ch).close();
-        let _ = std_sync_Channel_into_vec(wake_ch.clone());
-        let mut cap_bytes: Bytes = std_sync_Mutex_into_inner(captured_out.clone());
-        let mut final_st: WalkState = std_sync_Mutex_into_inner(walk_mutex.clone());
+        let _ = std_sync_Channel_into_vec(wake_ch);
+        let mut cap_bytes: Bytes = std_sync_Mutex_into_inner(captured_out);
+        let mut final_st: WalkState = std_sync_Mutex_into_inner(walk_mutex);
         if (final_st.write_errno != 0) {
             return Err(Errno {
                 code: final_st.write_errno,
@@ -884,13 +883,13 @@ pub fn lean_release_job(mut dig_mx: &std_sync_Mutex<walk_DigBank>, mut job: Lean
         rel_off: _,
         depth: _,
         dig_id: _,
-    } = job.clone();
+    } = job;
 }
 
 // apps/bgrep/walk/par_sched.blood:316
 pub fn lean_release_work(mut dig_mx: &std_sync_Mutex<walk_DigBank>, mut work: LeanWork) -> () {
-    match work.clone() {
-        LeanWork::Dir { value: job } => lean_release_job(&(*dig_mx), job.clone()),
+    match work {
+        LeanWork::Dir { value: job } => lean_release_job(&(*dig_mx), job),
         LeanWork::Files { value: job } => {
             let LeanFileJob {
                 path_cstr: _,
@@ -899,7 +898,7 @@ pub fn lean_release_work(mut dig_mx: &std_sync_Mutex<walk_DigBank>, mut work: Le
                 trust_short: _,
                 names: _,
                 spans: _,
-            } = job.clone();
+            } = job;
         }
     };
 }
@@ -916,7 +915,7 @@ pub fn lean_release_stack(
             Ok(value) => value,
             Err(NotFound {}) => break,
         };
-        lean_release_work(&(*dig_mx), it.clone());
+        lean_release_work(&(*dig_mx), it);
     }
 }
 
@@ -926,14 +925,14 @@ pub fn lean_send_counted(
     mut dig_mx: &std_sync_Mutex<walk_DigBank>,
     mut work: LeanWork,
 ) -> bool {
-    match ((*pool).ch).send(work.clone()) {
+    match ((*pool).ch).send(work) {
         Ok(_) => true,
         Err(e) => {
             let mut back: LeanWork = match e {
                 std_sync_SendError::Closed { item: item } => item,
                 std_sync_SendError::Full { item: item } => item,
             };
-            lean_release_work(&(*dig_mx), back.clone());
+            lean_release_work(&(*dig_mx), back);
             let _ = ((*pool).live).fetch_sub(1usize, std_sync_Ordering::AcqRel);
             false
         }
@@ -947,7 +946,7 @@ pub fn lean_send_work(
     mut work: LeanWork,
 ) -> bool {
     let _ = ((*pool).live).fetch_add(1usize, std_sync_Ordering::AcqRel);
-    lean_send_counted(&(*pool), &(*dig_mx), work.clone())
+    lean_send_counted(&(*pool), &(*dig_mx), work)
 }
 
 // apps/bgrep/walk/par_sched.blood:350
@@ -974,7 +973,7 @@ pub fn lean_donate_half(
             Ok(value) => value,
             Err(NotFound {}) => break,
         };
-        if lean_send_counted(&(*pool), &(*dig_mx), it.clone()) {
+        if lean_send_counted(&(*pool), &(*dig_mx), it) {
             sent += 1usize;
         };
     }
@@ -1010,7 +1009,7 @@ pub fn lean_publish_children(
                 Ok(value) => value,
                 Err(NotFound {}) => break,
             };
-            let _ = lean_send_counted(&(*pool), &(*dig_mx), it.clone());
+            let _ = lean_send_counted(&(*pool), &(*dig_mx), it);
         }
     } else {
         while ((*items).len() > 0usize) {
@@ -1020,7 +1019,7 @@ pub fn lean_publish_children(
                 Ok(value) => value,
                 Err(NotFound {}) => break,
             };
-            (*local_stack).push(it.clone());
+            (*local_stack).push(it);
         }
     };
 }
@@ -1059,10 +1058,10 @@ pub fn lean_send_file_chunk(
         rel_off: dctx.rel_off,
         depth: dctx.depth,
         trust_short: dctx.trust_short,
-        names: cnames.clone(),
-        spans: cspans.clone(),
+        names: cnames,
+        spans: cspans,
     };
-    let _ = lean_send_work(&(*pool), &(*dig_mx), LeanWork::Files { value: fj.clone() });
+    let _ = lean_send_work(&(*pool), &(*dig_mx), LeanWork::Files { value: fj });
 }
 
 // apps/bgrep/walk/par_sched.blood:414
@@ -1242,7 +1241,7 @@ pub fn lean_make_child_dir(
         parent_rel_off
     };
     LeanDirJob {
-        path_cstr: out.clone(),
+        path_cstr: out,
         rel_off: child_rel_off,
         depth: (parent_depth + 1u32),
         dig_id: dig_id,
@@ -1253,7 +1252,7 @@ pub fn lean_make_child_dir(
 pub fn lean_copy_bytes(mut src: &[u8]) -> Bytes {
     let mut out: Bytes = Vec::<u8>::with_capacity(src.len());
     (out).extend_from_slice(src);
-    out.clone()
+    out
 }
 
 // apps/bgrep/walk/par_sched.blood:508
@@ -1330,8 +1329,8 @@ pub fn lean_process_files(
             &mut (*ctx),
             &mut (*log),
         );
-        let mut res: Result<FileHit, i32> = match step.clone() {
-            WalkFileStep::Done { res: r } => r.clone(),
+        let mut res: Result<FileHit, i32> = match step {
+            WalkFileStep::Done { res: r } => r,
             WalkFileStep::Huge {
                 fd: hfd,
                 size: size,
@@ -1403,10 +1402,10 @@ pub fn lean_process_files(
                     Err(e) => unreachable!("{e:?}"),
                 };
                 shrink_scratch_if_large(&mut (*scratch));
-                r.clone()
+                r
             }
         };
-        match res.clone() {
+        match res {
             Err(code) => {
                 if (code == sys::EPIPE) {
                     ((*pool).stop).store(1u32, std_sync_Ordering::Release);
@@ -1499,18 +1498,18 @@ pub fn run_lean_worker(
                 if (cfg.workers > 1usize) {
                     let _ = ((*pool).idle).fetch_sub(1u32, std_sync_Ordering::AcqRel);
                 };
-                match recv_opt.clone() {
-                    Some(j) => j.clone(),
+                match recv_opt {
+                    Some(j) => j,
                     None => break,
                 }
             };
             if (((*pool).stop).load(std_sync_Ordering::Relaxed) != 0u32) {
-                lean_release_work(&(*dig_mx), work.clone());
+                lean_release_work(&(*dig_mx), work);
                 lean_release_stack(&(*dig_mx), &mut (local_stack));
                 ((*pool).ch).close();
                 break;
             };
-            match work.clone() {
+            match work {
                 LeanWork::Dir { value: job } => {
                     let mut path_len: usize = if ((job.path_cstr).len() > 0) {
                         ((job.path_cstr).len() - 1)
@@ -1524,7 +1523,7 @@ pub fn run_lean_worker(
                         Ok(value) => value,
                         Err(Errno { code: code }) => Err(code),
                     };
-                    match opened.clone() {
+                    match opened {
                         Err(code) => {
                             had_error = true;
                             if (job.dig_id != 0usize) {
@@ -1572,7 +1571,7 @@ pub fn run_lean_worker(
                                     Ok(value) => value,
                                     Err(Errno { code: code }) => Err(code),
                                 };
-                            let mut dots_opt: Option<walk_DirMeta> = match dots_res.clone() {
+                            let mut dots_opt: Option<walk_DirMeta> = match dots_res {
                                 Err(code) => {
                                     had_error = true;
                                     if (job.dig_id != 0usize) {
@@ -1681,11 +1680,11 @@ pub fn run_lean_worker(
                                         {
                                             sub_dig = walk_publish_dig(
                                                 &(*dig_mx),
-                                                dig.clone(),
+                                                dig,
                                                 (kept_dirs).len(),
                                             );
                                         } else {
-                                            let _ = dig.clone();
+                                            let _ = dig;
                                         };
                                     };
                                     for di in 0..(kept_dirs).len() {
@@ -1824,7 +1823,7 @@ pub fn run_lean_worker(
                         Ok(value) => value,
                         Err(Errno { code: code }) => Err(code),
                     };
-                    match opened.clone() {
+                    match opened {
                         Err(code) => {
                             had_error = true;
                             if !(cfg.opts.no_messages) {
@@ -1933,10 +1932,10 @@ pub fn par_walk_direct_unsorted(
         };
         let mut dig_mx: std_sync_Mutex<walk_DigBank> = std_sync_Mutex_new(walk_DigBank_new());
         let mut root_dig_id: usize = if (*opts).no_ignore {
-            let _ = root_dig.clone();
+            let _ = root_dig;
             0usize
         } else {
-            walk_publish_dig(&(dig_mx), root_dig.clone(), 1usize)
+            walk_publish_dig(&(dig_mx), root_dig, 1usize)
         };
         let mut work_ch: std_sync_Channel<LeanWork> = std_sync_Channel_unbounded();
         let mut seed_cstr: Bytes = make_cstr_bytes(root_path);
@@ -1946,14 +1945,12 @@ pub fn par_walk_direct_unsorted(
             0
         };
         let mut seed: LeanDirJob = LeanDirJob {
-            path_cstr: seed_cstr.clone(),
+            path_cstr: seed_cstr,
             rel_off: (seed_len as u32),
             depth: 0u32,
             dig_id: root_dig_id,
         };
-        let _ = (work_ch).send(LeanWork::Dir {
-            value: seed.clone(),
-        });
+        let _ = (work_ch).send(LeanWork::Dir { value: seed });
         let mut live: std_sync_Atomic<usize> = std_sync_Atomic_new(1usize);
         let mut idle: std_sync_Atomic<u32> = std_sync_Atomic_new(0u32);
         let mut stop: std_sync_Atomic<u32> = std_sync_Atomic_new(0u32);
@@ -1964,11 +1961,11 @@ pub fn par_walk_direct_unsorted(
             write_errno: 0,
         });
         let mut pool: LeanPool = LeanPool {
-            ch: work_ch.clone(),
-            live: live.clone(),
-            idle: idle.clone(),
-            stop: stop.clone(),
-            out: out_mx.clone(),
+            ch: work_ch,
+            live: live,
+            idle: idle,
+            stop: stop,
+            out: out_mx,
         };
         let mut n_w: usize = if (workers > 1usize) { workers } else { 1usize };
         let mut w_outs: Vec<LeanWorkerRes> =
@@ -1979,8 +1976,8 @@ pub fn par_walk_direct_unsorted(
             idle: idle,
             stop: stop,
             out: out_mx,
-        } = pool.clone();
-        let mut rest: Vec<LeanWork> = std_sync_Channel_into_vec(work_ch.clone());
+        } = pool;
+        let mut rest: Vec<LeanWork> = std_sync_Channel_into_vec(work_ch);
         while ((rest).len() > 0) {
             let mut gone: LeanWork = match (|| -> Result<_, NotFound> {
                 Ok({ ((rest).pop().ok_or(NotFound {}))? })
@@ -1988,13 +1985,13 @@ pub fn par_walk_direct_unsorted(
                 Ok(value) => value,
                 Err(NotFound {}) => break,
             };
-            lean_release_work(&(dig_mx), gone.clone());
+            lean_release_work(&(dig_mx), gone);
         }
-        let mut _bank: walk_DigBank = std_sync_Mutex_into_inner(dig_mx.clone());
-        let _ = std_sync_Atomic_into_inner(live.clone());
-        let _ = std_sync_Atomic_into_inner(idle.clone());
-        let _ = std_sync_Atomic_into_inner(stop.clone());
-        let mut lo: LeanOut = std_sync_Mutex_into_inner(out_mx.clone());
+        let mut _bank: walk_DigBank = std_sync_Mutex_into_inner(dig_mx);
+        let _ = std_sync_Atomic_into_inner(live);
+        let _ = std_sync_Atomic_into_inner(idle);
+        let _ = std_sync_Atomic_into_inner(stop);
+        let mut lo: LeanOut = std_sync_Mutex_into_inner(out_mx);
         if (lo.write_errno != 0) {
             return Err(Errno {
                 code: lo.write_errno,

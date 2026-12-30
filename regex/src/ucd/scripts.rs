@@ -2798,7 +2798,7 @@ pub fn ucd_sc_resolve(mut raw: &str) -> Option<String> {
         return ucd_sc_find_script(&(raw), (sep + 1), (*raw).len());
     };
     match ucd_sc_find_script(&(raw), 0, (*raw).len()) {
-        Some(value) => Some(value.to_owned()),
+        Some(value) => Some(value),
         None => ucd_sc_find_binary(&(raw), 0, (*raw).len()),
     }
 }
@@ -2817,7 +2817,7 @@ pub fn ucd_sc_decode_u32(mut s: &str) -> Vec<u32> {
         (out).push((hi as u32));
         prev = (hi + 1);
     }
-    out.clone()
+    out
 }
 
 // pkg/regex/ucd/scripts.blood:1294
@@ -3112,7 +3112,7 @@ pub fn lookup_age_chars(mut raw_name: &str) -> Option<Vec<Chars>> {
         };
         prev = hi;
     }
-    Some(out.clone())
+    Some(out)
 }
 
 // pkg/regex/ucd/scripts.blood:1536

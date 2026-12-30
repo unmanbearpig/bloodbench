@@ -449,7 +449,7 @@ pub fn heap_sift_up(mut heap: &mut Vec<WorkItem>, mut start: usize) -> () {
 // apps/bgrep/walk/reorder_sink.blood:278
 pub fn work_heap_push(mut heap: &mut Vec<WorkItem>, mut item: WorkItem) -> () {
     let mut i: usize = (*heap).len();
-    (*heap).push(item.clone());
+    (*heap).push(item);
     heap_sift_up(&mut (*heap), i);
 }
 
@@ -499,7 +499,7 @@ pub fn work_heap_remove_at(mut heap: &mut Vec<WorkItem>, mut idx: usize) -> Opti
             };
         };
     };
-    Some(out.clone())
+    Some(out)
 }
 
 // apps/bgrep/walk/reorder_sink.blood:310
@@ -731,7 +731,7 @@ pub fn pop_work_item(mut st: &mut WalkState, mut cfg: WalkRunCfg, mut pcfg: PopC
     };
     if let Some((idx, is_exact)) = (find_admissible_index(&mut (*st), cfg, false)) {
         if let Some(item) = (work_heap_remove_at(&mut ((*st).work_heap), idx)) {
-            return match item.clone() {
+            return match item {
                 WorkItem::Dir { value: dt } => {
                     let mut inl: bool = ((cfg.caps.soft_cap >= 131_072)
                         && ((live_reorder_bytes(&(*st)) + (*st).in_flight_reserved)
@@ -750,10 +750,10 @@ pub fn pop_work_item(mut st: &mut WalkState, mut cfg: WalkRunCfg, mut pcfg: PopC
                         item: WorkItem::Dir {
                             value: DirTask {
                                 inline_ok: inl,
-                                ..dt.clone()
+                                ..dt
                             },
                         },
-                        out_buf: dob.clone(),
+                        out_buf: dob,
                         dir_rel: Vec::<u8>::new(),
                         dir_cstr: Vec::<u8>::new(),
                         rel_off: 0,
@@ -777,10 +777,10 @@ pub fn pop_work_item(mut st: &mut WalkState, mut cfg: WalkRunCfg, mut pcfg: PopC
                         item: WorkItem::Files {
                             value: FileTask {
                                 reserved: resv,
-                                ..ft.clone()
+                                ..ft
                             },
                         },
-                        out_buf: ob.clone(),
+                        out_buf: ob,
                         dir_rel: ((((*st).dirs)[ds_i]).dir_rel).clone(),
                         dir_cstr: ((((*st).dirs)[ds_i]).dir_cstr).clone(),
                         rel_off: (((*st).dirs)[ds_i]).rel_off,
@@ -822,9 +822,9 @@ pub fn recycle_buf(mut st: &mut WalkState, mut buf: Bytes, mut max_free: usize) 
         && ((buf).capacity() <= SUB_BATCH_MAX)
         && (((*st).free_bufs).len() < max_free)
     {
-        let mut b: Bytes = buf.clone();
+        let mut b: Bytes = buf;
         (b).clear();
-        ((*st).free_bufs).push(b.clone());
+        ((*st).free_bufs).push(b);
     };
 }
 
@@ -864,7 +864,7 @@ pub fn append_batch_to_coalesce(
         if (((*st).coalesce_out).len() == 0) && !(sep) {
             let mut old: Bytes = (*st).coalesce_out.clone();
             (*st).coalesce_out = (*batch).out.clone();
-            (*batch).out = old.clone();
+            (*batch).out = old;
         } else {
             if sep {
                 let _ = push_group_sep_if_needed(&mut ((*st).coalesce_out), &(*opts));
@@ -875,9 +875,8 @@ pub fn append_batch_to_coalesce(
     if (*batch).set_printed_any {
         (*st).printed_any = true;
     };
-    let mut swapped: Bytes = (*batch).out.clone();
-    (*batch).out = Vec::<u8>::new();
-    recycle_buf(&mut (*st), swapped.clone(), max_free);
+    let mut swapped: Bytes = std::mem::take(&mut (*batch).out);
+    recycle_buf(&mut (*st), swapped, max_free);
 }
 
 // apps/bgrep/walk/reorder_sink.blood:497
@@ -893,7 +892,7 @@ pub fn store_or_merge_dir_batch(
     if ((d_idx >= ((*st).dirs).len()) || (b_idx >= ((((*st).dirs)[d_idx]).batches).len())) {
         return ();
     };
-    let mut batch: BatchResult = incoming.clone();
+    let mut batch: BatchResult = incoming;
     if Options_stop_on_match(&(*opts)) && batch.matched {
         (*st).matched = true;
         release_heap_digs(&mut (*st));
@@ -903,9 +902,9 @@ pub fn store_or_merge_dir_batch(
     (*st).buffered_bytes += (batch.out).len();
     let mut merged: BatchResult = match take_batch_slot(&mut ((((*st).dirs)[d_idx]).batches), b_idx)
     {
-        None => batch.clone(),
+        None => batch,
         Some(prev_in) => {
-            let mut prev: BatchResult = prev_in.clone();
+            let mut prev: BatchResult = prev_in;
             Totals_add(&mut (prev.totals), batch.totals);
             if batch.matched {
                 prev.matched = true;
@@ -926,11 +925,11 @@ pub fn store_or_merge_dir_batch(
             if batch.set_printed_any {
                 prev.set_printed_any = true;
             };
-            recycle_buf(&mut (*st), batch.out.clone(), max_free);
-            prev.clone()
+            recycle_buf(&mut (*st), batch.out, max_free);
+            prev
         }
     };
-    ((((*st).dirs)[d_idx]).batches)[b_idx] = Some(merged.clone());
+    ((((*st).dirs)[d_idx]).batches)[b_idx] = Some(merged);
     if is_done {
         ((((*st).dirs)[d_idx]).batch_done)[b_idx] = true;
     };
@@ -1001,7 +1000,7 @@ pub fn drain_frontier_into_coalesce(
                     if let Some(res) =
                         (take_batch_slot(&mut ((((*st).dirs)[dir_id]).batches), b_idx))
                     {
-                        let mut bres: BatchResult = res.clone();
+                        let mut bres: BatchResult = res;
                         let mut ol: usize = (bres.out).len();
                         (*st).buffered_bytes = if ((*st).buffered_bytes >= ol) {
                             ((*st).buffered_bytes - ol)
@@ -1096,17 +1095,15 @@ pub fn claim_flush_and_wakes(
         took = true;
         (*st).active_flush_bytes = ((*st).coalesce_out).len();
         let mut next_coal: Bytes = if (((*st).spare_out).capacity() > 0) {
-            let mut sp: Bytes = (*st).spare_out.clone();
-            (*st).spare_out = Vec::<u8>::new();
+            let mut sp: Bytes = std::mem::take(&mut (*st).spare_out);
             (sp).clear();
-            sp.clone()
+            sp
         } else {
             Vec::<u8>::with_capacity(cfg.caps.flush_bytes)
         };
         out_chunk = (*st).coalesce_out.clone();
-        (*st).coalesce_out = next_coal.clone();
-        err_chunk = (*st).coalesce_err.clone();
-        (*st).coalesce_err = vec![];
+        (*st).coalesce_out = next_coal;
+        err_chunk = std::mem::take(&mut (*st).coalesce_err);
     };
     let mut close_wake: bool =
         ((((*st).pending_units == 0) || (*st).epipe) || ((*st).write_errno != 0));
@@ -1120,8 +1117,8 @@ pub fn claim_flush_and_wakes(
     };
     FlushLease {
         took: took,
-        out_chunk: out_chunk.clone(),
-        err_chunk: err_chunk.clone(),
+        out_chunk: out_chunk,
+        err_chunk: err_chunk,
         wake_n: wake_n,
         close_wake: close_wake,
     }
@@ -1147,8 +1144,8 @@ pub fn run_flush_lease(
     if !(initial.took) {
         return ();
     };
-    let mut cur_out: Bytes = initial.out_chunk.clone();
-    let mut cur_err: Vec<String> = initial.err_chunk.clone();
+    let mut cur_out: Bytes = initial.out_chunk;
+    let mut cur_err: Vec<String> = initial.err_chunk;
     {
         loop {
             for msg in (cur_err).iter().cloned() {
@@ -1189,7 +1186,7 @@ pub fn run_flush_lease(
                 };
             };
             (cur_out).clear();
-            let mut ret_hold: Vec<Bytes> = vec![cur_out.clone()];
+            let mut ret_hold: Vec<Bytes> = vec![cur_out];
             let mut next: FlushLease = (*walk_mutex).with(|st| {
                 let mut rb: Bytes = match (|| -> Result<_, NotFound> {
                     Ok({ ((ret_hold).pop().ok_or(NotFound {}))? })
@@ -1197,7 +1194,7 @@ pub fn run_flush_lease(
                     Ok(value) => value,
                     Err(NotFound {}) => Vec::<u8>::new(),
                 };
-                finish_flush_step_state(&mut (*st), &(*opts), cfg, rb.clone())
+                finish_flush_step_state(&mut (*st), &(*opts), cfg, rb)
             });
             if next.close_wake {
                 (*wake_ch).close();
@@ -1209,8 +1206,8 @@ pub fn run_flush_lease(
             if !(next.took) {
                 return ();
             };
-            cur_out = next.out_chunk.clone();
-            cur_err = next.err_chunk.clone();
+            cur_out = next.out_chunk;
+            cur_err = next.err_chunk;
         }
     };
 }
@@ -1235,14 +1232,14 @@ pub fn publish_dir_plan(
     mut max_free: usize,
 ) -> () {
     if ((*st).epipe || ((*st).write_errno != 0)) {
-        let _ = dir_rel.clone();
-        let _ = dir_cstr.clone();
-        let _ = ig.clone();
-        let _ = dir_ancestors.clone();
-        let _ = walk_errors.clone();
-        let _ = subdirs.clone();
-        let _ = batches.clone();
-        let _ = inline_b0.clone();
+        let _ = dir_rel;
+        let _ = dir_cstr;
+        let _ = ig;
+        let _ = dir_ancestors;
+        let _ = walk_errors;
+        let _ = subdirs;
+        let _ = batches;
+        let _ = inline_b0;
         release_heap_digs(&mut (*st));
         ((*st).work_heap).clear();
         (*st).pending_units = 0;
@@ -1250,13 +1247,13 @@ pub fn publish_dir_plan(
     };
     let mut d_idx: usize = (dir_id as usize);
     let mut n_steps: usize = (total_steps as usize);
-    let mut s_vec: Vec<PendingChildDir> = subdirs.clone();
-    let mut b_vec: Vec<FileBatch> = batches.clone();
+    let mut s_vec: Vec<PendingChildDir> = subdirs;
+    let mut b_vec: Vec<FileBatch> = batches;
     let mut has_inline_b0: bool = matches!(inline_b0, Some(_));
     let mut dig_id: usize = if ((s_vec).len() > 0) {
-        bank_publish(&mut ((*st).dig_bank), ig.clone(), (s_vec).len())
+        bank_publish(&mut ((*st).dig_bank), ig, (s_vec).len())
     } else {
-        let _ = ig.clone();
+        let _ = ig;
         0usize
     };
     let mut plan: Vec<PlanStep> = vec![PlanStep::Files { batch_idx: 0 }; n_steps];
@@ -1294,16 +1291,16 @@ pub fn publish_dir_plan(
             batch_idx: (bi as u32),
         };
     }
-    (((*st).dirs)[d_idx]).dir_rel = dir_rel.clone();
-    (((*st).dirs)[d_idx]).dir_cstr = dir_cstr.clone();
+    (((*st).dirs)[d_idx]).dir_rel = dir_rel;
+    (((*st).dirs)[d_idx]).dir_cstr = dir_cstr;
     (((*st).dirs)[d_idx]).rel_off = rel_off;
-    (((*st).dirs)[d_idx]).walk_errors = walk_errors.clone();
-    (((*st).dirs)[d_idx]).plan = plan.clone();
-    (((*st).dirs)[d_idx]).batches = batch_slots.clone();
-    (((*st).dirs)[d_idx]).batch_done = batch_done.clone();
+    (((*st).dirs)[d_idx]).walk_errors = walk_errors;
+    (((*st).dirs)[d_idx]).plan = plan;
+    (((*st).dirs)[d_idx]).batches = batch_slots;
+    (((*st).dirs)[d_idx]).batch_done = batch_done;
     (((*st).dirs)[d_idx]).listed = true;
-    if let Some(ib) = (inline_b0.clone()) {
-        store_or_merge_dir_batch(&mut (*st), d_idx, 0, ib.clone(), true, &(*opts), max_free);
+    if let Some(ib) = (inline_b0) {
+        store_or_merge_dir_batch(&mut (*st), d_idx, 0, ib, true, &(*opts), max_free);
     };
     let mut queued_batches: usize = if has_inline_b0 && ((b_vec).len() > 0) {
         ((b_vec).len() - 1)
@@ -1334,8 +1331,8 @@ pub fn publish_dir_plan(
                             dir_id: cid,
                             dfs_key: key,
                             depth: (dir_depth + 1),
-                            rel: sd.rel.clone(),
-                            path_cstr: sd.path_cstr.clone(),
+                            rel: sd.rel,
+                            path_cstr: sd.path_cstr,
                             rel_off: sd.rel_off,
                             inline_ok: false,
                             dig_id: dig_id,
@@ -1357,8 +1354,8 @@ pub fn publish_dir_plan(
                                 step_idx: pos,
                                 batch_idx: b_idx,
                                 at: 0,
-                                names: pb.names.clone(),
-                                spans: pb.spans.clone(),
+                                names: pb.names,
+                                spans: pb.spans,
                                 reserved: 0,
                                 deferred_huge: false,
                             },
@@ -1396,7 +1393,7 @@ pub fn finish_flush_step_state(
     if (((*st).spare_out).capacity() == 0)
         && ((recycled_out).capacity() <= (cfg.caps.flush_bytes * 4))
     {
-        (*st).spare_out = recycled_out.clone();
+        (*st).spare_out = recycled_out;
     };
     claim_flush_and_wakes(&mut (*st), &(*opts), cfg)
 }
@@ -1421,8 +1418,8 @@ pub fn finish_batch_chunk_state(
         };
     };
     if ((*st).epipe || ((*st).write_errno != 0)) {
-        let _ = batch.clone();
-        let _ = continuation.clone();
+        let _ = batch;
+        let _ = continuation;
         release_heap_digs(&mut (*st));
         ((*st).work_heap).clear();
         (*st).pending_units = 0;
@@ -1438,14 +1435,9 @@ pub fn finish_batch_chunk_state(
         if ((*st).pending_units > 0) {
             (*st).pending_units -= 1;
         };
-        let _ = continuation.clone();
-    } else if let Some(next_ft) = (continuation.clone()) {
-        work_heap_push(
-            &mut ((*st).work_heap),
-            WorkItem::Files {
-                value: next_ft.clone(),
-            },
-        );
+        let _ = continuation;
+    } else if let Some(next_ft) = (continuation) {
+        work_heap_push(&mut ((*st).work_heap), WorkItem::Files { value: next_ft });
     };
     if (((((is_done || ((batch.out).len() > 0)) || ((batch.errs).len() > 0))
         || (batch.totals.searches > 0))
@@ -1456,7 +1448,7 @@ pub fn finish_batch_chunk_state(
             &mut (*st),
             (dir_id as usize),
             (batch_idx as usize),
-            batch.clone(),
+            batch,
             is_done,
             &(*opts),
             cfg.max_free_bufs,
@@ -1480,10 +1472,10 @@ pub fn post_batch_chunk(
     mut release_resv: usize,
     mut continuation: Option<FileTask>,
 ) -> () {
-    let mut b_hold: Vec<BatchResult> = vec![batch.clone()];
+    let mut b_hold: Vec<BatchResult> = vec![batch];
     let mut c_hold: Vec<FileTask> = vec![];
-    if let Some(cont) = (continuation.clone()) {
-        (c_hold).push(cont.clone());
+    if let Some(cont) = (continuation) {
+        (c_hold).push(cont);
     };
     let mut lease: FlushLease = (*walk_mutex).with(|st| {
         let mut cont_opt: Option<FileTask> = match (|| -> Result<_, NotFound> {
@@ -1504,11 +1496,11 @@ pub fn post_batch_chunk(
             bres,
             is_done,
             release_resv,
-            cont_opt.clone(),
+            cont_opt,
         )
     });
     run_flush_lease(
-        lease.clone(),
+        lease,
         &(*walk_mutex),
         &(*wake_ch),
         &(*captured_out),

@@ -781,7 +781,7 @@ pub fn save_fragments(mut c: &FragmentCache, mut frag_bytes: &[u8], mut log: &Fr
             }
         }
         table_len = final_tlen;
-        slots = fslots.clone();
+        slots = fslots;
     };
     let mut dir_blob = Vec::<u8>::new();
     let mut dir_slots: Vec<u32> = vec![];
@@ -846,7 +846,7 @@ pub fn save_fragments(mut c: &FragmentCache, mut frag_bytes: &[u8], mut log: &Fr
                     pos += rlen;
                 }
                 dir_tlen = compact_dtlen;
-                dir_slots = cslots.clone();
+                dir_slots = cslots;
             };
         };
     };

@@ -197,7 +197,7 @@ pub fn literal_prefix(
     if !(literal_walk(&(*parts), &(*sets), id, depth, usage, &mut (out))) {
         out.extra = true;
     };
-    out.clone()
+    out
 }
 
 // pkg/regex/engine/literal.blood:126

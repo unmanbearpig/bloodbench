@@ -109,7 +109,7 @@ pub fn run_sequence(
             possessive: false,
             lazy: false,
         } => {
-            if let Part::Sym { .. } = ((*parts)[body].clone()) {
+            if let Part::Sym { .. } = ((*parts)[body]) {
                 (*at).required += min;
                 (*at).room = pat_saturating_add((*at).room, (max - min));
             } else {
@@ -163,14 +163,12 @@ pub fn sequence_plan(mut p: &Parsed, mut masks: &Vec<usize>) -> Option<CountedRu
     };
     let mut single: u16 = run_single_of(&(ascii));
     Some(CountedRun {
-        atom: RunAtom::Bytes { set: ascii.clone() },
+        atom: RunAtom::Bytes { set: ascii },
         min: at.required,
         max: max,
         lazy: false,
         single: single,
-        groups: RunGroups::Sequence {
-            saves: saves.clone(),
-        },
+        groups: RunGroups::Sequence { saves: saves },
     })
 }
 
@@ -200,7 +198,7 @@ pub fn run_symbol(mut p: &Parsed, mut masks: &Vec<usize>, mut set: usize) -> Opt
 
 // pkg/regex/engine/run.blood:131
 pub fn run_atom(mut p: &Parsed, mut masks: &Vec<usize>, mut body: usize) -> Option<RunAtom> {
-    if let Part::Sym { set: set } = (((*p).parts)[body].clone()) {
+    if let Part::Sym { set: set } = (((*p).parts)[body]) {
         return run_symbol(&(*p), &(*masks), set);
     };
     if pat_has_capture(&((*p).parts), body) {
@@ -212,20 +210,18 @@ pub fn run_atom(mut p: &Parsed, mut masks: &Vec<usize>, mut body: usize) -> Opti
     if (((unit).len() == 0) || ((unit).len() > PREFILTER_MAX_REQS)) {
         return None;
     };
-    Some(RunAtom::Literal {
-        unit: unit.to_owned(),
-    })
+    Some(RunAtom::Literal { unit: unit })
 }
 
 // pkg/regex/engine/run.blood:143
 pub fn run_plan(mut p: &Parsed, mut masks: &Vec<usize>) -> Option<CountedRun> {
     let mut id = (*p).root;
     let mut outer: usize = 0;
-    while let Part::Capture { body: body, .. } = (((*p).parts)[id].clone()) {
+    while let Part::Capture { body: body, .. } = (((*p).parts)[id]) {
         outer += 1;
         id = body;
     }
-    if let Part::Series { .. } = (((*p).parts)[id].clone()) {
+    if let Part::Series { .. } = (((*p).parts)[id]) {
         return sequence_plan(&(*p), &(*masks));
     };
     let Part::Repeat {
@@ -234,7 +230,7 @@ pub fn run_plan(mut p: &Parsed, mut masks: &Vec<usize>) -> Option<CountedRun> {
         max: max,
         possessive: false,
         lazy: lazy,
-    } = (((*p).parts)[id].clone())
+    } = (((*p).parts)[id])
     else {
         return None;
     };
@@ -244,7 +240,7 @@ pub fn run_plan(mut p: &Parsed, mut masks: &Vec<usize>) -> Option<CountedRun> {
     let mut inner = pat_bare_root(&((*p).parts), body);
     if (min == max) && !(matches!(((*p).parts)[inner], Part::Sym { .. })) {
         if let Some(seq) = (sequence_plan(&(*p), &(*masks))) {
-            return Some(seq.clone());
+            return Some(seq);
         };
     };
     if (min < 16) && ((max < 16) || (max == usize::MAX)) {
@@ -268,7 +264,7 @@ pub fn run_plan(mut p: &Parsed, mut masks: &Vec<usize>) -> Option<CountedRun> {
         256u16
     };
     Some(CountedRun {
-        atom: atom.clone(),
+        atom: atom,
         min: (min * width),
         max: pat_saturating_mul(max, width),
         lazy: lazy,
@@ -288,8 +284,8 @@ pub fn counted_program(mut p: &Parsed, mut masks: &Vec<usize>) -> Option<PikePro
     prog.captures = (*p).captures;
     prog.names = pike_clone_names(&((*p).capture_names));
     prog.has_names = pike_has_names(&(prog.names));
-    prog.run = Some(run.clone());
-    Some(prog.clone())
+    prog.run = Some(run);
+    Some(prog)
 }
 
 // pkg/regex/engine/run.blood:186

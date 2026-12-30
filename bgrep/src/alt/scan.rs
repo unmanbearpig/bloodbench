@@ -136,7 +136,7 @@ pub fn alt_next_wide(
 ) -> Option<Submatch> {
     let mut slot: &[u8] = ((*plan).slot).as_slice();
     let mut at: usize = from;
-    if let Some(ac) = ((*plan).wide.clone()) {
+    if let Some(ac) = ((*plan).wide.as_ref()) {
         while (at < data.len()) {
             match rx_AhoCorasick_find_bytes_at(&(ac), data, at) {
                 None => return None,
@@ -1150,7 +1150,7 @@ pub fn alt_next_quad_exact(
         return None;
     };
     if !(sq.rare_c0)
-        && let Some(td) = (*plan).teddy.clone()
+        && let Some(td) = (*plan).teddy.as_ref()
     {
         return alt_next_teddy(data, from, &(td), &(*plan), word);
     };
@@ -1214,7 +1214,7 @@ pub fn drive_small_quad<S: MatchSink>(
         {
             return ();
         };
-        if let Some(td) = ((*plan).teddy.clone()) {
+        if let Some(td) = ((*plan).teddy.as_ref()) {
             let mut p: usize = 0usize;
             while (p < (data).len()) {
                 match alt_next_teddy(data, p, &(td), &(*plan), flags.word) {

@@ -457,7 +457,7 @@ pub fn pf_edge(
                     if let Part::Look {
                         kind: kind,
                         body: body,
-                    } = ((*parts)[kid].clone())
+                    } = ((*parts)[kid])
                     {
                         if (matches!(kind, PcreLookKind::PosAhead)) && mask_is_empty(acc.mask) {
                             let mut ahead = pf_edge(&(*parts), &(*sets), body, side, (depth + 1));
@@ -791,7 +791,7 @@ pub fn pf_collect(
                 advance_state(&mut (*st), total);
                 return ();
             };
-            match (*parts)[body].clone() {
+            match (*parts)[body] {
                 Part::Sym { set: set } => {
                     if !((exact_ascii(&((*sets)[set]))).ok) {
                         (*st).seen_mask = mask_union((*st).seen_mask, set_to_mask(&((*sets)[set])));

@@ -142,10 +142,10 @@ pub fn pcre_alloc_capture(
         };
         if (slot0 < ((*p).capture_names).len()) {
             if (name.len() > 0) && ((((*p).capture_names)[slot0]).len() == 0) {
-                ((*p).capture_names)[slot0] = name.to_owned();
+                ((*p).capture_names)[slot0] = name;
             };
         } else {
-            ((*p).capture_names).push(name.to_owned());
+            ((*p).capture_names).push(name);
         };
         if (slot0 >= ((*ast).group_bodies).len()) {
             ((*ast).group_bodies).push(None);
@@ -239,7 +239,7 @@ pub fn pcre_record_body(
             ((*ast).group_bodies)[slot] = Some(
                 ({
                     let a_2 = (*p).at;
-                    pat_checked_part(&mut (*p), Part::Choice { kids: kids.clone() }, a_2)
+                    pat_checked_part(&mut (*p), Part::Choice { kids: kids }, a_2)
                 })?,
             );
         } else {
@@ -276,7 +276,7 @@ pub fn pcre_quote(
             let mut c = (((*p).text).scalar_at(from) as usize);
             (*p).at = ((*p).at + std_text_scalar_len(((*p).text).as_bytes()[from]));
             let mut s = (pat_folded(&mut (*p), &(pat_one(c)), &(*u)))?;
-            last = Some((pat_symbol(&mut (*p), s.clone(), from))?);
+            last = Some((pat_symbol(&mut (*p), s, from))?);
         }
         if let Some(id) = (last) {
             let mut part = (pat_quantified(&mut (*p), id, 0, &mut ((*frame).repeat_depth)))?;
@@ -337,7 +337,7 @@ pub fn pcre_push_ref(
         ((*ast).refs).push(PcreRefCheck {
             node: nid,
             idx: idx,
-            name: name.to_owned(),
+            name: name,
             from: from,
             to: to,
         });
@@ -366,7 +366,7 @@ pub fn pcre_octal_part(
             v
         };
         let mut s: Set = (pat_folded(&mut (*p), &(pat_one(c)), &(*u)))?;
-        let mut sid: usize = (pat_set(&mut (*p), s.clone()))?;
+        let mut sid: usize = (pat_set(&mut (*p), s))?;
         return Ok((pat_checked_part(&mut (*p), Part::Sym { set: sid }, from))?);
     })
 }
@@ -434,25 +434,15 @@ pub fn pcre_parse_backslash(
                 let mut seq_k = Vec::<usize>::new();
                 (seq_k).push(cr_n);
                 (seq_k).push(lf_n);
-                let mut crlf_n: usize = (pat_checked_part(
-                    &mut (*p),
-                    Part::Series {
-                        kids: seq_k.clone(),
-                    },
-                    from,
-                ))?;
+                let mut crlf_n: usize =
+                    (pat_checked_part(&mut (*p), Part::Series { kids: seq_k }, from))?;
                 let mut vs_n: usize =
                     (pat_checked_part(&mut (*p), Part::Sym { set: vs_id }, from))?;
                 let mut alt_k = Vec::<usize>::new();
                 (alt_k).push(crlf_n);
                 (alt_k).push(vs_n);
-                let mut alt_n: usize = (pat_checked_part(
-                    &mut (*p),
-                    Part::Choice {
-                        kids: alt_k.clone(),
-                    },
-                    from,
-                ))?;
+                let mut alt_n: usize =
+                    (pat_checked_part(&mut (*p), Part::Choice { kids: alt_k }, from))?;
                 return Ok((pat_checked_part(&mut (*p), Part::Atomic { body: alt_n }, from))?);
             };
             if (nb == b'K') {
@@ -470,7 +460,7 @@ pub fn pcre_parse_backslash(
             if ((nb == b'b') || (nb == b'B')) {
                 (*p).at += 2;
                 let mut ws: Set = (pat_word(&mut (*p), &(*u)))?;
-                let mut sid: usize = (pat_set(&mut (*p), ws.clone()))?;
+                let mut sid: usize = (pat_set(&mut (*p), ws))?;
                 let mut kind: WordBoundKind = if (nb == b'B') {
                     WordBoundKind::NotBoundary
                 } else {
@@ -663,13 +653,7 @@ pub fn pcre_parse_backslash(
                     };
                     let mut name: String = (&((*p).text)[nstart..(*p).at]).to_owned();
                     (*p).at += 1;
-                    return Ok((pcre_push_ref(
-                        &mut (*p),
-                        &mut (*ast),
-                        0u32,
-                        name.to_owned(),
-                        from,
-                    ))?);
+                    return Ok((pcre_push_ref(&mut (*p), &mut (*ast), 0u32, name, from))?);
                 };
             };
             if (nb == b'k') && (((*p).at + 2) < (*p).text.len()) {
@@ -696,12 +680,12 @@ pub fn pcre_parse_backslash(
                     };
                     let mut name: String = (&((*p).text)[nstart..(*p).at]).to_owned();
                     (*p).at += 1;
-                    return Ok((pcre_push_ref(&mut (*p), &mut (*ast), 0, name.to_owned(), from))?);
+                    return Ok((pcre_push_ref(&mut (*p), &mut (*ast), 0, name, from))?);
                 };
             };
         };
         let mut item: ClassItem = (pat_escape(&mut (*p), &(*u), true))?;
-        (pat_symbol(&mut (*p), item.set.clone(), from))?
+        (pat_symbol(&mut (*p), item.set, from))?
     })
 }
 
@@ -729,7 +713,7 @@ pub fn pcre_validate_refs(mut p: &Parser, mut ast: &mut PcreAst) -> Result<(), R
                     });
                 };
                 idx = found;
-                match ((*ast).nodes)[node_id].clone() {
+                match ((*ast).nodes)[node_id] {
                     Part::Backref {
                         icase: icase,
                         unicode: unicode,

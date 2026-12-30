@@ -90,7 +90,7 @@ pub fn pat_clamp_refused(
     Refused {
         from: c_from,
         to: c_to,
-        why: why.to_owned(),
+        why: why,
     }
 }
 
@@ -201,7 +201,7 @@ pub fn parse_with_dialect(
                 from: from,
                 to: to,
                 why: why,
-            }) => return Err(pat_clamp_refused(&(text), from, to, why.to_owned())),
+            }) => return Err(pat_clamp_refused(&(text), from, to, why)),
         };
         let mut max_nodes: usize = if let BudgetMode::Runtime = (budget) {
             PIKE_RUNTIME_MAX_OPS
@@ -232,8 +232,8 @@ pub fn parse_with_dialect(
         let mut has_lookaround: bool = pat_has_lookaround(&(p.parts));
         Parsed {
             root: root,
-            parts: p.parts.clone(),
-            sets: p.sets.clone(),
+            parts: p.parts,
+            sets: p.sets,
             anchored: anchored,
             mixed_anchor: mixed_anchor,
             has_lookaround: has_lookaround,
@@ -241,7 +241,7 @@ pub fn parse_with_dialect(
             has_choice: p.has_choice,
             has_multiline: p.has_multiline,
             captures: p.captures,
-            capture_names: p.capture_names.clone(),
+            capture_names: p.capture_names,
             text_len: (*text).len(),
             has_upper: p.has_upper,
             ascii_fast: p.ascii_fast,

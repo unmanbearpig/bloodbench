@@ -164,20 +164,24 @@ pub fn std_enc_push_base64(v: &mut String, s: &[u8], n: usize, _: std_enc_Base64
     use base64::Engine;
     v.push_str(&base64::engine::general_purpose::STANDARD.encode(&s[..n]))
 }
+#[inline(always)]
 pub fn std_simd_u8x32_alignr(a: Lane<32>, b: Lane<32>, n: u32) -> Lane<32> {
-    Lane(std::array::from_fn(|i| {
-        let j = i + n as usize;
-        if j < 32 { a.0[j] } else { b.0[j - 32] }
-    }))
+    let mut both = [0; 64];
+    both[..32].copy_from_slice(&a.0);
+    both[32..].copy_from_slice(&b.0);
+    Lane::load(&both, n as usize)
 }
+#[inline(always)]
 pub fn std_simd_u8x32_select(a: Lane<32>, b: Lane<32>, c: Lane<32>) -> Lane<32> {
     (a & b) | (!a & c)
 }
+#[inline(always)]
 pub fn std_simd_u8x32_to_array(a: Lane<32>) -> [u8; 32] {
     a.0
 }
+#[inline(always)]
 pub fn std_simd_u8x32_sat_sub(a: Lane<32>, b: Lane<32>) -> Lane<32> {
-    Lane(std::array::from_fn(|i| a.0[i].saturating_sub(b.0[i])))
+    a.sat_sub(b)
 }
 #[derive(Debug, Clone, Default)]
 pub struct std_tasks_CancelToken(Arc<std::sync::atomic::AtomicBool>);

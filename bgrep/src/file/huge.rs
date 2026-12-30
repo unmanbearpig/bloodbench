@@ -50,8 +50,8 @@ pub fn try_search_huge_mapped(
                 Ok(value) => value,
                 Err(Errno { .. }) => None,
             };
-        let mut map: std_ReadMap = match map_opt.clone() {
-            Some(m) => m.clone(),
+        let mut map: std_ReadMap = match map_opt {
+            Some(m) => m,
             None => return Ok(None),
         };
         defer!({
@@ -457,8 +457,8 @@ pub fn search_mapped_lines_core(
             Ok(value) => value,
             Err(Errno { .. }) => None,
         };
-        let mut map: std_ReadMap = match map_opt.clone() {
-            Some(m) => m.clone(),
+        let mut map: std_ReadMap = match map_opt {
+            Some(m) => m,
             None => return Ok(None),
         };
         defer!({
@@ -620,7 +620,7 @@ pub fn search_mapped_lines_core(
                     Err(Errno { code: code }) => Err(code),
                 };
                 let mut scan_err: Option<i32> = None;
-                let mut hh: HumanHit = match scan_res.clone() {
+                let mut hh: HumanHit = match scan_res {
                     Ok(h) => h,
                     Err(code) => {
                         scan_err = Some(code);
@@ -1630,7 +1630,7 @@ pub fn huge_search_serial_from_core(
                 if ((*carry).len() > 0) {
                     (next_carry).extend_from_slice(&((*carry).as_slice()));
                 };
-                (*carry) = next_carry.clone();
+                (*carry) = next_carry;
             };
         };
         if let Some(left) = (st.remaining) {
@@ -1663,8 +1663,7 @@ pub fn huge_search_serial_from_core(
         {
             let (mut tc0, bskip) = Transcoder_sniff((*opts).encoding, &((*carry).as_slice()));
             if Transcoder_needs_decode(tc0) {
-                let mut raw_init: Bytes = (*carry).clone();
-                (*carry) = Vec::<u8>::new();
+                let mut raw_init: Bytes = std::mem::take(&mut (*carry));
                 return Ok((
                     (stream_transcoded_raw_prefix(
                         path,
@@ -1673,7 +1672,7 @@ pub fn huge_search_serial_from_core(
                         st,
                         tc0,
                         bskip,
-                        raw_init.clone(),
+                        raw_init,
                         &mut (*sink),
                         &mut (*ctx),
                         &(*paint),
@@ -1982,7 +1981,7 @@ pub fn huge_search_serial_from_core(
                                 st,
                                 tc,
                                 bskip,
-                                raw_init.clone(),
+                                raw_init,
                                 &mut (*sink),
                                 &mut (*ctx),
                                 &(*paint),

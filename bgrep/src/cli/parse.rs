@@ -19,12 +19,12 @@ pub fn cli_spec() -> cli_Spec {
 // apps/bgrep/cli/parse.blood:18
 pub fn short_flag_takes_value(mut spec: &cli_Spec, mut b: u8) -> bool {
     let mut tok: [u8; 2] = [b'-', b];
-    (cli_next_value_words_bytes((*spec).clone(), tok) > 0usize)
+    (cli_next_value_words_bytes((*spec), tok) > 0usize)
 }
 
 // apps/bgrep/cli/parse.blood:24
 pub fn long_flag_takes_value(mut spec: &cli_Spec, mut a: &[u8]) -> bool {
-    (cli_next_value_words_bytes((*spec).clone(), a) > 0usize)
+    (cli_next_value_words_bytes((*spec), a) > 0usize)
 }
 
 // apps/bgrep/cli/parse.blood:31
@@ -196,7 +196,7 @@ pub fn check_argv_utf8_impl(
             };
             if let TextNeed::FlagValue = (need) {
                 if let Some(err) = (bad_utf8_arg_fault(arg_no, 0, bytes)) {
-                    return Err(err.clone());
+                    return Err(err);
                 };
                 need = TextNeed::Normal;
                 continue;
@@ -204,7 +204,7 @@ pub fn check_argv_utf8_impl(
             if let TextNeed::Skip = (need) {
                 if strict_all {
                     if let Some(err) = (bad_utf8_arg_fault(arg_no, 0, bytes)) {
-                        return Err(err.clone());
+                        return Err(err);
                     };
                 };
                 need = TextNeed::Normal;
@@ -219,7 +219,7 @@ pub fn check_argv_utf8_impl(
                 };
                 if strict_all {
                     if let Some(err) = (bad_utf8_arg_fault(arg_no, 0, bytes)) {
-                        return Err(err.clone());
+                        return Err(err);
                     };
                 };
                 continue;
@@ -232,7 +232,7 @@ pub fn check_argv_utf8_impl(
                 let mut eq: usize = std_bytes_find_byte(&(bytes), 0, bytes.len(), b'=');
                 let mut has_eq: bool = (eq < bytes.len());
                 if let Some(err) = (bad_utf8_arg_fault(arg_no, 0, &(&(bytes)[0..eq]))) {
-                    return Err(err.clone());
+                    return Err(err);
                 };
                 let mut name: String = raw_ascii(&(&(bytes)[0..eq]));
                 if (name == "--regexp") {
@@ -263,7 +263,7 @@ pub fn check_argv_utf8_impl(
                                 (eq + 1),
                                 &(&(bytes)[(eq + 1)..bytes.len()]),
                             )) {
-                                return Err(err.clone());
+                                return Err(err);
                             };
                         };
                     } else {
@@ -276,7 +276,7 @@ pub fn check_argv_utf8_impl(
                             (eq + 1),
                             &(&(bytes)[(eq + 1)..bytes.len()]),
                         )) {
-                            return Err(err.clone());
+                            return Err(err);
                         };
                     } else {
                         need = TextNeed::FlagValue;
@@ -285,7 +285,7 @@ pub fn check_argv_utf8_impl(
                     if let Some(err) =
                         (bad_utf8_arg_fault(arg_no, (eq + 1), &(&(bytes)[(eq + 1)..bytes.len()])))
                     {
-                        return Err(err.clone());
+                        return Err(err);
                     };
                 };
             } else if (bytes.len() >= 2) && ((bytes)[0] == b'-') {
@@ -333,7 +333,7 @@ pub fn check_argv_utf8_impl(
                         };
                         if ((matches!(kind, TextNeed::FlagValue)) || strict_all) {
                             if let Some(err) = (bad_utf8_arg_fault(arg_no, start, seg)) {
-                                return Err(err.clone());
+                                return Err(err);
                             };
                         };
                     } else {
@@ -350,7 +350,7 @@ pub fn check_argv_utf8_impl(
                         return Err(pattern_utf8_fault());
                     };
                     if let Some(err) = (bad_utf8_arg_fault(arg_no, 0, bytes)) {
-                        return Err(err.clone());
+                        return Err(err);
                     };
                 };
             } else {
@@ -362,7 +362,7 @@ pub fn check_argv_utf8_impl(
                 };
                 if strict_all {
                     if let Some(err) = (bad_utf8_arg_fault(arg_no, 0, bytes)) {
-                        return Err(err.clone());
+                        return Err(err);
                     };
                 };
             };
@@ -390,9 +390,9 @@ pub fn roots_from_text(mut words: &[String]) -> Vec<Bytes> {
     for w in (words).iter().cloned() {
         let mut b: Bytes = Vec::<u8>::with_capacity(w.len());
         (b).extend_from_slice((w).as_bytes());
-        (out).push(b.clone());
+        (out).push(b);
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/cli/parse.blood:291
@@ -418,7 +418,7 @@ pub fn parse_config_bytes(mut raw: &[u8]) -> Vec<String> {
         };
         lo = (nl + 1);
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/cli/parse.blood:306
@@ -476,9 +476,9 @@ pub fn argv_has_no_config_bytes(mut raw_argv: &[Bytes]) -> bool {
 pub fn clone_raw_argv(mut raw_argv: &[Bytes]) -> Vec<Bytes> {
     let mut out: Vec<Bytes> = Vec::<Bytes>::with_capacity(raw_argv.len());
     for b in (raw_argv).iter().cloned() {
-        (out).push((b).clone());
+        (out).push((b));
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/cli/parse.blood:346
@@ -493,11 +493,11 @@ pub fn normalize_short_eq_bytes(mut raw_argv: &[Bytes]) -> Vec<Bytes> {
         i += 1;
         if skip_next {
             skip_next = false;
-            (out).push(item.clone());
+            (out).push(item);
             continue;
         };
         if (a.len() == 2) && ((a)[0] == b'-') && ((a)[1] == b'-') {
-            (out).push(item.clone());
+            (out).push(item);
             while (i < raw_argv.len()) {
                 (out).push(((raw_argv)[i]).clone());
                 i += 1;
@@ -509,7 +509,7 @@ pub fn normalize_short_eq_bytes(mut raw_argv: &[Bytes]) -> Vec<Bytes> {
             if (eq >= a.len()) && long_flag_takes_value(&(spec), a) {
                 skip_next = true;
             };
-            (out).push(item.clone());
+            (out).push(item);
             continue;
         };
         let mut at: usize = a.len();
@@ -530,13 +530,13 @@ pub fn normalize_short_eq_bytes(mut raw_argv: &[Bytes]) -> Vec<Bytes> {
             }
         };
         if (((at + 1) >= a.len()) || ((a)[(at + 1)] != b'=')) {
-            (out).push(item.clone());
+            (out).push(item);
         } else {
             (out).push(path_bytes(&(&(a)[0..(at + 1)])));
             (out).push(path_bytes(&(&(a)[(at + 2)..a.len()])));
         };
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/cli/parse.blood:394
@@ -581,11 +581,11 @@ pub fn map_cli_usage_bytes(mut raw_argv: &[Bytes], mut u: &cli_Usage) -> Fault {
                     (std_path_OsPath_from_bytes(((raw_argv)[(raw_argv.len() - 1)]).as_slice()))
                         .display_safe();
                 let mut tok: String = if (last).starts_with("--") {
-                    (last).to_owned()
+                    (last)
                 } else if (last.len() >= 2) {
                     format!("-{}", (&(last)[(last.len() - 1)..last.len()]))
                 } else {
-                    (last).to_owned()
+                    (last)
                 };
                 return usage_err(format!("bgrep: flag '{}' requires a value", tok));
             };
@@ -625,9 +625,9 @@ pub fn expand_config_argv_bytes(mut raw_argv: &[Bytes]) -> Vec<Bytes> {
     let mut out: Vec<Bytes> = roots_from_text(&((cfg_words).as_slice()));
     (out).reserve(raw_argv.len());
     for b in (raw_argv).iter().cloned() {
-        (out).push((b).clone());
+        (out).push((b));
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/cli/parse.blood:446
@@ -635,13 +635,13 @@ pub fn format_type_list_for_argv_bytes(mut raw_argv: &[Bytes]) -> String {
     let mut normalized: Vec<Bytes> = normalize_short_eq_bytes(&(raw_argv));
     let mut spec: cli_Spec = cli_spec();
     let mut m_opt: Option<cli_Matches> = match (|| -> Result<_, cli_Usage> {
-        Ok({ Some((cli_matches_bytes(spec.clone(), (normalized).as_slice()))?) })
+        Ok({ Some((cli_matches_bytes(spec, (normalized).as_slice()))?) })
     })() {
         Ok(value) => value,
         Err(_) => None,
     };
-    let mut m: cli_Matches = match m_opt.clone() {
-        Some(v) => v.clone(),
+    let mut m: cli_Matches = match m_opt {
+        Some(v) => v,
         None => return format_type_list(),
     };
     let mut customized: bool = 'done: {
@@ -685,7 +685,7 @@ pub fn parse_argv_bytes(mut raw_argv: &[Bytes]) -> Result<Options, Fault> {
         let mut normalized: Vec<Bytes> = normalize_short_eq_bytes(&(raw_argv));
         let mut spec: cli_Spec = cli_spec();
         let mut m: cli_Matches = match (|| -> Result<_, _> {
-            Ok({ (cli_matches_bytes(spec.clone(), (normalized).as_slice()))? })
+            Ok({ (cli_matches_bytes(spec, (normalized).as_slice()))? })
         })() {
             Ok(value) => value,
             Err(u) => return Err(map_cli_usage_bytes(&(raw_argv), &(u))),
@@ -913,7 +913,7 @@ pub fn parse_argv_bytes(mut raw_argv: &[Bytes]) -> Result<Options, Fault> {
                 };
                 let mut os_p: std_path_OsPath = std_path_OsPath_from_bytes(rb);
                 (o.ignore_files).push((os_p).display_safe());
-                (o.raw_ignore_files).push(os_p.clone());
+                (o.raw_ignore_files).push(os_p);
             } else if (f == "file") {
                 let mut rb: &[u8] = match &h.raw {
                     Some(b) => (b).as_slice(),
@@ -924,7 +924,7 @@ pub fn parse_argv_bytes(mut raw_argv: &[Bytes]) -> Result<Options, Fault> {
                 };
                 let mut os_p: std_path_OsPath = std_path_OsPath_from_bytes(rb);
                 (o.pattern_files).push((os_p).display_safe());
-                (o.raw_pattern_files).push(os_p.clone());
+                (o.raw_pattern_files).push(os_p);
             } else if (f == "positionals") {
                 let mut rb: &[u8] = match &h.raw {
                     Some(b) => (b).as_slice(),
@@ -999,15 +999,15 @@ pub fn parse_argv_bytes(mut raw_argv: &[Bytes]) -> Result<Options, Fault> {
                         ))?,
                     );
                 } else if (f == "replace") {
-                    o.replace = Some((val).clone());
+                    o.replace = Some((val));
                 } else if (f == "color") {
                     o.color = (color_value(&(val)))?;
                 } else if (f == "colors") {
                     (apply_color_spec(&mut (o.colors), &(val)))?;
                 } else if (f == "field_match_separator") {
-                    o.field_sep = (val).clone();
+                    o.field_sep = (val);
                 } else if (f == "field_context_separator") {
-                    o.field_context_sep = (val).clone();
+                    o.field_context_sep = (val);
                 } else if (f == "path_separator") {
                     let (sep, bytes): (u8, usize) = unescape_sep(&(val));
                     if (bytes == 0) {
@@ -1025,10 +1025,10 @@ pub fn parse_argv_bytes(mut raw_argv: &[Bytes]) -> Result<Options, Fault> {
                 } else if (f == "hyperlink_format") {
                     o.hyperlink = (hyperlink_value(&(val)))?;
                 } else if (f == "context_separator") {
-                    o.context_separator = Some((val).clone());
+                    o.context_separator = Some((val));
                 } else if (f == "glob") {
                     (validate_glob(&(val)))?;
-                    (glob_raw).push((val).clone());
+                    (glob_raw).push((val));
                     (glob_ci).push(false);
                 } else if (f == "glob_not") {
                     let mut neg: String = if (val).starts_with("!") {
@@ -1041,7 +1041,7 @@ pub fn parse_argv_bytes(mut raw_argv: &[Bytes]) -> Result<Options, Fault> {
                     (glob_ci).push(false);
                 } else if (f == "iglob") {
                     (validate_glob(&(val)))?;
-                    (glob_raw).push((val).clone());
+                    (glob_raw).push((val));
                     (glob_ci).push(true);
                 } else if (f == "type_add") {
                     if !(defs_init) {
@@ -1056,17 +1056,17 @@ pub fn parse_argv_bytes(mut raw_argv: &[Bytes]) -> Result<Options, Fault> {
                     };
                     type_defs_clear(&mut (type_defs), &(val));
                 } else if (f == "want_type") {
-                    (type_ops_name).push((val).clone());
+                    (type_ops_name).push((val));
                     (type_ops_inc).push(true);
                 } else if (f == "type_not") {
-                    (type_ops_name).push((val).clone());
+                    (type_ops_name).push((val));
                     (type_ops_inc).push(false);
                 } else if (f == "encoding") {
                     o.encoding = (parse_encoding_mode(&(val)))?;
                 } else if (f == "engine") {
                     o.engine = (parse_engine_mode(&(val)))?;
                 } else if (f == "regexp") {
-                    (o.patterns).push((val).clone());
+                    (o.patterns).push((val));
                 };
             };
         }
@@ -1097,14 +1097,14 @@ pub fn parse_argv_bytes(mut raw_argv: &[Bytes]) -> Result<Options, Fault> {
         o.before = ((before_val).or(ctx_val)).unwrap_or_else(|| 0);
         o.after = ((after_val).or(ctx_val)).unwrap_or_else(|| 0);
         if let Mode::Files = (o.mode) {
-            o.roots = raw_pos.clone();
+            o.roots = raw_pos;
         } else if (((o.patterns).len() > 0) || ((o.pattern_files).len() > 0)) {
             o.query = if ((o.patterns).len() > 0) {
                 ((o.patterns)[0]).to_owned()
             } else {
                 "".to_owned()
             };
-            o.roots = raw_pos.clone();
+            o.roots = raw_pos;
         } else if ((raw_pos).len() == 0) {
             return Err(usage_err((USAGE_LINE).to_owned()));
         } else {
@@ -1121,8 +1121,8 @@ pub fn parse_argv_bytes(mut raw_argv: &[Bytes]) -> Result<Options, Fault> {
             };
             o.pattern_from_positional = true;
             o.query = (first).to_owned();
-            (o.patterns).push(first.to_owned());
-            o.roots = raw_pos.clone();
+            (o.patterns).push(first);
+            o.roots = raw_pos;
         };
         o.case_mode = case_mode;
         if o.null_data {
@@ -1133,7 +1133,7 @@ pub fn parse_argv_bytes(mut raw_argv: &[Bytes]) -> Result<Options, Fault> {
             o.implicit_root = true;
             (o.roots).push(path_bytes(b"."));
         };
-        o.clone()
+        o
     })
 }
 

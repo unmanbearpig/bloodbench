@@ -13,7 +13,7 @@ pub fn pcre_build_set(mut s: &Set) -> PcreSet {
     PcreSet {
         ascii_lo: ascii.lo,
         ascii_hi: ascii.hi,
-        wide: wide.clone(),
+        wide: wide,
     }
 }
 
@@ -235,7 +235,7 @@ pub fn pcre_lower(
                             if let Part::Look {
                                 kind: kind,
                                 body: body,
-                            } = (((*ast).nodes)[kj].clone())
+                            } = (((*ast).nodes)[kj])
                             {
                                 if let PcreLookKind::PosAhead = (kind) {
                                     let mut f: FollowInfo =
@@ -492,7 +492,7 @@ pub fn pcre_lower(
                             min: rmin,
                             max: rmax,
                             ..
-                        } = (((*ast).nodes)[body].clone())
+                        } = (((*ast).nodes)[body])
                         {
                             if (rmin == 1) && (rmax >= 1) {
                                 ahead_set = pcre_unwrap_sym(
@@ -1054,7 +1054,7 @@ pub fn pcre_compile_ast(
         let mut active_captures: usize = if need_captures { (*p).captures } else { 0 };
         if !(need_captures) && ((*p).captures > 0) {
             for i in 0..(ast.nodes).len() {
-                if let Part::Backref { idx: idx, .. } = ((ast.nodes)[i].clone()) {
+                if let Part::Backref { idx: idx, .. } = ((ast.nodes)[i]) {
                     let mut g: usize = (idx as usize);
                     if (g <= (*p).captures) {
                         (keep_cap)[g] = true;
@@ -1068,7 +1068,7 @@ pub fn pcre_compile_ast(
         let mut cc: PcreCompiler = PcreCompiler {
             ops: Vec::<PcreOp>::new(),
             lit_pool: Vec::<u8>::new(),
-            keep_cap: keep_cap.clone(),
+            keep_cap: keep_cap,
             subs: Vec::<PcreSub>::new(),
             pending: Vec::<PendingSub>::new(),
             loop_slots: 0,
@@ -1274,14 +1274,14 @@ pub fn pcre_compile_ast(
         };
         let mut raw_bytes: bool = (pcre_parser_raw_bytes(&(*p)) || ((ast.raw_graphemes).len() > 0));
         PcreMatcher {
-            ops: cc.ops.clone(),
-            lit_pool: cc.lit_pool.clone(),
-            sets: sets.clone(),
-            subs: cc.subs.clone(),
-            look_arms: look_arms.clone(),
-            folds: folds.clone(),
+            ops: cc.ops,
+            lit_pool: cc.lit_pool,
+            sets: sets,
+            subs: cc.subs,
+            look_arms: look_arms,
+            folds: folds,
             capture_names: pike_clone_names(&((*p).capture_names)),
-            cap_aliases: ast.cap_aliases.clone(),
+            cap_aliases: ast.cap_aliases,
             captures: (*p).captures,
             active_captures: active_captures,
             loop_slots: cc.loop_slots,
@@ -1295,7 +1295,7 @@ pub fn pcre_compile_ast(
             is_linear: is_linear,
             unicode: ((*p).flags.unicode && !(raw_bytes)),
             lit_covers_masks: lit_covers_masks,
-            plan: plan.clone(),
+            plan: plan,
         }
     })
 }

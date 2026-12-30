@@ -413,8 +413,8 @@ pub fn try_build_lit_anchor(mut raw_q: &str, mut fold: bool) -> Option<LitAnchor
     let (ws, wk) = needle_sk_flags(lv);
     Some(LitAnchor {
         kind: kind,
-        lit: lit.clone(),
-        aug: aug.clone(),
+        lit: lit,
+        aug: aug,
         probe: probe,
         fold: fold,
         has_sk: (ws || wk),
@@ -602,7 +602,7 @@ pub fn drive_engine<S: MatchSink>(
                 if non_ascii_req && std_bytes_is_ascii(data) {
                     return Ok(false);
                 };
-                if let Some(la) = (lit_anchor.clone()) {
+                if let Some(la) = (lit_anchor) {
                     if (!(flags.crlf) || (matches!(la.kind, LitAnchorKind::Start)))
                         && ((!(la.fold) || !(la.has_sk)) || !(data_has_ascii_fold_twin(data)))
                     {
@@ -658,7 +658,7 @@ pub fn drive_engine<S: MatchSink>(
                     && (matches!(slice, LineSlice::Tail))
                     && ((hints).len() == 1usize)
                 {
-                    if let Some(am) = (anchored_matcher.clone()) {
+                    if let Some(am) = (anchored_matcher) {
                         drive_regex_prefix_anchored(
                             data,
                             &(matcher),
@@ -800,7 +800,7 @@ pub fn drive_engine<S: MatchSink>(
                             && !(data_has_ascii_fold_twin(data)));
                         if ascii_fast {
                             drive_alternation_plan(data, &(plan), lflags, inner, &mut (*sink));
-                        } else if let Some(td) = (sk_teddy.clone()) {
+                        } else if let Some(td) = (sk_teddy) {
                             drive_sk_teddy(
                                 data,
                                 &(td),
@@ -1014,18 +1014,18 @@ pub fn scan_block_impl(
         sink.crlf = (*opts).crlf;
         let mut merge: bool = (drive_engine(data, &(*e), flags, inner, &mut (sink)))?;
         let mut raw: Scan = Scan {
-            lines: sink.lines.clone(),
+            lines: sink.lines,
             binary: false,
         };
         let mut base: Scan = if merge {
             merge_empty_lines(data, &(raw), inner, (*opts).crlf)
         } else {
-            raw.clone()
+            raw
         };
         if do_invert {
             invert(data, &(base), limit)
         } else {
-            base.clone()
+            base
         }
     })
 }
@@ -1143,7 +1143,7 @@ pub fn merge_empty_line_spans(
             pos += 1;
         }
     };
-    out.clone()
+    out
 }
 
 // apps/bgrep/search.blood:606
@@ -1156,7 +1156,7 @@ pub fn merge_empty_lines(
     let mut out: Vec<LineMatch> = Vec::<LineMatch>::new();
     if budget_spent(limit) {
         return Scan {
-            lines: out.clone(),
+            lines: out,
             binary: false,
         };
     };
@@ -1180,7 +1180,7 @@ pub fn merge_empty_lines(
                 start: at,
                 text_end: te,
                 full_end: full_end,
-                matches: subs.clone(),
+                matches: subs,
             });
             k = (k + 1);
         } else {
@@ -1199,7 +1199,7 @@ pub fn merge_empty_lines(
         number = (number + 1);
     }
     Scan {
-        lines: out.clone(),
+        lines: out,
         binary: false,
     }
 }

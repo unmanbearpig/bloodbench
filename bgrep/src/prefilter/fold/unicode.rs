@@ -214,7 +214,7 @@ pub fn fold_class_members(mut fc: u32, mut folds: &[rx_Fold]) -> Vec<u32> {
         if (fc == 107u32) {
             (out).push(0x212Au32);
         };
-        return out.clone();
+        return out;
     };
     let mut key: usize = (fc as usize);
     for i in 0..folds.len() {
@@ -234,7 +234,7 @@ pub fn fold_class_members(mut fc: u32, mut folds: &[rx_Fold]) -> Vec<u32> {
             };
         };
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/prefilter/fold/unicode.blood:174
@@ -540,10 +540,10 @@ pub fn build_fold_needle(mut needle: &[u8]) -> Option<FoldNeedle> {
         }
     };
     Some(FoldNeedle {
-        scalars: scalars.clone(),
-        ascii: ascii.clone(),
-        exact_val: exact_val.clone(),
-        exact_mask: exact_mask.clone(),
+        scalars: scalars,
+        ascii: ascii,
+        exact_val: exact_val,
+        exact_mask: exact_mask,
         anchor_b0: anchor_b0,
         anchor_b1: anchor_b1,
         anchor_min_off: anchor_min_off,

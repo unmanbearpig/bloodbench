@@ -69,7 +69,7 @@ pub fn pat_escape(
             let mut trimmed: String = if inner_neg {
                 (raw_name)[1..raw_name.len()].to_owned()
             } else {
-                raw_name.to_owned()
+                raw_name
             };
             let mut neq_at: usize = trimmed.len();
             if (trimmed.len() >= 2) {
@@ -93,7 +93,7 @@ pub fn pat_escape(
             let mut prop: String = if (is_at > 0) {
                 (&(name)[is_at..name.len()]).to_owned()
             } else {
-                (name).to_owned()
+                (name)
             };
             let mut neg: bool = (((b == 80) != inner_neg) != (neq_at < trimmed.len()));
             if !((*p).flags.unicode) {

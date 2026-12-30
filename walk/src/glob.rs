@@ -108,13 +108,13 @@ pub fn parse_glob_with_case(mut text: &str, mut case_insensitive: bool) -> Glob 
         Vec::<String>::new()
     };
     Glob {
-        pattern: pattern.to_owned(),
+        pattern: pattern,
         negated: negated,
         dir_only: dir_only,
         anchored: anchored,
         case_insensitive: case_insensitive,
-        brace_pattern: brace_pattern.to_owned(),
-        brace_variants: brace_variants.clone(),
+        brace_pattern: brace_pattern,
+        brace_variants: brace_variants,
     }
 }
 

@@ -2,7 +2,7 @@
 // pkg/regex/engine/parse_tree.blood:8
 pub fn pat_part(mut p: &mut Parser, mut v: Part) -> usize {
     let mut id: usize = ((*p).parts).len();
-    ((*p).parts).push(v.clone());
+    ((*p).parts).push(v);
     id
 }
 
@@ -55,7 +55,7 @@ pub fn pat_set_index_rebuild(mut p: &mut Parser, mut cap: usize) -> () {
         }
         (table)[slot] = (i + 1usize);
     }
-    (*p).set_index = table.clone();
+    (*p).set_index = table;
 }
 
 // pkg/regex/engine/parse_tree.blood:58
@@ -96,7 +96,7 @@ pub fn pat_set(mut p: &mut Parser, mut s: Set) -> Result<usize, Refused> {
                 why: format!("a pattern may name at most {} distinct atoms", max_atoms),
             });
         };
-        ((*p).sets).push(s.clone());
+        ((*p).sets).push(s);
         ((*p).set_hashes).push(h);
         if (cap == 0usize) {
             if ((n + 1usize) >= PAT_SET_INDEX_MIN) {
@@ -115,7 +115,7 @@ pub fn pat_set(mut p: &mut Parser, mut s: Set) -> Result<usize, Refused> {
 // pkg/regex/engine/parse_tree.blood:98
 pub fn pat_symbol(mut p: &mut Parser, mut s: Set, mut from: usize) -> Result<usize, Refused> {
     Ok({
-        let mut id: usize = (pat_set(&mut (*p), s.clone()))?;
+        let mut id: usize = (pat_set(&mut (*p), s))?;
         (pat_checked_part(&mut (*p), Part::Sym { set: id }, from))?
     })
 }
@@ -188,7 +188,7 @@ pub fn pat_alloc_capture(
                 let _ = ((*p).capture_name_set).insert((name).to_owned());
             };
         };
-        ((*p).capture_names).push(name.to_owned());
+        ((*p).capture_names).push(name);
         (*p).captures
     })
 }
@@ -201,7 +201,7 @@ pub fn pat_valid_name(mut name: &str) -> bool {
         let Some(rs) = (lookup_script_chars("Alphabetic")) else {
             return false;
         };
-        alpha = Set { ranges: rs.clone() };
+        alpha = Set { ranges: rs };
         numbers = Set {
             ranges: general_ranges("N"),
         };
@@ -266,7 +266,7 @@ pub fn pat_cap_name(mut p: &mut Parser, mut open: usize) -> Result<String, Refus
             }
             let mut name = (&((*p).text)[start..(*p).at]).to_owned();
             (*p).at = ((*p).at + 1);
-            return Ok(name.to_owned());
+            return Ok(name);
         };
         if !(pat_valid_name(&(&((*p).text)[start..(*p).at]))) {
             return Err(Refused {
@@ -296,7 +296,7 @@ pub fn pat_cap_name(mut p: &mut Parser, mut open: usize) -> Result<String, Refus
             }
         };
         (*p).at = ((*p).at + 1);
-        name.to_owned()
+        name
     })
 }
 
@@ -346,7 +346,7 @@ pub fn pat_tree(
                     (pat_open(&mut (*p), &mut (stack), &mut (frame), &mut (*ast)))?;
                     continue;
                 } else if (b == b')') {
-                    frame = (pat_close(&mut (*p), &mut (stack), frame.clone(), &mut (*ast)))?;
+                    frame = (pat_close(&mut (*p), &mut (stack), frame, &mut (*ast)))?;
                     continue;
                 } else if (*p).pcre_mode
                     && (b == b'\\')
@@ -381,7 +381,7 @@ pub fn pat_tree(
 pub fn pat_push_item(mut frame: &mut Frame, mut item: usize) -> () {
     let mut kids = ((*frame).alts).pop().expect("nonempty buffer");
     (kids).push(item);
-    ((*frame).alts).push(kids.clone());
+    ((*frame).alts).push(kids);
 }
 
 // pkg/regex/engine/parse_tree.blood:272
@@ -394,13 +394,13 @@ pub fn pat_capture_frame(
     Ok({
         let mut stored = (name).to_owned();
         let mut idx: usize = if (*p).pcre_mode {
-            ((pcre_alloc_capture(&mut (*p), &mut (*ast), open, stored.to_owned()))? as usize)
+            ((pcre_alloc_capture(&mut (*p), &mut (*ast), open, stored))? as usize)
         } else {
-            (pat_alloc_capture(&mut (*p), open, stored.to_owned()))?
+            (pat_alloc_capture(&mut (*p), open, stored))?
         };
         let mut frame = pat_frame(open, (*p).flags, FrameKind::Capture { idx: idx });
-        frame.name = name.to_owned();
-        frame.clone()
+        frame.name = name;
+        frame
     })
 }
 
@@ -427,7 +427,7 @@ pub fn pat_open(
             };
             let mut capture = (pat_capture_frame(&mut (*p), &mut (*ast), open, "".to_owned()))?;
             (*stack).push((*frame).clone());
-            (*frame) = capture.clone();
+            (*frame) = capture;
             return Ok(());
         };
         (*p).at = ((*p).at + 1);
@@ -569,9 +569,9 @@ pub fn pat_open(
                 return Ok(());
             };
             let mut name = (pat_cap_name(&mut (*p), open))?;
-            let mut capture = (pat_capture_frame(&mut (*p), &mut (*ast), open, name.to_owned()))?;
+            let mut capture = (pat_capture_frame(&mut (*p), &mut (*ast), open, name))?;
             (*stack).push((*frame).clone());
-            (*frame) = capture.clone();
+            (*frame) = capture;
             return Ok(());
         };
         if (kind == b'P') {
@@ -592,7 +592,7 @@ pub fn pat_open(
                 };
                 let mut name: String = (&((*p).text)[nstart..(*p).at]).to_owned();
                 (*p).at = ((*p).at + 1);
-                let mut nid = (pcre_push_ref(&mut (*p), &mut (*ast), 0, name.to_owned(), open))?;
+                let mut nid = (pcre_push_ref(&mut (*p), &mut (*ast), 0, name, open))?;
                 let mut part = (pat_quantified(&mut (*p), nid, 0, &mut ((*frame).repeat_depth)))?;
                 pat_push_item(&mut (*frame), part);
                 return Ok(());
@@ -613,9 +613,9 @@ pub fn pat_open(
             };
             (*p).at = ((*p).at + 1);
             let mut name = (pat_cap_name(&mut (*p), open))?;
-            let mut capture = (pat_capture_frame(&mut (*p), &mut (*ast), open, name.to_owned()))?;
+            let mut capture = (pat_capture_frame(&mut (*p), &mut (*ast), open, name))?;
             (*stack).push((*frame).clone());
-            (*frame) = capture.clone();
+            (*frame) = capture;
             return Ok(());
         };
         return Err(Refused {
@@ -672,7 +672,7 @@ pub fn pat_close(
                         &mut (*p),
                         Part::Capture {
                             idx: idx,
-                            name: name.to_owned(),
+                            name: name,
                             body: body,
                         },
                         a_2,
@@ -716,7 +716,7 @@ pub fn pat_close(
             parent.sym_unicode = sym_unicode;
         };
         pat_push_item(&mut (parent), part);
-        parent.clone()
+        parent
     })
 }
 
@@ -734,7 +734,7 @@ pub fn pat_checked_part(
                 why: "pattern exceeds the 16384 AST node budget".to_owned(),
             });
         };
-        pat_part(&mut (*p), node.clone())
+        pat_part(&mut (*p), node)
     })
 }
 
@@ -761,7 +761,7 @@ pub fn pat_frame_part(mut p: &mut Parser, mut frame: &mut Frame) -> Result<usize
                 (choices).push(
                     ({
                         let a_2 = (*p).at;
-                        pat_checked_part(&mut (*p), Part::Series { kids: kids.clone() }, a_2)
+                        pat_checked_part(&mut (*p), Part::Series { kids: kids }, a_2)
                     })?,
                 );
             };
@@ -772,13 +772,7 @@ pub fn pat_frame_part(mut p: &mut Parser, mut frame: &mut Frame) -> Result<usize
             (*p).has_choice = true;
             ({
                 let a_2 = (*p).at;
-                pat_checked_part(
-                    &mut (*p),
-                    Part::Choice {
-                        kids: choices.clone(),
-                    },
-                    a_2,
-                )
+                pat_checked_part(&mut (*p), Part::Choice { kids: choices }, a_2)
             })?
         }
     })
@@ -794,7 +788,7 @@ pub fn pat_assert(
     Ok({
         let mut set: usize = 0;
         if pat_single_symbol(&((*p).parts), inner) {
-            match ((*p).parts)[inner].clone() {
+            match ((*p).parts)[inner] {
                 Part::Sym { set: s } => set = s,
                 _ => set = 0,
             };
@@ -817,7 +811,7 @@ pub fn pat_assert(
 
 // pkg/regex/engine/parse_tree.blood:526
 pub fn pat_single_symbol(mut parts: &Vec<Part>, mut i: usize) -> bool {
-    match (*parts)[i].clone() {
+    match (*parts)[i] {
         Part::Sym { set: _ } => true,
         _ => false,
     }
@@ -1059,7 +1053,7 @@ pub fn pat_quantified(
                         max: imax,
                         possessive: false,
                         lazy: ilazy,
-                    } = (((*p).parts)[cur].clone())
+                    } = (((*p).parts)[cur])
                     {
                         if (imin == imax)
                             && (imin != usize::MAX)
@@ -1260,7 +1254,7 @@ pub fn pat_atom(mut p: &mut Parser, mut u: &Unicode) -> Result<usize, Refused> {
         let mut from: usize = (*p).at;
         if (b == 91) {
             let mut s: Set = (pat_class(&mut (*p), &(*u)))?;
-            (pat_symbol(&mut (*p), s.clone(), from))?
+            (pat_symbol(&mut (*p), s, from))?
         } else if (b == 46) {
             (*p).at = ((*p).at + 1);
             let mut s: Set = if (*p).flags.dotall {
@@ -1281,7 +1275,7 @@ pub fn pat_atom(mut p: &mut Parser, mut u: &Unicode) -> Result<usize, Refused> {
                     pat_complement(&(breaks))
                 }
             };
-            (pat_symbol(&mut (*p), s.clone(), from))?
+            (pat_symbol(&mut (*p), s, from))?
         } else if ((b == b'$') || (b == b'^')) {
             (*p).at = ((*p).at + 1);
             let mut anchor: Part = if (*p).flags.multiline {
@@ -1304,7 +1298,7 @@ pub fn pat_atom(mut p: &mut Parser, mut u: &Unicode) -> Result<usize, Refused> {
             } else {
                 Part::AtEnd
             };
-            (pat_checked_part(&mut (*p), anchor.clone(), from))?
+            (pat_checked_part(&mut (*p), anchor, from))?
         } else if (b == b'\\') {
             if (((*p).at + 1) < (*p).text.len()) {
                 let mut nb: u8 = ((*p).text).as_bytes()[((*p).at + 1)];
@@ -1326,7 +1320,7 @@ pub fn pat_atom(mut p: &mut Parser, mut u: &Unicode) -> Result<usize, Refused> {
                             why: "the pinned Unicode rows name no scalar for this class".to_owned(),
                         });
                     };
-                    let mut id: usize = (pat_set(&mut (*p), ws.clone()))?;
+                    let mut id: usize = (pat_set(&mut (*p), ws))?;
                     let mut kind: WordBoundKind = if (nb == 98) {
                         WordBoundKind::Boundary
                     } else if (nb == 66) {
@@ -1373,7 +1367,7 @@ pub fn pat_atom(mut p: &mut Parser, mut u: &Unicode) -> Result<usize, Refused> {
                 };
             };
             let mut item: ClassItem = (pat_escape(&mut (*p), &(*u), true))?;
-            (pat_symbol(&mut (*p), item.set.clone(), from))?
+            (pat_symbol(&mut (*p), item.set, from))?
         } else if (((b == 42) || (b == 43)) || (b == 63)) {
             return Err(Refused {
                 from: from,
@@ -1404,7 +1398,7 @@ pub fn pat_atom(mut p: &mut Parser, mut u: &Unicode) -> Result<usize, Refused> {
                 pat_note_nul(&mut (*p), from, c);
             };
             let mut s: Set = (pat_folded(&mut (*p), &(pat_one(c)), &(*u)))?;
-            (pat_symbol(&mut (*p), s.clone(), from))?
+            (pat_symbol(&mut (*p), s, from))?
         }
     })
 }
@@ -1459,9 +1453,7 @@ pub fn pat_posix(mut name: &str) -> Set {
         (out).push(Chars { lo: 65, hi: 71 });
         (out).push(Chars { lo: 97, hi: 103 });
     };
-    Set {
-        ranges: out.clone(),
-    }
+    Set { ranges: out }
 }
 
 // pkg/regex/engine/parse_tree.blood:896
@@ -1599,8 +1591,8 @@ pub fn pat_try_posix(mut p: &mut Parser, mut u: &Unicode) -> Result<Option<Set>,
                 pat_complement_to(&(folded), 128)
             }
         } else {
-            folded.clone()
+            folded
         };
-        Some(res.clone())
+        Some(res)
     })
 }

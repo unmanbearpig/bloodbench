@@ -160,8 +160,8 @@ pub fn finish_late_nul(
             Ok(value) => value,
             Err(Errno { .. }) => None,
         };
-        let mut map: std_ReadMap = match mapped.clone() {
-            Some(m) => m.clone(),
+        let mut map: std_ReadMap = match mapped {
+            Some(m) => m,
             None => return Ok(None),
         };
         defer!({
@@ -233,8 +233,8 @@ pub fn open_late_nul_map(
         Ok(value) => value,
         Err(Errno { .. }) => None,
     };
-    let mut map: std_ReadMap = match mapped.clone() {
-        Some(m) => m.clone(),
+    let mut map: std_ReadMap = match mapped {
+        Some(m) => m,
         None => return None,
     };
     let mut ok: bool = {
@@ -246,10 +246,10 @@ pub fn open_late_nul_map(
             )))
     };
     if !(ok) {
-        let _ = std_ReadMap_close(map.clone());
+        let _ = std_ReadMap_close(map);
         return None;
     };
-    Some(map.clone())
+    Some(map)
 }
 
 // apps/bgrep/file.blood:176
@@ -2016,7 +2016,7 @@ pub fn search_file(
             (*scratch) = Vec::<u8>::with_capacity(READ_BLOCK);
         };
         let mut load: Load = read_lean(path, &mut (*scratch), read_policy(&(*opts)));
-        match load.clone() {
+        match load {
             Load::Binary {
                 at: at,
                 stream: stream,
@@ -2203,7 +2203,7 @@ pub fn search_file(
                     path,
                     &(*opts),
                     &(*e),
-                    fd.clone(),
+                    fd,
                     size,
                     origin,
                     &mut (*scratch),
@@ -2310,15 +2310,14 @@ pub fn search_stdin(
                 };
                 return Ok(hit);
             };
-            let mut bytes: Bytes = (*scratch).clone();
-            (*scratch) = Vec::<u8>::new();
+            let mut bytes: Bytes = std::mem::take(&mut (*scratch));
             return Ok((search_compressed_stdin(
                 path,
                 &(*opts),
                 &(*e),
                 color,
                 shape,
-                bytes.clone(),
+                bytes,
                 &((head).as_slice()),
                 &mut (*sink),
                 &mut (*ctx),

@@ -713,7 +713,7 @@ pub fn dir_sig_anchor(mut root_path: &[u8], mut cwd: &[u8]) -> Option<Bytes> {
             (j).push(b'/');
         };
         (j).extend_from_slice(root_path);
-        j.clone()
+        j
     };
     if !(((joined).as_slice()).is_valid_utf8()) {
         return None;
@@ -740,7 +740,7 @@ pub fn compute_dir_filter_sig(
         Vec::<u8>::new()
     } else {
         match cwd_path_bytes() {
-            Some(c) => c.clone(),
+            Some(c) => c,
             None => return (false, 0usize),
         }
     };
@@ -817,7 +817,7 @@ pub fn compute_dir_filter_sig_at(
     if !(mix_dir_ignore_files(&mut (sig), &((anchor).as_slice()), before)) {
         return (false, 0usize);
     };
-    let mut cur: Bytes = anchor.clone();
+    let mut cur: Bytes = anchor;
     for _step in 0..256 {
         match parent_path_bytes(&((cur).as_slice())) {
             None => break,
@@ -825,7 +825,7 @@ pub fn compute_dir_filter_sig_at(
                 if (((p).len() == 0) || std_bytes_eq(&((p).as_slice()), &((cur).as_slice()))) {
                     break;
                 };
-                cur = p.clone();
+                cur = p;
                 let mut ok: bool = if (*opts).no_ignore_parent {
                     mix_git_dir(&mut (sig), &((cur).as_slice()), before)
                 } else {
@@ -1013,7 +1013,7 @@ pub fn load_generation_mmap(mut c: &mut FragmentCache) -> Result<std_ReadMap, Er
         if !(ok) {
             let mut _closed: bool = match (|| -> Result<_, Errno> {
                 Ok({
-                    (std_ReadMap_close(map.clone()))?;
+                    (std_ReadMap_close(map))?;
                     true
                 })
             })() {
@@ -1022,7 +1022,7 @@ pub fn load_generation_mmap(mut c: &mut FragmentCache) -> Result<std_ReadMap, Er
             };
             return Ok(std_ReadMap_empty());
         };
-        map.clone()
+        map
     })
 }
 
@@ -1080,7 +1080,7 @@ pub fn open_fragments(mut opts: &Options, mut e: &Engine) -> (Option<FragmentCac
     let mut before = (((now as usize) / 1_000_000_000) * 1_000_000_000);
     let (dir_snap_ok, dir_filter_sig) = compute_dir_filter_sig(&(*opts), root_path, before);
     let mut cache = FragmentCache {
-        path: path.to_owned(),
+        path: path,
         root: root,
         plan: plan,
         before: before,
@@ -1113,5 +1113,5 @@ pub fn open_fragments(mut opts: &Options, mut e: &Engine) -> (Option<FragmentCac
         prune_cache_dir(&(dir), &(cache.path));
     };
     resolve_plan_slots(&mut (cache));
-    (Some(cache.clone()), map.clone())
+    (Some(cache), map)
 }

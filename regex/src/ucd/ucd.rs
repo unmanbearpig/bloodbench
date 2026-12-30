@@ -103,7 +103,7 @@ pub fn folds(mut s: &[u8]) -> Result<Vec<Fold>, Malformed> {
                 });
             };
         }
-        folds.clone()
+        folds
     })
 }
 
@@ -158,7 +158,7 @@ pub fn ranges(mut s: &[u8]) -> Result<Vec<Range>, Malformed> {
                 property: property.to_owned(),
             });
         }
-        rows.clone()
+        rows
     })
 }
 
@@ -225,7 +225,7 @@ pub fn ucd_decode_ranges(mut s: &str) -> Vec<Chars> {
         });
         prev = (hi + 1);
     }
-    out.clone()
+    out
 }
 
 // pkg/regex/ucd/ucd.blood:170
@@ -326,7 +326,7 @@ pub fn simple_folds() -> Vec<Fold> {
         }
         prev = p0;
     }
-    out.clone()
+    out
 }
 
 // pkg/regex/ucd/ucd.blood:249
@@ -477,7 +477,7 @@ pub fn general_ranges(mut name: &str) -> Vec<Chars> {
     let mut mask: usize = ucd_gc_mask(&(name));
     let mut out: Vec<Chars> = Vec::<Chars>::new();
     if (mask == 0) {
-        return out.clone();
+        return out;
     };
     let mut want_cn: bool = ((mask & (1usize << 29)) != 0);
     let mut at: usize = 0;
@@ -500,7 +500,7 @@ pub fn general_ranges(mut name: &str) -> Vec<Chars> {
     if want_cn && (prev < 1114112) {
         ucd_push_range(&mut (out), prev, 1114112);
     };
-    out.clone()
+    out
 }
 
 // pkg/regex/ucd/ucd.blood:334
@@ -913,14 +913,14 @@ pub fn decode_gc() -> Vec<usize> {
         (out).push(((lo | (hi << 21)) | (cid << 42)));
         prev = hi;
     }
-    out.clone()
+    out
 }
 
 // pkg/regex/ucd/ucd.blood:484
 pub fn general_ranges_from(mut table: &[usize], mut mask: usize) -> Vec<Chars> {
     let mut out: Vec<Chars> = Vec::<Chars>::new();
     if (mask == 0) {
-        return out.clone();
+        return out;
     };
     let mut want_cn: bool = ((mask & (1usize << 29)) != 0);
     let mut cp_mask: usize = ((1usize << 21) - 1);
@@ -941,5 +941,5 @@ pub fn general_ranges_from(mut table: &[usize], mut mask: usize) -> Vec<Chars> {
     if want_cn && (prev < 1114112) {
         ucd_push_range(&mut (out), prev, 1114112);
     };
-    out.clone()
+    out
 }

@@ -111,7 +111,7 @@ pub fn pcre_replay_from(
                         (body.len() + 1)
                     };
                     if matched {
-                        return Some(cv.clone());
+                        return Some(cv);
                     };
                 } else {
                     let mut matched: bool = ((sp0.lo == sm.start) && (hi == sm.end));
@@ -125,7 +125,7 @@ pub fn pcre_replay_from(
                         (*cur).pos = (body.len() + 1);
                     };
                     if matched {
-                        return Some(cv.clone());
+                        return Some(cv);
                     };
                 };
             }
@@ -144,11 +144,11 @@ pub fn pcre_captures_for_span(
     if !(rx_PcreMatcher_has_reset_start(&(*m))) {
         let mut direct: Option<Vec<Option<rx_Span>>> =
             rx_PcreMatcher_captures_at(&(*m), body, sm.start);
-        if let Some(cv) = (direct.clone()) {
+        if let Some(cv) = (direct) {
             if ((cv).len() > 0) {
                 if let Some(sp0) = ((cv)[0]) {
                     if (sp0.lo == sm.start) && (sp0.hi == sm.end) {
-                        return Some(cv.clone());
+                        return Some(cv);
                     };
                 };
             };
@@ -163,7 +163,7 @@ pub fn pcre_captures_for_span(
         };
     };
     match pcre_replay_from(&(*m), body, sm, &mut (*cur)) {
-        Some(cv) => return Some(cv.clone()),
+        Some(cv) => return Some(cv),
         None => (),
     };
     if !(from_zero) {
@@ -564,7 +564,7 @@ pub fn replace_line_with_spans(
     if (at < body.len()) {
         (plain).extend_from_slice(&(&(body)[at..body.len()]));
     };
-    (plain.clone(), rep_subs.clone())
+    (plain, rep_subs)
 }
 
 // apps/bgrep/output/body.blood:371

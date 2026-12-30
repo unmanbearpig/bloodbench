@@ -620,9 +620,9 @@ pub fn read_lean_in_dir(
         Ok(value) => value,
         Err(Errno { code: code }) => Err(code),
     };
-    match opened.clone() {
+    match opened {
         Err(code) => Load::Failed { code: code },
-        Ok(fd) => read_lean_fd64(fd.clone(), &mut (*into), policy, WALKED_WHOLE_MAX),
+        Ok(fd) => read_lean_fd64(fd, &mut (*into), policy, WALKED_WHOLE_MAX),
     }
 }
 
@@ -639,9 +639,9 @@ pub fn read_lean_step(
             Ok(value) => value,
             Err(Errno { code: code }) => Err(code),
         };
-    match opened.clone() {
+    match opened {
         Err(code) => Load::Failed { code: code },
-        Ok(fd) => read_lean_fd(fd.clone(), &mut (*into), head_step, HUGE, policy),
+        Ok(fd) => read_lean_fd(fd, &mut (*into), head_step, HUGE, policy),
     }
 }
 
@@ -791,12 +791,12 @@ pub fn finish_read_transcoded_fd(
     match failed {
         Some(code) => {
             (*into).clear();
-            std_os_close_quiet(fd.clone());
+            std_os_close_quiet(fd);
             Load::Failed { code: code }
         }
         None => match binary_at {
             Some(at) => {
-                std_os_close_quiet(fd.clone());
+                std_os_close_quiet(fd);
                 Load::Binary {
                     at: at,
                     stream: binary_stream,
@@ -805,12 +805,12 @@ pub fn finish_read_transcoded_fd(
             None => {
                 if is_huge {
                     Load::HugeBom {
-                        fd: fd.clone(),
+                        fd: fd,
                         size: 0,
                         tc: (*tc),
                     }
                 } else {
-                    std_os_close_quiet(fd.clone());
+                    std_os_close_quiet(fd);
                     Load::Whole
                 }
             }
@@ -872,7 +872,7 @@ pub fn read_lean_fd64(
     } else {
         (*into).clear();
     };
-    read_lean_fd(fd.clone(), &mut (*into), READ_BLOCK, whole_max, policy)
+    read_lean_fd(fd, &mut (*into), READ_BLOCK, whole_max, policy)
 }
 
 // apps/bgrep/file/read.blood:583
@@ -886,7 +886,7 @@ pub fn read_lean_fd_from_head(
     mut policy: ReadPolicy,
 ) -> Load {
     read_lean_fd_body(
-        fd.clone(),
+        fd,
         &mut (*into),
         true,
         init_cap,
@@ -936,11 +936,11 @@ pub fn read_lean_fd(
     };
     if let Some(code) = (head_err) {
         (*into).clear();
-        std_os_close_quiet(fd.clone());
+        std_os_close_quiet(fd);
         return Load::Failed { code: code };
     };
     read_lean_fd_body(
-        fd.clone(),
+        fd,
         &mut (*into),
         fast64,
         init_cap,
@@ -1129,14 +1129,11 @@ pub fn read_lean_fd_body(
     if (matches!(failed, None)) && Transcoder_needs_decode(tc) {
         let (is_reg, known) = stat_reg_cached(&(fd), &mut (stat_cached));
         if !(is_reg) {
-            (*into) = raw_enc.clone();
-            return Load::Huge {
-                fd: fd.clone(),
-                size: 0,
-            };
+            (*into) = raw_enc;
+            return Load::Huge { fd: fd, size: 0 };
         };
         return finish_read_transcoded_fd(
-            fd.clone(),
+            fd,
             &mut (tc),
             bom_skip,
             known,
@@ -1157,18 +1154,15 @@ pub fn read_lean_fd_body(
                 if !((stat_reg_cached(&(fd), &mut (stat_cached))).0) {
                     if let BomKind::Utf8 = (tc.bom) {
                         Load::HugeBom {
-                            fd: fd.clone(),
+                            fd: fd,
                             size: 0,
                             tc: tc,
                         }
                     } else {
-                        Load::Huge {
-                            fd: fd.clone(),
-                            size: 0,
-                        }
+                        Load::Huge { fd: fd, size: 0 }
                     }
                 } else {
-                    std_os_close_quiet(fd.clone());
+                    std_os_close_quiet(fd);
                     Load::Binary {
                         at: at,
                         stream: (at >= READ_BLOCK),
@@ -1194,12 +1188,12 @@ pub fn read_lean_fd_body(
                         }
                     } else {
                         Load::Huge {
-                            fd: fd.clone(),
+                            fd: fd,
                             size: raw_sz,
                         }
                     }
                 } else {
-                    std_os_close_quiet(fd.clone());
+                    std_os_close_quiet(fd);
                     Load::Whole
                 }
             }

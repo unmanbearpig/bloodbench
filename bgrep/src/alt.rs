@@ -254,15 +254,15 @@ pub fn AltPlan_build(mut needles: &Vec<Vec<u8>>, mut fold: bool) -> AltPlan {
         needles: (*needles).clone(),
         fold: fold,
         min_len: min_len,
-        slot: slot.clone(),
-        set: set.clone(),
-        by_first_off: by_first_off.clone(),
-        by_first_idx: by_first_idx.clone(),
+        slot: slot,
+        set: set,
+        by_first_off: by_first_off,
+        by_first_idx: by_first_idx,
         common_pair: common_pair,
         small_pair: small_pair,
         small_quad: small_quad,
-        teddy: teddy.clone(),
-        wide: wide.clone(),
+        teddy: teddy,
+        wide: wide,
         set_range: set_range,
         set_range_alt: set_range_alt,
         pair_set: pair_set,
@@ -346,11 +346,11 @@ pub fn alt_next_dispatch(
     mut mode: &mut u8,
     mut fp_streak: &mut usize,
 ) -> Option<Submatch> {
-    if let Some(_) = ((*plan).wide.clone()) {
+    if let Some(_) = ((*plan).wide.as_ref()) {
         return alt_next_wide(data, p, &(*plan), word);
     };
     if ((*mode) != 3u8)
-        && let Some(cp) = (*plan).common_pair.clone()
+        && let Some(cp) = (*plan).common_pair
     {
         return alt_next_common_pair(data, p, cp, &(*plan), word, &mut (*mode), &mut (*fp_streak));
     };
@@ -360,7 +360,7 @@ pub fn alt_next_dispatch(
     if let Some(sq) = ((*plan).small_quad) {
         return alt_next_quad_exact(data, p, sq, &(*plan), word);
     };
-    if let Some(td) = ((*plan).teddy.clone()) {
+    if let Some(td) = ((*plan).teddy.as_ref()) {
         return alt_next_teddy(data, p, &(td), &(*plan), word);
     };
     if ((*mode) == 0u8) {
@@ -483,13 +483,13 @@ pub fn drive_alternation_plan<S: MatchSink>(
         return ();
     };
     if !(flags.fold)
-        && let Some(sq) = (*plan).small_quad.clone()
+        && let Some(sq) = (*plan).small_quad
     {
         drive_small_quad(data, sq, &(*plan), flags, limit, &mut (*sink));
         return ();
     };
     if !((*plan).each) && (matches!((*plan).small_pair, None)) {
-        if let Some(_ac) = ((*plan).wide.clone()) {
+        if let Some(_ac) = ((*plan).wide.as_ref()) {
             let mut p: usize = 0;
             while (p < data.len()) {
                 match alt_next_wide(data, p, &(*plan), flags.word) {
@@ -508,7 +508,7 @@ pub fn drive_alternation_plan<S: MatchSink>(
             }
             return ();
         };
-        if let Some(td) = ((*plan).teddy.clone()) {
+        if let Some(td) = ((*plan).teddy.as_ref()) {
             let mut p: usize = 0;
             if !(flags.word) {
                 while (p < data.len()) {

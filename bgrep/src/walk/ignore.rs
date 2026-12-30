@@ -81,7 +81,7 @@ pub fn clone_dev_inos(mut anc: &[DevIno]) -> Vec<DevIno> {
     for a in (anc).iter().cloned() {
         (out).push(a);
     }
-    out.clone()
+    out
 }
 
 // apps/bgrep/walk/ignore.blood:50
@@ -169,12 +169,12 @@ pub fn build_root_ignore_scoped(
         &mut (*errors),
     );
     if !((*opts).no_ignore_parent) {
-        return full.clone();
+        return full;
     };
     walk_RootIgnore {
         root: walk_Ignore_empty(),
-        global: full.global.clone(),
-        custom: full.custom.clone(),
+        global: full.global,
+        custom: full.custom,
         in_repo: full.in_repo,
         custom_on: full.custom_on,
         custom_fold: full.custom_fold,
@@ -192,7 +192,7 @@ pub fn root_dir_ignore(
 ) -> walk_DirIgnore {
     let mut dig: walk_DirIgnore = walk_DirIgnore_root(in_repo);
     if ((*opts).no_ignore || !((*opts).no_ignore_parent)) {
-        return dig.clone();
+        return dig;
     };
     let _ = walk_DirIgnore_extend_in_dir_options(
         &mut (dig),
@@ -204,7 +204,7 @@ pub fn root_dir_ignore(
         ignore_opts(&(*opts)),
         &mut (*errors),
     );
-    dig.clone()
+    dig
 }
 
 // apps/bgrep/walk/ignore.blood:131
@@ -320,7 +320,7 @@ pub fn load_custom_ignore_files(
             Ok(value) => value,
             Err(Errno { code: code }) => Err(code),
         };
-        match res.clone() {
+        match res {
             Ok(Some(data)) => walk_RootIgnore_add_custom_ignore_bytes(
                 &mut (*root_ig),
                 (root_prefix).as_bytes(),
@@ -367,14 +367,14 @@ pub fn make_cstr_bytes(mut s: &[u8]) -> Bytes {
     let mut out: Bytes = Vec::<u8>::with_capacity((s.len() + 1usize));
     (out).extend_from_slice(s);
     (out).push(0u8);
-    out.clone()
+    out
 }
 
 // apps/bgrep/walk/ignore.blood:222
 pub fn path_bytes(mut b: &[u8]) -> Bytes {
     let mut out: Bytes = Vec::<u8>::with_capacity(b.len());
     (out).extend_from_slice(b);
-    out.clone()
+    out
 }
 
 // apps/bgrep/walk/ignore.blood:229
@@ -442,7 +442,7 @@ pub fn join_rel_bytes_in(
         (out).push(path_sep_for(flavor));
     };
     (out).extend_from_slice(leaf);
-    out.clone()
+    out
 }
 
 // apps/bgrep/walk/ignore.blood:268
@@ -480,7 +480,7 @@ pub fn join_root_rel_bytes_in(
         (out).push(path_sep_for(flavor));
     };
     (out).extend_from_slice(rel);
-    out.clone()
+    out
 }
 
 // apps/bgrep/walk/ignore.blood:287
@@ -518,7 +518,7 @@ pub fn make_shown_prefix_bytes_in(
     let mut out: Bytes = Vec::<u8>::with_capacity((root.len() + 1));
     (out).extend_from_slice(root);
     (out).push(path_sep_for(flavor));
-    out.clone()
+    out
 }
 
 // apps/bgrep/walk/ignore.blood:306
@@ -553,7 +553,7 @@ pub fn format_shown_leaf_bytes_in(
         };
     };
     (out).extend_from_slice(leaf);
-    out.clone()
+    out
 }
 
 // apps/bgrep/walk/ignore.blood:327
@@ -849,7 +849,7 @@ pub fn glob_prefix_with_cwd_in(
                         };
                     };
                 };
-                return (s).to_owned();
+                return (s);
             };
             let mut lo: usize = 0;
             while ((lo + 2) <= (*shown_prefix).len())
@@ -1306,9 +1306,9 @@ pub fn open_bytes(mut path: &[u8], mut flags: i32) -> Result<std_os_Fd, Errno> {
             Ok(value) => value,
             Err(Errno { code: code }) => Err(code),
         };
-        let _: i32 = std_os_DirFd_into_raw(cwd.clone());
-        match res.clone() {
-            Ok(fd) => fd.clone(),
+        let _: i32 = std_os_DirFd_into_raw(cwd);
+        match res {
+            Ok(fd) => fd,
             Err(code) => return Err(Errno { code: code }),
         }
     })
@@ -1333,8 +1333,8 @@ pub fn stat_at_bytes(mut path: &[u8], mut flags: i32) -> Result<std_sys_CStat, E
                 Ok(value) => value,
                 Err(Errno { code: code }) => Err(code),
             };
-        let _: i32 = std_os_DirFd_into_raw(cwd.clone());
-        match res.clone() {
+        let _: i32 = std_os_DirFd_into_raw(cwd);
+        match res {
             Ok(s) => s,
             Err(code) => return Err(Errno { code: code }),
         }

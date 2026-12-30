@@ -84,7 +84,7 @@ pub fn scan_invert_byte_avx2(
     mut limit: Option<usize>,
     mut out_in: Bytes,
 ) -> (HumanHit, Bytes) {
-    let mut out: Bytes = out_in.clone();
+    let mut out: Bytes = out_in;
     let mut plain_bulk: bool = (!(show_path) && !(show_line));
     let mut has_limit: bool = matches!(limit, Some(_));
     let mut lim_n: usize = match limit {
@@ -155,7 +155,7 @@ pub fn scan_invert_byte_avx2(
                             number: (line_no + 1),
                             matches: 0usize,
                         },
-                        out.clone(),
+                        out,
                     );
                 };
             } else if in_run {
@@ -208,7 +208,7 @@ pub fn scan_invert_byte_avx2(
                             number: (line_no + 1),
                             matches: 0usize,
                         },
-                        out.clone(),
+                        out,
                     );
                 };
             } else if in_run {
@@ -260,7 +260,7 @@ pub fn scan_invert_byte_avx2(
             number: line_no,
             matches: 0usize,
         },
-        out.clone(),
+        out,
     )
 }
 
@@ -512,7 +512,7 @@ pub fn display_path(mut path: &[u8], mut show: bool) -> Bytes {
     };
     let mut out: Bytes = Vec::<u8>::with_capacity(path.len());
     (out).extend_from_slice(path);
-    out.clone()
+    out
 }
 
 // apps/bgrep/search/human.blood:365
@@ -537,8 +537,7 @@ pub fn scan_invert_human_block(
         if !((*opts).trim)
             && let Some(pair) = (single_byte_invert_pair(&(*e), (*opts).word))
         {
-            let mut taken: Bytes = (*out).clone();
-            (*out) = Vec::<u8>::new();
+            let mut taken: Bytes = std::mem::take(&mut (*out));
             let (hit, ret_out) = scan_invert_byte_avx2(
                 data,
                 pair.0,
@@ -549,9 +548,9 @@ pub fn scan_invert_human_block(
                 (*opts).line_number,
                 first_line,
                 limit,
-                taken.clone(),
+                taken,
             );
-            (*out) = ret_out.clone();
+            (*out) = ret_out;
             return Ok(hit);
         };
         let mut flags: MatchFlags = MatchFlags {
@@ -563,10 +562,9 @@ pub fn scan_invert_human_block(
             pike_spans: false,
             anchor_hit: usize::MAX,
         };
-        let mut taken: Bytes = (*out).clone();
-        (*out) = Vec::<u8>::new();
+        let mut taken: Bytes = std::mem::take(&mut (*out));
         let mut isink: InvertHumanSink = InvertHumanSink {
-            out: taken.clone(),
+            out: taken,
             path: display_path(path, (*opts).with_filename),
             sep: display_sep(
                 &((*opts).field_sep),
@@ -592,8 +590,8 @@ pub fn scan_invert_human_block(
             Err(Errno { code: code }) => code,
         };
         if (err_code != 0) {
-            let mut ret_out: Bytes = isink.out.clone();
-            (*out) = ret_out.clone();
+            let mut ret_out: Bytes = isink.out;
+            (*out) = ret_out;
             return Err(Errno { code: err_code });
         };
         if !(isink.stopped) && (isink.cursor < data.len()) {
@@ -615,8 +613,8 @@ pub fn scan_invert_human_block(
             number: isink.number,
             matches: 0usize,
         };
-        let mut ret_out: Bytes = isink.out.clone();
-        (*out) = ret_out.clone();
+        let mut ret_out: Bytes = isink.out;
+        (*out) = ret_out;
         hit
     })
 }
@@ -641,11 +639,11 @@ pub fn scan_human_block(
                     number: first_line,
                     matches: 0usize,
                 },
-                out.clone(),
+                out,
             ));
         };
         if (*opts).invert {
-            let mut inv_out: Bytes = out.clone();
+            let mut inv_out: Bytes = out;
             let mut hit: HumanHit = (scan_invert_human_block(
                 data,
                 path,
@@ -655,7 +653,7 @@ pub fn scan_human_block(
                 limit,
                 &mut (inv_out),
             ))?;
-            return Ok((hit, inv_out.clone()));
+            return Ok((hit, inv_out));
         };
         let mut flags: MatchFlags = MatchFlags {
             fold: (*opts).ignore_case,
@@ -678,10 +676,10 @@ pub fn scan_human_block(
             Vec::<u8>::new()
         };
         let mut hs: HumanSink = HumanSink {
-            out: out.clone(),
+            out: out,
             path: display_path(path, (*opts).with_filename),
             sep_byte: sep_byte,
-            sep: sep_buf.clone(),
+            sep: sep_buf,
             show_path: (*opts).with_filename,
             show_line: (*opts).line_number,
             trim: (*opts).trim,
@@ -699,7 +697,7 @@ pub fn scan_human_block(
             number: hs.number,
             matches: 0usize,
         };
-        (hit, hs.out.clone())
+        (hit, hs.out)
     })
 }
 
@@ -735,15 +733,13 @@ pub fn scan_only_match_block_reuse(
         } else {
             Vec::<u8>::new()
         };
-        let mut taken_out: Bytes = (*out).clone();
-        (*out) = Vec::<u8>::new();
-        let mut taken_path: Bytes = (*path_buf).clone();
-        (*path_buf) = Vec::<u8>::new();
+        let mut taken_out: Bytes = std::mem::take(&mut (*out));
+        let mut taken_path: Bytes = std::mem::take(&mut (*path_buf));
         let mut oms: OnlyMatchSink = OnlyMatchSink {
-            out: taken_out.clone(),
-            path: taken_path.clone(),
+            out: taken_out,
+            path: taken_path,
             sep_byte: sep_byte,
-            sep: sep.clone(),
+            sep: sep,
             show_path: (*opts).with_filename,
             show_line: (*opts).line_number,
             counted_at: 0,
@@ -773,12 +769,12 @@ pub fn scan_only_match_block_reuse(
             number: oms.number,
             matches: oms.matches,
         };
-        let mut ro: Bytes = oms.out.clone();
-        let mut rp: Bytes = oms.path.clone();
+        let mut ro: Bytes = oms.out;
+        let mut rp: Bytes = oms.path;
         (rp).truncate(orig_len);
-        (*out) = ro.clone();
-        (*path_buf) = rp.clone();
-        match res.clone() {
+        (*out) = ro;
+        (*path_buf) = rp;
+        match res {
             Ok(_) => hit,
             Err(code) => return Err(Errno { code: code }),
         }
@@ -848,15 +844,13 @@ pub fn scan_human_block_reuse(
         } else {
             Vec::<u8>::new()
         };
-        let mut taken_out: Bytes = (*out).clone();
-        (*out) = Vec::<u8>::new();
-        let mut taken_path: Bytes = (*path_buf).clone();
-        (*path_buf) = Vec::<u8>::new();
+        let mut taken_out: Bytes = std::mem::take(&mut (*out));
+        let mut taken_path: Bytes = std::mem::take(&mut (*path_buf));
         let mut hs: HumanSink = HumanSink {
-            out: taken_out.clone(),
-            path: taken_path.clone(),
+            out: taken_out,
+            path: taken_path,
             sep_byte: sep_byte,
-            sep: sep_buf.clone(),
+            sep: sep_buf,
             show_path: (*opts).with_filename,
             show_line: (*opts).line_number,
             trim: (*opts).trim,
@@ -882,12 +876,12 @@ pub fn scan_human_block_reuse(
             number: hs.number,
             matches: 0usize,
         };
-        let mut ret_out: Bytes = hs.out.clone();
-        let mut ret_path: Bytes = hs.path.clone();
+        let mut ret_out: Bytes = hs.out;
+        let mut ret_path: Bytes = hs.path;
         (ret_path).truncate(orig_path_len);
-        (*out) = ret_out.clone();
-        (*path_buf) = ret_path.clone();
-        match drive_res.clone() {
+        (*out) = ret_out;
+        (*path_buf) = ret_path;
+        match drive_res {
             Ok(_) => hit,
             Err(code) => return Err(Errno { code: code }),
         }
@@ -899,7 +893,7 @@ pub fn invert(mut data: &[u8], mut found: &Scan, mut limit: Option<usize>) -> Sc
     let mut out: Vec<LineMatch> = Vec::<LineMatch>::new();
     if budget_spent(limit) {
         return Scan {
-            lines: out.clone(),
+            lines: out,
             binary: false,
         };
     };
@@ -930,7 +924,7 @@ pub fn invert(mut data: &[u8], mut found: &Scan, mut limit: Option<usize>) -> Sc
         number = (number + 1);
     }
     Scan {
-        lines: out.clone(),
+        lines: out,
         binary: false,
     }
 }

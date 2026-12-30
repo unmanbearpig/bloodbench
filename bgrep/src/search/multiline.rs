@@ -830,7 +830,7 @@ pub fn collect_multiline_spans(
             limit: None,
         };
         (scan_multiline_core(data, &(*opts), &(*e), cfg, &mut (sum), &mut (out)))?;
-        out.clone()
+        out
     })
 }
 
@@ -872,7 +872,7 @@ pub fn record_spans(
                     });
                 }
             }
-            return Ok(out.clone());
+            return Ok(out);
         };
         let mut spans: Vec<MSpan> = (collect_multiline_spans(rec, &(*opts), &(*e)))?;
         if !(want) {
@@ -889,7 +889,7 @@ pub fn record_spans(
                 end: ((spans)[k]).end,
             });
         }
-        out.clone()
+        out
     })
 }
 
@@ -925,7 +925,7 @@ pub fn scan_records_pos(
         let mut lines: Vec<LineMatch> = Vec::<LineMatch>::new();
         if (data.len() == 0) {
             return Ok(Scan {
-                lines: lines.clone(),
+                lines: lines,
                 binary: false,
             });
         };
@@ -945,14 +945,14 @@ pub fn scan_records_pos(
                 let mut kept: Vec<Submatch> = if do_invert {
                     Vec::<Submatch>::new()
                 } else {
-                    subs.clone()
+                    subs
                 };
                 (lines).push(LineMatch {
                     number: number,
                     start: at,
                     text_end: end,
                     full_end: full_end,
-                    matches: kept.clone(),
+                    matches: kept,
                 });
                 if reached_limit((lines).len(), limit) {
                     break;
@@ -965,7 +965,7 @@ pub fn scan_records_pos(
             number = (number + 1);
         }
         Scan {
-            lines: lines.clone(),
+            lines: lines,
             binary: false,
         }
     })
@@ -1073,7 +1073,7 @@ pub fn build_multi_scan(
                     full_end: le,
                     first_line: cur_line,
                     line_count: lc,
-                    subs: subs.clone(),
+                    subs: subs,
                 });
                 total_lines += lc;
             };
@@ -1096,7 +1096,7 @@ pub fn build_multi_scan(
         { false }
     };
     MultiScan {
-        blocks: blocks.clone(),
+        blocks: blocks,
         c_steps: c_steps,
         total_lines: total_lines,
         total_matches: total_matches,
