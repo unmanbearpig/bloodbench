@@ -1,7 +1,7 @@
 import hashlib,json,os,random,resource,statistics as st,subprocess,sys,time
 from pathlib import Path
 S=Path(__file__).resolve().parent; R=Path('/home/unmbp/projects/stuff/bloodbench/target/release'); os.chdir(S/'bw')
-EXE={'blood':S/'bgrep-ref','rust-avx2':R/'bgrep-unsafe','rust-safe':R/'bgrep-safe','fixed-avx2':S/'borrow-unsafe','fixed-safe':S/'borrow-safe','ripgrep':Path('/usr/bin/rg')}
+EXE={'blood':S/'bgrep-ref','rust-avx2':S/'orig-unsafe','rust-safe':S/'orig-safe','new-avx2':S/'new-unsafe','new-safe':S/'new-safe','ripgrep':Path('/usr/bin/rg')}
 ws=Path('corpus/pat400').read_text().strip().split('|'); A=lambda n:'|'.join(ws[:n])
 log='corpus/log50m.txt';w10='corpus/words10k.txt';w80='corpus/words80k.txt'
 C={
@@ -16,6 +16,7 @@ C={
 'log: context -C2':['-j1','-n','-C2','NEEDLE_A',log],
 'log: invert -v -c':['-j1','-v','-c','INFO',log],
 'log: 4 levels -c':['-j1','-c','ERROR|WARN|DEBUG|FATAL',log],
+'log: replace -r':['-j1','-r','<$1>','level=(\\w+) svc=svc-0',log],
 'log: PCRE lookahead':['-j1','-P','-c','ERROR(?=.*ms=8)',log],
 'words: 8 alts -o':['-j1','-o',A(8),w80],
 'words: 8 alts -w':['-j1','-w','-n',A(8),w80],
