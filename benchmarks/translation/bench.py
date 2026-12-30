@@ -1,7 +1,7 @@
 import hashlib,json,os,random,resource,statistics as st,subprocess,sys,time
 from pathlib import Path
 S=Path(__file__).resolve().parent; R=Path('/home/unmbp/projects/stuff/bloodbench/target/release'); os.chdir(S/'bw')
-EXE={'blood':S/'bgrep-ref','rust-avx2':S/'orig-unsafe','rust-safe':S/'orig-safe','new-avx2':S/'new-unsafe','new-safe':S/'new-safe','ripgrep':Path('/usr/bin/rg')}
+EXE={'blood':S/'bgrep-ref','new-avx2':S/'new-unsafe','new-safe':S/'new-safe','ripgrep':Path('/usr/bin/rg')}
 ws=Path('corpus/pat400').read_text().strip().split('|'); A=lambda n:'|'.join(ws[:n])
 log='corpus/log50m.txt';w10='corpus/words10k.txt';w80='corpus/words80k.txt'
 C={
