@@ -90,10 +90,10 @@ pub fn pcre_lower(
                 why: "pattern nests too deeply".to_owned(),
             });
         };
-        match ((*ast).nodes)[node_id].clone() {
+        match &((*ast).nodes)[node_id] {
             Part::Nothing => (),
             Part::Sym { set: set } => {
-                match literal_scalar(&(((*p).sets)[set])) {
+                match literal_scalar(&(((*p).sets)[*set])) {
                     Some(c) => {
                         if (c < 128) {
                             let _ = (pcre_emit(&mut (*cc), PcreOp::Byte { b: (c as u8) }))?;
@@ -102,12 +102,12 @@ pub fn pcre_lower(
                         };
                     }
                     None => {
-                        match pcre_raw_byte(&(((*p).sets)[set])) {
+                        match pcre_raw_byte(&(((*p).sets)[*set])) {
                             Some(b) => {
                                 let _ = (pcre_emit(&mut (*cc), PcreOp::Byte { b: b }))?;
                             }
                             None => {
-                                let _ = (pcre_emit(&mut (*cc), PcreOp::Set { id: (set as u32) }))?;
+                                let _ = (pcre_emit(&mut (*cc), PcreOp::Set { id: (*set as u32) }))?;
                             }
                         };
                     }
@@ -141,12 +141,12 @@ pub fn pcre_lower(
                 let _ = (pcre_emit(
                     &mut (*cc),
                     PcreOp::Anchor {
-                        kind: PcreAnchor::EndTextOptNl { crlf: crlf },
+                        kind: PcreAnchor::EndTextOptNl { crlf: *crlf },
                     },
                 ))?;
             }
             Part::LineStart { crlf: crlf } => {
-                let mut kind: PcreAnchor = if crlf {
+                let mut kind: PcreAnchor = if *crlf {
                     PcreAnchor::StartLineCrlf
                 } else {
                     PcreAnchor::StartLine
@@ -154,7 +154,7 @@ pub fn pcre_lower(
                 let _ = (pcre_emit(&mut (*cc), PcreOp::Anchor { kind: kind }))?;
             }
             Part::LineEnd { crlf: crlf } => {
-                let mut kind: PcreAnchor = if crlf {
+                let mut kind: PcreAnchor = if *crlf {
                     PcreAnchor::EndLineCrlf
                 } else {
                     PcreAnchor::EndLine
@@ -176,7 +176,7 @@ pub fn pcre_lower(
                 let _ = (pcre_emit(
                     &mut (*cc),
                     PcreOp::WordBound {
-                        set_id: (set as u32),
+                        set_id: (*set as u32),
                         negate: negate,
                     },
                 ))?;
@@ -283,17 +283,17 @@ pub fn pcre_lower(
                 body: body,
                 ..
             } => {
-                let mut gu: usize = idx;
+                let mut gu: usize = *idx;
                 let mut keep: bool = ((gu < ((*cc).keep_cap).len()) && ((*cc).keep_cap)[gu]);
                 if keep {
-                    let mut g: u16 = (idx as u16);
+                    let mut g: u16 = (*idx as u16);
                     let _ = (pcre_emit(&mut (*cc), PcreOp::CapOpen { group: g }))?;
                     (pcre_lower(
                         &mut (*cc),
                         &mut (*p),
                         &(*u),
                         &(*ast),
-                        body,
+                        *body,
                         follow,
                         (depth + 1),
                     ))?;
@@ -304,7 +304,7 @@ pub fn pcre_lower(
                         &mut (*p),
                         &(*u),
                         &(*ast),
-                        body,
+                        *body,
                         follow,
                         (depth + 1),
                     ))?;
@@ -316,7 +316,7 @@ pub fn pcre_lower(
                     &(*ast),
                     &(*p),
                     &(((*cc).keep_cap).as_slice()),
-                    body,
+                    *body,
                     (depth + 1),
                     &mut (exact_b),
                 ) {
@@ -344,7 +344,7 @@ pub fn pcre_lower(
                         &mut (*p),
                         &(*u),
                         &(*ast),
-                        body,
+                        *body,
                         follow,
                         (depth + 1),
                     ))?;
@@ -363,11 +363,11 @@ pub fn pcre_lower(
                     &mut (*p),
                     &(*u),
                     &(*ast),
-                    body,
-                    min,
-                    max,
-                    lazy,
-                    possessive,
+                    *body,
+                    *min,
+                    *max,
+                    *lazy,
+                    *possessive,
                     follow,
                     (depth + 1),
                 ))?;
@@ -380,9 +380,9 @@ pub fn pcre_lower(
                 let _ = (pcre_emit(
                     &mut (*cc),
                     PcreOp::Backref {
-                        group: (idx as u16),
-                        icase: icase,
-                        unicode: unicode,
+                        group: (*idx as u16),
+                        icase: *icase,
+                        unicode: *unicode,
                     },
                 ))?;
             }
@@ -408,7 +408,7 @@ pub fn pcre_lower(
                     let mut wb: WidthBounds = pcre_width(
                         &(*ast),
                         &((*p).sets),
-                        body,
+                        *body,
                         WidthUnit::Scalars,
                         0,
                         (depth + 1),
@@ -423,11 +423,11 @@ pub fn pcre_lower(
                     };
                     min_w = wb.min;
                     max_w = wb.max;
-                    if pcre_ast_raw_bytes(&(*ast), &((*p).sets), body, 0, (depth + 1)) {
+                    if pcre_ast_raw_bytes(&(*ast), &((*p).sets), *body, 0, (depth + 1)) {
                         let mut bb: WidthBounds = pcre_width(
                             &(*ast),
                             &((*p).sets),
-                            body,
+                            *body,
                             WidthUnit::Bytes,
                             0,
                             (depth + 1),
@@ -450,7 +450,7 @@ pub fn pcre_lower(
                     &(*ast),
                     &(*p),
                     &(((*cc).keep_cap).as_slice()),
-                    body,
+                    *body,
                     (depth + 1),
                     &mut (lit_b),
                 );
@@ -484,15 +484,19 @@ pub fn pcre_lower(
                     return Ok(());
                 };
                 if let PcreLookKind::PosAhead | PcreLookKind::NegAhead = (kind) {
-                    let mut ahead_set: Option<u32> =
-                        pcre_unwrap_sym(&(*ast), &(((*cc).keep_cap).as_slice()), body, (depth + 1));
+                    let mut ahead_set: Option<u32> = pcre_unwrap_sym(
+                        &(*ast),
+                        &(((*cc).keep_cap).as_slice()),
+                        *body,
+                        (depth + 1),
+                    );
                     if let None = (ahead_set) {
                         if let Part::Repeat {
                             body: rbody,
                             min: rmin,
                             max: rmax,
                             ..
-                        } = (((*ast).nodes)[body])
+                        } = (((*ast).nodes)[*body])
                         {
                             if (rmin == 1) && (rmax >= 1) {
                                 ahead_set = pcre_unwrap_sym(
@@ -519,7 +523,7 @@ pub fn pcre_lower(
                     if let Some(set_id) = (pcre_unwrap_sym(
                         &(*ast),
                         &(((*cc).keep_cap).as_slice()),
-                        body,
+                        *body,
                         (depth + 1),
                     )) {
                         let _ = (pcre_emit(
@@ -541,7 +545,7 @@ pub fn pcre_lower(
                     });
                 };
                 ((*cc).subs).push(PcreSub {
-                    kind: kind,
+                    kind: *kind,
                     entry: 0u32,
                     min_width: min_w,
                     max_width: max_w,
@@ -551,8 +555,8 @@ pub fn pcre_lower(
                 });
                 ((*cc).pending).push(PendingSub {
                     sub_idx: (sub_idx as u16),
-                    kind: kind,
-                    body: body,
+                    kind: *kind,
+                    body: *body,
                 });
                 let _ = (pcre_emit(
                     &mut (*cc),
@@ -1096,7 +1100,7 @@ pub fn pcre_compile_ast(
                 && (prev.min_width != prev.max_width)
                 && pcre_is_look_top_alt(&(ast), sub.body)
             {
-                if let Part::Choice { kids: kids } = ((ast.nodes)[sub.body].clone()) {
+                if let Part::Choice { kids: kids } = (&(ast.nodes)[sub.body]) {
                     if ((kids).len() >= 2) && (((look_arms).len() + (kids).len()) <= 65535) {
                         let mut arms_off: u32 = ((look_arms).len() as u32);
                         let mut arms_len: u16 = ((kids).len() as u16);
@@ -1229,10 +1233,10 @@ pub fn pcre_compile_ast(
             if let PcreStartScan::Lit {
                 lit: lit,
                 behind_shift: behind_shift,
-            } = (plan.start_scan.clone())
+            } = (&plan.start_scan)
             {
                 let mut lv: &[u8] = (lit.bytes).as_slice();
-                if (behind_shift == 0) && !(lit.any_fold) && (lv.len() > 0) {
+                if (*behind_shift == 0) && !(lit.any_fold) && (lv.len() > 0) {
                     if (lv.len() >= (plan.pos_masks.len as usize))
                         && ByteMask_allows(plan.start_mask, (lv)[0])
                         && pcre_pos_masks_ok(plan.pos_masks, lv, 0)

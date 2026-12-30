@@ -78,7 +78,7 @@ pub fn teddy_walk(
         teddy_mark_extra(&mut (*acc), true);
         return ();
     };
-    match (*parts)[id].clone() {
+    match &(*parts)[id] {
         Part::StartSearch
         | Part::EndTextOptNl { .. }
         | Part::Atomic { .. }
@@ -94,10 +94,10 @@ pub fn teddy_walk(
         Part::Not { set: _, unicode: _ } => teddy_mark_extra(&mut (*acc), false),
         Part::WordBound { set: _, kind: _ } => teddy_mark_extra(&mut (*acc), false),
         Part::Capture { body: body, .. } => {
-            teddy_walk(&(*parts), &(*sets), body, &mut (*acc), (depth + 1))
+            teddy_walk(&(*parts), &(*sets), *body, &mut (*acc), (depth + 1))
         }
         Part::Sym { set: set } => {
-            let mut s: Set = (*sets)[set].clone();
+            let s: &Set = &(*sets)[*set];
             if ((s.ranges).len() == 0) {
                 (*acc).aborted = true;
                 return ();
@@ -109,7 +109,7 @@ pub fn teddy_walk(
                     let mut cur_n: usize = ((*acc).lits).len();
                     let mut open_cnt: usize = 0usize;
                     for i in 0..cur_n {
-                        let mut it: TeddyLit = ((*acc).lits)[i].clone();
+                        let it: &TeddyLit = &((*acc).lits)[i];
                         if !(it.stopped)
                             && (((it.bytes).len() + 3usize) <= TEDDY_MAX_AST_LIT_LEN)
                             && !(((cur_n == 1usize) && !((*acc).has_choice))
@@ -175,7 +175,7 @@ pub fn teddy_walk(
                         let mut cur_n: usize = ((*acc).lits).len();
                         let mut open_cnt: usize = 0usize;
                         for i in 0..cur_n {
-                            let mut it: TeddyLit = ((*acc).lits)[i].clone();
+                            let it: &TeddyLit = &((*acc).lits)[i];
                             if !(it.stopped)
                                 && (((it.bytes).len() + 4usize) <= TEDDY_MAX_AST_LIT_LEN)
                             {
@@ -233,7 +233,7 @@ pub fn teddy_walk(
                     let mut cur_n: usize = ((*acc).lits).len();
                     let mut open_cnt: usize = 0usize;
                     for i in 0..cur_n {
-                        let mut it: TeddyLit = ((*acc).lits)[i].clone();
+                        let it: &TeddyLit = &((*acc).lits)[i];
                         if !(it.stopped) && (((it.bytes).len() + 1usize) <= TEDDY_MAX_AST_LIT_LEN) {
                             open_cnt = (open_cnt + 1usize);
                         };
@@ -400,15 +400,15 @@ pub fn teddy_walk(
                 (*acc).aborted = true;
                 return ();
             };
-            if (max == 0) {
+            if (*max == 0) {
                 return ();
             };
-            if (min == 0) {
+            if (*min == 0) {
                 teddy_mark_extra(&mut (*acc), true);
                 return ();
             };
-            let mut take: usize = if (min <= TEDDY_MAX_REPEAT_UNROLL) {
-                min
+            let mut take: usize = if (*min <= TEDDY_MAX_REPEAT_UNROLL) {
+                *min
             } else {
                 TEDDY_MAX_REPEAT_UNROLL
             };
@@ -416,12 +416,12 @@ pub fn teddy_walk(
                 if teddy_all_stopped(&(*acc)) {
                     break;
                 };
-                teddy_walk(&(*parts), &(*sets), body, &mut (*acc), (depth + 1));
+                teddy_walk(&(*parts), &(*sets), *body, &mut (*acc), (depth + 1));
                 if (*acc).aborted {
                     return ();
                 };
             }
-            if ((max > min) || (min > take)) {
+            if ((max > min) || (*min > take)) {
                 teddy_mark_extra(&mut (*acc), true);
             };
         }
@@ -496,7 +496,7 @@ pub fn extract_teddy(
     let mut any_fold: bool = false;
     let mut any_exact_alpha: bool = false;
     for i in 0..raw_n {
-        let mut lit: TeddyLit = (acc.lits)[i].clone();
+        let lit: &TeddyLit = &(acc.lits)[i];
         if ((lit.bytes).len() == 0) {
             return TeddyExtract {
                 teddy: None,
@@ -521,7 +521,7 @@ pub fn extract_teddy(
     let mut uniq: usize = 0;
     let mut min_len: usize = usize::MAX;
     for i in 0..raw_n {
-        let mut lb: Vec<u8> = ((acc.lits)[i]).bytes.clone();
+        let lb: &Vec<u8> = &((acc.lits)[i]).bytes;
         let mut ls: &[u8] = (&(lb)[0..(lb).len()]);
         let mut cur_blob: &[u8] = (&(blob)[0..(blob).len()]);
         let mut dup: bool = 'done: {

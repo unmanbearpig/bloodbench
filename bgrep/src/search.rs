@@ -846,10 +846,11 @@ pub fn try_count_exact_literal(
         probe: probe,
         has_nl: has_nl,
         ..
-    } = ((*e).clone())
+    } = (&*e)
     else {
         return None;
     };
+    let (fold, probe, has_nl) = (*fold, *probe, *has_nl);
     if ((needle).len() == 0usize) {
         return None;
     };

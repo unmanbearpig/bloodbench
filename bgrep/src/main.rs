@@ -90,7 +90,7 @@ pub fn mmap_for_run(mut opts: &Options, mut target_os: u8) -> MmapMode {
 
 // apps/bgrep/main.blood:58
 pub fn term_disables_color(mut term: &Option<String>, mut target_os: u8) -> bool {
-    match (*term).clone() {
+    match &(*term) {
         Some(t) => (t == "dumb"),
         None => (target_os != 2u8),
     }
@@ -722,7 +722,7 @@ pub fn search_time_sorted(
         let mut scratch: Bytes = Vec::<u8>::new();
         let mut stdin_roots: usize = 0;
         for ri in 0..((*opts).roots).len() {
-            let mut root: Bytes = (((*opts).roots)[ri]).clone();
+            let root: &Bytes = &(((*opts).roots)[ri]);
             if std_bytes_eq(&((root).as_slice()), b"-") {
                 stdin_roots += 1;
                 continue;
@@ -787,7 +787,7 @@ pub fn search_time_sorted(
             if Options_stop_on_match(&(*opts)) && out.matched {
                 break;
             };
-            let mut ent: SortEntry = (entries)[i].clone();
+            let ent: &SortEntry = &(entries)[i];
             if let Mode::Files = ((*opts).mode) {
                 if !((*opts).quiet) {
                     push_path(&mut (*sink), &((ent.path).as_slice()), &(*opts), color);

@@ -31,9 +31,9 @@ pub fn pat_literal_arm(
     mut sets: &Vec<Set>,
     mut id: usize,
 ) -> Option<String> {
-    match (*parts)[id].clone() {
-        Part::Sym { set: set } => pat_literal_scalar(&((*sets)[set])),
-        Part::Capture { body: body, .. } => pat_literal_arm(&(*parts), &(*sets), body),
+    match &(*parts)[id] {
+        Part::Sym { set: set } => pat_literal_scalar(&((*sets)[*set])),
+        Part::Capture { body: body, .. } => pat_literal_arm(&(*parts), &(*sets), *body),
         Part::Series { kids: kids } => {
             if ((kids).len() == 0) {
                 return None;
@@ -55,7 +55,7 @@ pub fn pat_literal_arm(
 pub fn pat_literal_alts(mut parsed: &Parsed) -> Vec<String> {
     let mut root: usize = pat_bare_root(&((*parsed).parts), (*parsed).root);
     let mut out: Vec<String> = Vec::<String>::new();
-    match ((*parsed).parts)[root].clone() {
+    match &((*parsed).parts)[root] {
         Part::Choice { kids: kids } => {
             if ((kids).len() < 2) {
                 return out;
@@ -102,7 +102,7 @@ pub fn pat_required_non_ascii_atom(mut parsed: &Parsed) -> bool {
     match set_id {
         None => false,
         Some(id) => {
-            let mut s: Set = ((*parsed).sets)[id].clone();
+            let s: &Set = &((*parsed).sets)[id];
             (((s.ranges).len() > 0) && (((s.ranges)[0]).lo >= 128))
         }
     }
@@ -110,7 +110,7 @@ pub fn pat_required_non_ascii_atom(mut parsed: &Parsed) -> bool {
 
 // pkg/regex/parse/analyze.blood:104
 pub fn pat_node_cost(mut parts: &Vec<Part>, mut id: usize) -> usize {
-    match (*parts)[id].clone() {
+    match &(*parts)[id] {
         Part::StartSearch
         | Part::EndTextOptNl { .. }
         | Part::Atomic { .. }
@@ -126,7 +126,7 @@ pub fn pat_node_cost(mut parts: &Vec<Part>, mut id: usize) -> usize {
         | Part::LineEnd { .. }
         | Part::Not { .. }
         | Part::WordBound { .. } => 1,
-        Part::Capture { body: body, .. } => pat_saturating_add(2, pat_node_cost(&(*parts), body)),
+        Part::Capture { body: body, .. } => pat_saturating_add(2, pat_node_cost(&(*parts), *body)),
         Part::Series { kids: kids } => {
             let mut total: usize = 0;
             for k in 0..(kids).len() {
@@ -152,18 +152,18 @@ pub fn pat_node_cost(mut parts: &Vec<Part>, mut id: usize) -> usize {
             possessive: possessive,
             lazy: _,
         } => {
-            if (max == 0) {
+            if (*max == 0) {
                 return 0;
             };
-            let mut bc: usize = pat_node_cost(&(*parts), body);
+            let mut bc: usize = pat_node_cost(&(*parts), *body);
             let mut step: usize = if (bc == 0) { 1 } else { bc };
-            if (max == usize::MAX) {
-                let mut extra: usize = if possessive { 2 } else { 1 };
-                pat_saturating_add(pat_saturating_mul(pat_saturating_add(min, 1), step), extra)
+            if (*max == usize::MAX) {
+                let mut extra: usize = if *possessive { 2 } else { 1 };
+                pat_saturating_add(pat_saturating_mul(pat_saturating_add(*min, 1), step), extra)
             } else {
-                let mut req: usize = pat_saturating_mul(min, step);
+                let mut req: usize = pat_saturating_mul(*min, step);
                 let mut opt: usize = pat_saturating_mul((max - min), pat_saturating_add(step, 1));
-                let mut extra: usize = if possessive { 1 } else { 0 };
+                let mut extra: usize = if *possessive { 1 } else { 0 };
                 pat_saturating_add(pat_saturating_add(req, opt), extra)
             }
         }
@@ -172,8 +172,8 @@ pub fn pat_node_cost(mut parts: &Vec<Part>, mut id: usize) -> usize {
 
 // pkg/regex/parse/analyze.blood:137
 pub fn part_can_match_nl(mut parts: &Vec<Part>, mut sets: &Vec<Set>, mut id: usize) -> bool {
-    match (*parts)[id].clone() {
-        Part::Sym { set: set } => pat_holds(&((*sets)[set]), 10),
+    match &(*parts)[id] {
+        Part::Sym { set: set } => pat_holds(&((*sets)[*set]), 10),
         Part::Series { kids: kids } | Part::Choice { kids: kids } => {
             for k in 0..(kids).len() {
                 if part_can_match_nl(&(*parts), &(*sets), (kids)[k]) {
@@ -182,14 +182,14 @@ pub fn part_can_match_nl(mut parts: &Vec<Part>, mut sets: &Vec<Set>, mut id: usi
             }
             false
         }
-        Part::Capture { body: body, .. } => part_can_match_nl(&(*parts), &(*sets), body),
+        Part::Capture { body: body, .. } => part_can_match_nl(&(*parts), &(*sets), *body),
         Part::Repeat {
             body: body,
             min: _,
             max: max,
             possessive: _,
             lazy: _,
-        } => ((max > 0) && part_can_match_nl(&(*parts), &(*sets), body)),
+        } => ((*max > 0) && part_can_match_nl(&(*parts), &(*sets), *body)),
         _ => false,
     }
 }
@@ -232,7 +232,7 @@ pub fn lead_lits_walk(
         lead_close(&mut (*cur));
         return ();
     };
-    match (*parts)[id].clone() {
+    match &(*parts)[id] {
         Part::StartSearch
         | Part::EndTextOptNl { .. }
         | Part::Atomic { .. }
@@ -247,10 +247,10 @@ pub fn lead_lits_walk(
         | Part::Not { .. } => (),
         Part::AtEnd | Part::LineEnd { .. } => lead_close(&mut (*cur)),
         Part::Capture { body: body, .. } => {
-            lead_lits_walk(&(*parts), &(*sets), body, &mut (*cur), (depth + 1))
+            lead_lits_walk(&(*parts), &(*sets), *body, &mut (*cur), (depth + 1))
         }
         Part::Sym { set: set } => {
-            let Some(ch) = (pat_literal_scalar(&((*sets)[set]))) else {
+            let Some(ch) = (pat_literal_scalar(&((*sets)[*set]))) else {
                 lead_close(&mut (*cur));
                 return ();
             };
@@ -322,17 +322,17 @@ pub fn lead_lits_walk(
             possessive: _,
             lazy: _,
         } => {
-            if (max == 0) {
+            if (*max == 0) {
                 return ();
             };
-            let mut reps: usize = if (min <= 64) { min } else { 64 };
+            let mut reps: usize = if (*min <= 64) { *min } else { 64 };
             for _r in 0..reps {
-                lead_lits_walk(&(*parts), &(*sets), body, &mut (*cur), (depth + 1));
+                lead_lits_walk(&(*parts), &(*sets), *body, &mut (*cur), (depth + 1));
                 if (lead_open(&(*cur)) == 0) {
                     return ();
                 };
             }
-            if ((max > min) || (min > reps)) {
+            if ((max > min) || (*min > reps)) {
                 lead_close(&mut (*cur));
             };
         }
@@ -495,7 +495,7 @@ pub fn req_lits_walk(
     if (depth > PAT_DEPTH) {
         return Vec::<RequiredLiteral>::new();
     };
-    match (*parts)[id].clone() {
+    match &(*parts)[id] {
         Part::StartSearch
         | Part::EndTextOptNl { .. }
         | Part::Atomic { .. }
@@ -510,13 +510,13 @@ pub fn req_lits_walk(
         | Part::LineEnd { .. }
         | Part::WordBound { .. }
         | Part::Not { .. } => Vec::<RequiredLiteral>::new(),
-        Part::Capture { body: body, .. } => req_lits_walk(&(*parts), &(*sets), body, (depth + 1)),
+        Part::Capture { body: body, .. } => req_lits_walk(&(*parts), &(*sets), *body, (depth + 1)),
         Part::Sym { set: set } => {
             let ExactByte {
                 ok: ok,
                 b: b,
                 fold: fold,
-            } = exact_ascii(&((*sets)[set]));
+            } = exact_ascii(&((*sets)[*set]));
             if !(ok) {
                 return Vec::<RequiredLiteral>::new();
             };
@@ -674,18 +674,18 @@ pub fn req_lits_walk(
             possessive: _,
             lazy: _,
         } => {
-            if ((min == 0) || (max == 0)) {
+            if ((*min == 0) || (*max == 0)) {
                 return Vec::<RequiredLiteral>::new();
             };
-            if let Part::Sym { set: set } = ((*parts)[body]) {
+            if let Part::Sym { set: set } = ((*parts)[*body]) {
                 let ExactByte {
                     ok: ok,
                     b: b,
                     fold: fold,
                 } = exact_ascii(&((*sets)[set]));
                 if ok {
-                    let mut reps: usize = if (min <= LITERAL_LIMIT) {
-                        min
+                    let mut reps: usize = if (*min <= LITERAL_LIMIT) {
+                        *min
                     } else {
                         LITERAL_LIMIT
                     };
@@ -700,7 +700,7 @@ pub fn req_lits_walk(
                     }];
                 };
             };
-            req_lits_walk(&(*parts), &(*sets), body, (depth + 1))
+            req_lits_walk(&(*parts), &(*sets), *body, (depth + 1))
         }
     }
 }
@@ -968,9 +968,9 @@ pub fn collect_required_alt_sets(
     if ((depth > PAT_DEPTH) || ((*out).len() >= 64usize)) {
         return ();
     };
-    match (*parts)[id].clone() {
+    match &(*parts)[id] {
         Part::Capture { body: body, .. } => {
-            collect_required_alt_sets(&(*parts), &(*sets), body, (depth + 1), &mut (*out))
+            collect_required_alt_sets(&(*parts), &(*sets), *body, (depth + 1), &mut (*out))
         }
         Part::Choice { .. } => {
             let mut arms: Vec<String> =
@@ -991,9 +991,9 @@ pub fn collect_required_alt_sets(
                 &(*parts),
                 &(*sets),
                 id,
-                body,
-                min,
-                max,
+                *body,
+                *min,
+                *max,
                 depth,
                 &mut (run),
                 &mut (*out),
@@ -1088,9 +1088,9 @@ pub fn extract_required_literal_sets(mut parsed: &Parsed) -> Vec<Vec<String>> {
 
 // pkg/regex/parse/analyze.blood:605
 pub fn pat_always_zero(mut parts: &Vec<Part>, mut i: usize) -> bool {
-    match (*parts)[i].clone() {
+    match &(*parts)[i] {
         Part::Sym { .. } => false,
-        Part::Capture { body: body, .. } => pat_always_zero(&(*parts), body),
+        Part::Capture { body: body, .. } => pat_always_zero(&(*parts), *body),
         Part::Series { kids: kids } | Part::Choice { kids: kids } => {
             for k in 0..(kids).len() {
                 if !(pat_always_zero(&(*parts), (kids)[k])) {
@@ -1105,14 +1105,14 @@ pub fn pat_always_zero(mut parts: &Vec<Part>, mut i: usize) -> bool {
             max: max,
             possessive: _,
             lazy: _,
-        } => ((max == 0) || pat_always_zero(&(*parts), body)),
+        } => ((*max == 0) || pat_always_zero(&(*parts), *body)),
         _ => true,
     }
 }
 
 // pkg/regex/parse/analyze.blood:623
 pub fn pat_front(mut parts: &Vec<Part>, mut i: usize, mut front: bool) -> bool {
-    match (*parts)[i].clone() {
+    match &(*parts)[i] {
         Part::AtStart => front,
         Part::Series { kids: kids } => {
             let mut at_front: bool = front;
@@ -1135,7 +1135,7 @@ pub fn pat_front(mut parts: &Vec<Part>, mut i: usize, mut front: bool) -> bool {
             }
             true
         }
-        Part::Capture { body: body, .. } => pat_front(&(*parts), body, front),
+        Part::Capture { body: body, .. } => pat_front(&(*parts), *body, front),
         Part::Repeat {
             body: body,
             min: _,
@@ -1143,12 +1143,12 @@ pub fn pat_front(mut parts: &Vec<Part>, mut i: usize, mut front: bool) -> bool {
             possessive: _,
             lazy: _,
         } => {
-            if (max == 0) {
+            if (*max == 0) {
                 true
-            } else if front && pat_always_zero(&(*parts), body) {
-                pat_front(&(*parts), body, true)
+            } else if front && pat_always_zero(&(*parts), *body) {
+                pat_front(&(*parts), *body, true)
             } else {
-                pat_front(&(*parts), body, false)
+                pat_front(&(*parts), *body, false)
             }
         }
         _ => true,
@@ -1165,9 +1165,9 @@ pub enum Front {
 
 // pkg/regex/parse/analyze.blood:667
 pub fn pat_starting(mut parts: &Vec<Part>, mut i: usize) -> Front {
-    match (*parts)[i].clone() {
+    match &(*parts)[i] {
         Part::AtStart => Front::All,
-        Part::Capture { body: body, .. } => pat_starting(&(*parts), body),
+        Part::Capture { body: body, .. } => pat_starting(&(*parts), *body),
         Part::Series { kids: kids } => {
             let mut saw_some: bool = false;
             for k in 0..(kids).len() {
@@ -1211,12 +1211,12 @@ pub fn pat_starting(mut parts: &Vec<Part>, mut i: usize) -> Front {
             possessive: _,
             lazy: _,
         } => {
-            if (max == 0) {
+            if (*max == 0) {
                 Front::None
             } else {
-                match pat_starting(&(*parts), body) {
+                match pat_starting(&(*parts), *body) {
                     Front::All => {
-                        if (min > 0) {
+                        if (*min > 0) {
                             Front::All
                         } else {
                             Front::Some

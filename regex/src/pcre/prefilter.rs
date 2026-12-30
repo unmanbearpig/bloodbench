@@ -403,7 +403,7 @@ pub fn PcreMatcher_min_line_bytes(mut m: &PcreMatcher) -> usize {
 
 // pkg/regex/pcre/prefilter.blood:336
 pub fn PcreMatcher_has_buf_prefilter(mut m: &PcreMatcher, mut crlf: bool) -> bool {
-    match (*m).plan.buf_pf.clone() {
+    match &(*m).plan.buf_pf {
         PcreBufPf::None => false,
         PcreBufPf::Lit1 { req: req, .. } => (!(req.has_nl) && (!(crlf) || !(req.has_cr))),
         PcreBufPf::Lit2 {
@@ -459,7 +459,7 @@ pub fn PcreMatcher_find_buf_candidate_fast(
     if (from >= data.len()) {
         return data.len();
     };
-    match (*m).plan.buf_pf.clone() {
+    match &(*m).plan.buf_pf {
         PcreBufPf::None | PcreBufPf::AltLits { .. } => from,
         PcreBufPf::Lit1 {
             req: req,
@@ -480,7 +480,8 @@ pub fn PcreMatcher_find_buf_candidate_fast(
                     cur = (p + 1);
                     continue;
                 };
-                if at_line_start && !(pike_assertion(AssertKind::StartLine { crlf: crlf }, data, p))
+                if *at_line_start
+                    && !(pike_assertion(AssertKind::StartLine { crlf: crlf }, data, p))
                 {
                     cur = pcre_next_line(data, p, crlf);
                     continue;
@@ -494,7 +495,7 @@ pub fn PcreMatcher_find_buf_candidate_fast(
             let mut pm: PcrePosMasks = (*m).plan.pos_masks;
             let mut min_m: usize = (*m).plan.min_match_bytes;
             while (cur < data.len()) {
-                let mut p: usize = skip_next(kind, data, cur);
+                let mut p: usize = skip_next(*kind, data, cur);
                 if (p >= data.len()) {
                     return data.len();
                 };
@@ -582,7 +583,7 @@ pub fn PcreMatcher_find_buf_candidate(
     if (from >= data.len()) {
         return data.len();
     };
-    if let PcreBufPf::AltLits { lits: lits, .. } = ((*m).plan.buf_pf.clone()) {
+    if let PcreBufPf::AltLits { lits: lits, .. } = (&(*m).plan.buf_pf) {
         return pcre_alt_lits_next(&(lits), data, from, &mut (*sc));
     };
     PcreMatcher_find_buf_candidate_fast(&(*m), data, from, crlf)
@@ -606,7 +607,7 @@ pub fn PcreMatcher_line_passes_prefilter(mut m: &PcreMatcher, mut line: &[u8]) -
     if (line.len() < (*m).plan.min_line_bytes) {
         return false;
     };
-    if let PcreBufPf::Lit2 { req2: req2, .. } = ((*m).plan.buf_pf.clone()) {
+    if let PcreBufPf::Lit2 { req2: req2, .. } = (&(*m).plan.buf_pf) {
         let mut at: usize = 0;
         {
             loop {
@@ -790,7 +791,7 @@ pub fn pcre_extract_run_anchor(
     } else {
         return pcre_run_anchor_none();
     };
-    let mut xset: PcreSet = (*sets)[(x_set as usize)].clone();
+    let xset: &PcreSet = &(*sets)[(x_set as usize)];
     let mut xmask: ByteMask = pcre_pset_mask(&(xset));
     i += 1;
     while (i < (*ops).len()) {
@@ -812,7 +813,7 @@ pub fn pcre_extract_run_anchor(
     } = ((*ops)[i])
     {
         if (ymin == 0) && (ymax == u32::MAX) {
-            let mut yset: PcreSet = (*sets)[(ys as usize)].clone();
+            let yset: &PcreSet = &(*sets)[(ys as usize)];
             if pcre_pset_disjoint(&(xset), &(yset)) {
                 has_gap = true;
                 gap_set = ys;

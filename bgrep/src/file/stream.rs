@@ -89,7 +89,7 @@ pub fn extend_after_matches(
             spans,
         ))?;
         for i in 0..(extra.lines).len() {
-            let mut em: LineMatch = (extra.lines)[i].clone();
+            let em: &LineMatch = &(extra.lines)[i];
             let mut subs: Vec<Submatch> =
                 Vec::<Submatch>::with_capacity((((extra.lines)[i]).matches).len());
             for k in 0..(((extra.lines)[i]).matches).len() {
@@ -1808,7 +1808,7 @@ pub fn stream_human_mapped(
         let mut n: usize = (found.lines).len();
         let mut fmt: Format = fmt_for(&(*opts), false);
         for i in 0..n {
-            let mut lm: LineMatch = (found.lines)[i].clone();
+            let lm: &LineMatch = &(found.lines)[i];
             let mut line: &[u8] = (&(data)[lm.start..lm.full_end]);
             if fmt.trim {
                 let mut body_end: usize = if (line.len() > 0) && ((line)[(line.len() - 1)] == NL) {

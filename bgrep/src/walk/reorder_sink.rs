@@ -268,7 +268,7 @@ pub fn is_exact_frontier_item(mut st: &WalkState, mut item: &WorkItem) -> bool {
     if (fd >= ((*st).dirs).len()) {
         return false;
     };
-    match (*item).clone() {
+    match &(*item) {
         WorkItem::Dir { value: dt } => {
             if !((((*st).dirs)[fd]).listed) {
                 (dt.dir_id == f.dir_id)
@@ -385,12 +385,12 @@ pub fn frontier_bounds(mut st: &WalkState) -> FrontierBounds {
 
 // apps/bgrep/walk/reorder_sink.blood:240
 pub fn is_under_frontier(mut st: &WalkState, mut item: &WorkItem, mut fb: FrontierBounds) -> bool {
-    let mut cur: u32 = match (*item).clone() {
+    let mut cur: u32 = match &(*item) {
         WorkItem::Dir { value: dt } => dt.dir_id,
         WorkItem::Files { value: ft } => ft.dir_id,
     };
     if (cur == fb.dir_id) {
-        return match (*item).clone() {
+        return match &(*item) {
             WorkItem::Dir { value: _ } => true,
             WorkItem::Files { value: ft } => (ft.step_idx >= fb.step_idx),
         };
@@ -427,7 +427,7 @@ pub fn is_under_frontier(mut st: &WalkState, mut item: &WorkItem, mut fb: Fronti
 // apps/bgrep/walk/reorder_sink.blood:264
 #[inline]
 pub fn work_item_key(mut w: &WorkItem) -> usize {
-    match (*w).clone() {
+    match &(*w) {
         WorkItem::Dir { value: d } => d.dfs_key,
         WorkItem::Files { value: f } => f.dfs_key,
     }
@@ -509,7 +509,7 @@ pub fn is_deferred_blocked(
     mut live: usize,
     mut soft_cap: usize,
 ) -> bool {
-    match (*item).clone() {
+    match &(*item) {
         WorkItem::Files { value: ft } => {
             ((ft.deferred_huge && (live >= soft_cap))
                 && !(is_exact_frontier_step(&(*st), ft.dir_id, ft.step_idx)))
@@ -799,7 +799,7 @@ pub fn push_group_sep_if_needed(mut dst: &mut Bytes, mut opts: &Options) -> usiz
         (*dst).push(record_term(&(*opts)));
         1
     } else if (matches!(file_shape(&(*opts)), Shape::Context)) && !((*opts).json) {
-        match (*opts).context_separator.clone() {
+        match &(*opts).context_separator {
             Some(sep) => {
                 (*dst).extend_from_slice((sep).as_bytes());
                 if (*opts).crlf {
@@ -862,9 +862,7 @@ pub fn append_batch_to_coalesce(
             && (use_heading(&(*opts))
                 || ((matches!(file_shape(&(*opts)), Shape::Context)) && !((*opts).json))));
         if (((*st).coalesce_out).len() == 0) && !(sep) {
-            let mut old: Bytes = (*st).coalesce_out.clone();
-            (*st).coalesce_out = (*batch).out.clone();
-            (*batch).out = old;
+            std::mem::swap(&mut (*st).coalesce_out, &mut (*batch).out);
         } else {
             if sep {
                 let _ = push_group_sep_if_needed(&mut ((*st).coalesce_out), &(*opts));
@@ -1101,8 +1099,7 @@ pub fn claim_flush_and_wakes(
         } else {
             Vec::<u8>::with_capacity(cfg.caps.flush_bytes)
         };
-        out_chunk = (*st).coalesce_out.clone();
-        (*st).coalesce_out = next_coal;
+        out_chunk = std::mem::replace(&mut (*st).coalesce_out, next_coal);
         err_chunk = std::mem::take(&mut (*st).coalesce_err);
     };
     let mut close_wake: bool =

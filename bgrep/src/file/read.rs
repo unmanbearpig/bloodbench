@@ -615,7 +615,7 @@ pub fn read_lean_in_dir(
 ) -> Load {
     (*into).clear();
     let mut opened: Result<std_os_Fd, i32> = match (|| -> Result<_, Errno> {
-        Ok({ Ok(((*dir).open_file_at_in((*names).clone(), off, len))?) })
+        Ok({ Ok(((*dir).open_file_at_in(&(*names), off, len))?) })
     })() {
         Ok(value) => value,
         Err(Errno { code: code }) => Err(code),

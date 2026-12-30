@@ -552,7 +552,7 @@ pub fn allowed(mut globs: &Vec<Glob>, mut rel: &str, mut kind: EntryKind) -> boo
     let mut i: usize = n;
     while (i > 0usize) {
         i = (i - 1usize);
-        let mut pat: String = ((*globs)[i]).pattern.clone();
+        let pat: &String = &((*globs)[i]).pattern;
         if (pat.len() == 0usize) {
             continue;
         };

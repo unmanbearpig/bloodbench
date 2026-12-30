@@ -287,7 +287,7 @@ pub fn Parsed_allows_line_mode(mut parsed: &Parsed, mut crlf: bool) -> bool {
             | Part::LineEnd { .. }
             | Part::Not { .. } => return false,
             Part::Sym { set: set } => {
-                let mut s: Set = ((*parsed).sets)[set].clone();
+                let s: &Set = &((*parsed).sets)[set];
                 if (pcre_raw_set_holds(&(s), 10) || (crlf && pcre_raw_set_holds(&(s), 13))) {
                     return false;
                 };
@@ -385,14 +385,14 @@ pub fn PcreMatcher_allows_line_mode(mut m: &PcreMatcher, mut crlf: bool) -> bool
                 }
             }
             PcreOp::Set { id: id } => {
-                let mut s: PcreSet = ((*m).sets)[(id as usize)].clone();
+                let s: &PcreSet = &((*m).sets)[(id as usize)];
                 if (pcre_set_holds_ascii(&(s), 10u8) || (crlf && pcre_set_holds_ascii(&(s), 13u8)))
                 {
                     return false;
                 };
             }
             PcreOp::RepSet { set_id: set_id, .. } | PcreOp::RepSetLazy { set_id: set_id, .. } => {
-                let mut s: PcreSet = ((*m).sets)[(set_id as usize)].clone();
+                let s: &PcreSet = &((*m).sets)[(set_id as usize)];
                 if (pcre_set_holds_ascii(&(s), 10u8) || (crlf && pcre_set_holds_ascii(&(s), 13u8)))
                 {
                     return false;

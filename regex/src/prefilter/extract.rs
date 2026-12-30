@@ -205,7 +205,7 @@ pub fn pf_bounds_mode(
             dead: false,
         };
     };
-    match (*parts)[id].clone() {
+    match &(*parts)[id] {
         Part::Nothing
         | Part::AtStart
         | Part::AtEnd
@@ -225,10 +225,10 @@ pub fn pf_bounds_mode(
             dead: false,
         },
         Part::Atomic { body: body } => {
-            pf_bounds_mode(&(*parts), &(*sets), body, (depth + 1), raw_ill)
+            pf_bounds_mode(&(*parts), &(*sets), *body, (depth + 1), raw_ill)
         }
         Part::Capture { body: body, .. } => {
-            pf_bounds_mode(&(*parts), &(*sets), body, (depth + 1), raw_ill)
+            pf_bounds_mode(&(*parts), &(*sets), *body, (depth + 1), raw_ill)
         }
         Part::Not { set: _, unicode: _ } => ByteBounds {
             min: 0,
@@ -240,7 +240,7 @@ pub fn pf_bounds_mode(
             max: 0,
             dead: false,
         },
-        Part::Sym { set: set } => set_byte_bounds_mode(&((*sets)[set]), raw_ill),
+        Part::Sym { set: set } => set_byte_bounds_mode(&((*sets)[*set]), raw_ill),
         Part::Series { kids: kids } => {
             let mut mn: usize = 0;
             let mut mx: usize = 0;
@@ -312,16 +312,17 @@ pub fn pf_bounds_mode(
             possessive: _,
             lazy: _,
         } => {
-            if (max == 0) {
+            if (*max == 0) {
                 return ByteBounds {
                     min: 0,
                     max: 0,
                     dead: false,
                 };
             };
-            let mut b: ByteBounds = pf_bounds_mode(&(*parts), &(*sets), body, (depth + 1), raw_ill);
+            let mut b: ByteBounds =
+                pf_bounds_mode(&(*parts), &(*sets), *body, (depth + 1), raw_ill);
             if b.dead {
-                return if (min == 0) {
+                return if (*min == 0) {
                     ByteBounds {
                         min: 0,
                         max: 0,
@@ -335,11 +336,11 @@ pub fn pf_bounds_mode(
                     }
                 };
             };
-            let mut mn: usize = pat_saturating_mul(b.min, min);
-            let mut mx: usize = if ((max == usize::MAX) || (b.max == usize::MAX)) {
+            let mut mn: usize = pat_saturating_mul(b.min, *min);
+            let mut mx: usize = if ((*max == usize::MAX) || (b.max == usize::MAX)) {
                 if (b.max == 0) { 0 } else { usize::MAX }
             } else {
-                pat_saturating_mul(b.max, max)
+                pat_saturating_mul(b.max, *max)
             };
             ByteBounds {
                 min: mn,
@@ -406,7 +407,7 @@ pub fn pf_edge(
     {
         return EDGE_UNKNOWN;
     };
-    match (*parts)[id].clone() {
+    match &(*parts)[id] {
         Part::Nothing
         | Part::AtStart
         | Part::AtEnd
@@ -418,14 +419,14 @@ pub fn pf_edge(
         | Part::WordBound { .. }
         | Part::ResetStart => EDGE_EMPTY,
         Part::Capture { body: body, .. } | Part::Atomic { body: body } => {
-            pf_edge(&(*parts), &(*sets), body, side, (depth + 1))
+            pf_edge(&(*parts), &(*sets), *body, side, (depth + 1))
         }
         Part::Look {
             kind: kind,
             body: body,
         } => {
             if (matches!(side, EdgeSide::Start)) && (matches!(kind, PcreLookKind::PosAhead)) {
-                pf_edge(&(*parts), &(*sets), body, side, (depth + 1))
+                pf_edge(&(*parts), &(*sets), *body, side, (depth + 1))
             } else {
                 EDGE_EMPTY
             }
@@ -436,7 +437,7 @@ pub fn pf_edge(
             ne: true,
         },
         Part::Sym { set: set } => {
-            let mut s = (*sets)[set].clone();
+            let mut s = (*sets)[*set].clone();
             EdgeMask {
                 mask: set_to_mask(&(s)),
                 ne: ((s.ranges).len() > 0),
@@ -519,16 +520,16 @@ pub fn pf_edge(
             possessive: _,
             lazy: _,
         } => {
-            if (max == 0) {
+            if (*max == 0) {
                 return EdgeMask {
                     mask: MASK_EMPTY,
                     ne: false,
                 };
             };
-            let mut em: EdgeMask = pf_edge(&(*parts), &(*sets), body, side, (depth + 1));
+            let mut em: EdgeMask = pf_edge(&(*parts), &(*sets), *body, side, (depth + 1));
             EdgeMask {
                 mask: em.mask,
-                ne: ((min >= 1) && em.ne),
+                ne: ((*min >= 1) && em.ne),
             }
         }
     }
@@ -569,7 +570,7 @@ pub fn part_byte_mask(
     if (depth > PAT_DEPTH) {
         return MASK_ANY;
     };
-    match (*parts)[id].clone() {
+    match &(*parts)[id] {
         Part::Nothing
         | Part::AtStart
         | Part::AtEnd
@@ -583,9 +584,9 @@ pub fn part_byte_mask(
         | Part::Look { .. } => MASK_EMPTY,
         Part::Backref { .. } | Part::Grapheme => MASK_ANY,
         Part::Atomic { body: body } | Part::Capture { body: body, .. } => {
-            part_byte_mask(&(*parts), &(*sets), body, (depth + 1))
+            part_byte_mask(&(*parts), &(*sets), *body, (depth + 1))
         }
-        Part::Sym { set: set } => set_to_mask(&((*sets)[set])),
+        Part::Sym { set: set } => set_to_mask(&((*sets)[*set])),
         Part::Series { kids: kids } | Part::Choice { kids: kids } => {
             let mut acc: ByteMask = MASK_EMPTY;
             for k in 0..(kids).len() {
@@ -604,10 +605,10 @@ pub fn part_byte_mask(
             max: max,
             ..
         } => {
-            if (max == 0) {
+            if (*max == 0) {
                 MASK_EMPTY
             } else {
-                part_byte_mask(&(*parts), &(*sets), body, (depth + 1))
+                part_byte_mask(&(*parts), &(*sets), *body, (depth + 1))
             }
         }
     }
@@ -636,7 +637,7 @@ pub fn pf_collect(
         );
         return ();
     };
-    match (*parts)[id].clone() {
+    match &(*parts)[id] {
         Part::Nothing
         | Part::AtStart
         | Part::AtEnd
@@ -656,7 +657,7 @@ pub fn pf_collect(
         Part::Atomic { body: body } => pf_collect(
             &(*parts),
             &(*sets),
-            body,
+            *body,
             &mut (*st),
             ctx_prev,
             ctx_next,
@@ -666,7 +667,7 @@ pub fn pf_collect(
         Part::Capture { body: body, .. } => pf_collect(
             &(*parts),
             &(*sets),
-            body,
+            *body,
             &mut (*st),
             ctx_prev,
             ctx_next,
@@ -676,7 +677,7 @@ pub fn pf_collect(
         Part::Not { set: _, unicode: _ } => (),
         Part::WordBound { set: _, kind: _ } => (),
         Part::Sym { set: set } => {
-            let mut s: Set = (*sets)[set].clone();
+            let s: &Set = &(*sets)[*set];
             if ((s.ranges).len() == 0) {
                 (*st).dead = true;
                 return ();
@@ -781,17 +782,17 @@ pub fn pf_collect(
                 (*st).dead = true;
                 return ();
             };
-            if ((min == 0) || (max == 0)) {
-                if (max > 0) {
+            if ((*min == 0) || (*max == 0)) {
+                if (*max > 0) {
                     (*st).seen_mask = mask_union(
                         (*st).seen_mask,
-                        part_byte_mask(&(*parts), &(*sets), body, (depth + 1)),
+                        part_byte_mask(&(*parts), &(*sets), *body, (depth + 1)),
                     );
                 };
                 advance_state(&mut (*st), total);
                 return ();
             };
-            match (*parts)[body] {
+            match (*parts)[*body] {
                 Part::Sym { set: set } => {
                     if !((exact_ascii(&((*sets)[set]))).ok) {
                         (*st).seen_mask = mask_union((*st).seen_mask, set_to_mask(&((*sets)[set])));
@@ -802,15 +803,15 @@ pub fn pf_collect(
                 _ => (),
             };
             let mut bb: ByteBounds =
-                pf_bounds_mode(&(*parts), &(*sets), body, (depth + 1), raw_ill);
+                pf_bounds_mode(&(*parts), &(*sets), *body, (depth + 1), raw_ill);
             if bb.dead {
                 (*st).dead = true;
                 return ();
             };
             let mut b_first: EdgeMask =
-                pf_edge(&(*parts), &(*sets), body, EdgeSide::First, (depth + 1));
+                pf_edge(&(*parts), &(*sets), *body, EdgeSide::First, (depth + 1));
             let mut b_last: EdgeMask =
-                pf_edge(&(*parts), &(*sets), body, EdgeSide::Last, (depth + 1));
+                pf_edge(&(*parts), &(*sets), *body, EdgeSide::Last, (depth + 1));
             let mut tail_next: EdgeMask = if (max > min) {
                 EdgeMask {
                     mask: mask_union(b_first.mask, ctx_next.mask),
@@ -820,8 +821,8 @@ pub fn pf_collect(
                 ctx_next
             };
             if (bb.min == bb.max) && (bb.max != usize::MAX) && (bb.min > 0) {
-                let mut take: usize = if (min <= PREFILTER_MAX_UNROLL) {
-                    min
+                let mut take: usize = if (*min <= PREFILTER_MAX_UNROLL) {
+                    *min
                 } else {
                     PREFILTER_MAX_UNROLL
                 };
@@ -845,7 +846,7 @@ pub fn pf_collect(
                     pf_collect(
                         &(*parts),
                         &(*sets),
-                        body,
+                        *body,
                         &mut (*st),
                         r_prev,
                         r_next,
@@ -858,7 +859,7 @@ pub fn pf_collect(
                     r_prev = edge_combine(b_last, r_prev);
                 }
                 if (max > min) {
-                    let mut extra: usize = if (max == usize::MAX) {
+                    let mut extra: usize = if (*max == usize::MAX) {
                         usize::MAX
                     } else {
                         pat_saturating_mul((max - min), bb.max)
@@ -870,7 +871,7 @@ pub fn pf_collect(
             } else {
                 let mut rem_after: usize =
                     pat_saturating_add(min_after, pat_saturating_mul((min - 1), bb.min));
-                let mut r_next: EdgeMask = if (min > 1) {
+                let mut r_next: EdgeMask = if (*min > 1) {
                     edge_combine(b_first, tail_next)
                 } else {
                     tail_next
@@ -878,7 +879,7 @@ pub fn pf_collect(
                 pf_collect(
                     &(*parts),
                     &(*sets),
-                    body,
+                    *body,
                     &mut (*st),
                     ctx_prev,
                     r_next,
@@ -888,12 +889,12 @@ pub fn pf_collect(
                 if (*st).dead {
                     return ();
                 };
-                if (min > 1) {
+                if (*min > 1) {
                     (*st).min_before =
                         pat_saturating_add((*st).min_before, pat_saturating_mul((min - 1), bb.min));
                 };
-                if (max > 1) {
-                    let mut extra: usize = if ((max == usize::MAX) || (bb.max == usize::MAX)) {
+                if (*max > 1) {
+                    let mut extra: usize = if ((*max == usize::MAX) || (bb.max == usize::MAX)) {
                         usize::MAX
                     } else {
                         pat_saturating_mul((max - 1), bb.max)

@@ -55,7 +55,7 @@ pub fn tpl_push_ref(
             if (((*caps).names).len() > 16usize) {
                 if !(*name_map_ready) {
                     for i in 0..((*caps).names).len() {
-                        let mut nm: String = ((*caps).names)[i].clone();
+                        let nm: &String = &((*caps).names)[i];
                         if (nm.len() > 0usize)
                             && let None = ((*name_map).get::<str>(&(nm)).cloned())
                         {

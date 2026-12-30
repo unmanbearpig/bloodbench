@@ -72,7 +72,7 @@ pub fn pcre_extract_suffix_rev(
     if ((depth >= PCRE_MAX_AST_DEPTH) || ((*rev_b).len() >= LITERAL_LIMIT)) {
         return false;
     };
-    match ((*ast).nodes)[node_id].clone() {
+    match &((*ast).nodes)[node_id] {
         Part::Nothing
         | Part::AtStart
         | Part::AtEnd
@@ -85,7 +85,7 @@ pub fn pcre_extract_suffix_rev(
         | Part::ResetStart
         | Part::Look { .. } => true,
         Part::Sym { set: set } => {
-            let mut fs: FixedScalar = fixed_scalar(&((*sets)[set]));
+            let mut fs: FixedScalar = fixed_scalar(&((*sets)[*set]));
             if ((fs.width == 0) || (((*rev_b).len() + fs.width) > LITERAL_LIMIT)) {
                 return false;
             };
@@ -107,7 +107,7 @@ pub fn pcre_extract_suffix_rev(
         Part::Capture { body: body, .. } | Part::Atomic { body: body } => pcre_extract_suffix_rev(
             &(*ast),
             &(*sets),
-            body,
+            *body,
             (depth + 1),
             &mut (*rev_b),
             &mut (*rev_f),
@@ -135,25 +135,25 @@ pub fn pcre_extract_suffix_rev(
             max: max,
             ..
         } => {
-            if (min == 0) {
+            if (*min == 0) {
                 return false;
             };
-            if (min == 1) && (max == 1) {
+            if (*min == 1) && (*max == 1) {
                 return pcre_extract_suffix_rev(
                     &(*ast),
                     &(*sets),
-                    body,
+                    *body,
                     (depth + 1),
                     &mut (*rev_b),
                     &mut (*rev_f),
                 );
             };
-            let mut reps: usize = if (min > 16) { 16 } else { min };
+            let mut reps: usize = if (*min > 16) { 16 } else { *min };
             for _r in 0..reps {
                 if !(pcre_extract_suffix_rev(
                     &(*ast),
                     &(*sets),
-                    body,
+                    *body,
                     (depth + 1),
                     &mut (*rev_b),
                     &mut (*rev_f),
@@ -161,7 +161,7 @@ pub fn pcre_extract_suffix_rev(
                     return false;
                 };
             }
-            ((min == max) && (reps == min))
+            ((min == max) && (reps == *min))
         }
         Part::Choice { .. } | Part::Backref { .. } | Part::Grapheme => false,
     }
@@ -179,7 +179,7 @@ pub fn pcre_extract_behind_lit(
     if (depth >= PCRE_MAX_AST_DEPTH) {
         return false;
     };
-    match ((*ast).nodes)[node_id].clone() {
+    match &((*ast).nodes)[node_id] {
         Part::Nothing
         | Part::AtStart
         | Part::AtEnd
@@ -193,7 +193,7 @@ pub fn pcre_extract_behind_lit(
         Part::Capture { body: body, .. } | Part::Atomic { body: body } => pcre_extract_behind_lit(
             &(*ast),
             &(*sets),
-            body,
+            *body,
             (depth + 1),
             &mut (*best_b),
             &mut (*best_f),
@@ -208,7 +208,7 @@ pub fn pcre_extract_behind_lit(
                 let _ = pcre_extract_suffix_rev(
                     &(*ast),
                     &(*sets),
-                    body,
+                    *body,
                     (depth + 1),
                     &mut (rb),
                     &mut (rf),
@@ -262,7 +262,7 @@ pub fn pcre_collect_reqs(
         return ();
     };
     let mut tail = pf_edge(&((*ast).nodes), &(*sets), node_id, EdgeSide::Tail, depth);
-    match ((*ast).nodes)[node_id].clone() {
+    match &((*ast).nodes)[node_id] {
         Part::Nothing
         | Part::AtStart
         | Part::AtEnd
@@ -274,11 +274,11 @@ pub fn pcre_collect_reqs(
         | Part::WordBound { .. }
         | Part::ResetStart => (),
         Part::Sym { set: set } => {
-            let mut fs: FixedScalar = fixed_scalar(&((*sets)[set]));
+            let mut fs: FixedScalar = fixed_scalar(&((*sets)[*set]));
             req_acc_push_fixed(&mut (*acc), fs);
         }
         Part::Capture { body: body, .. } | Part::Atomic { body: body } => {
-            pcre_collect_reqs(&(*ast), &(*sets), body, (depth + 1), &mut (*acc));
+            pcre_collect_reqs(&(*ast), &(*sets), *body, (depth + 1), &mut (*acc));
         }
         Part::Series { kids: kids } => {
             for i in 0..(kids).len() {
@@ -291,20 +291,20 @@ pub fn pcre_collect_reqs(
             max: max,
             ..
         } => {
-            if (min == 0) {
+            if (*min == 0) {
                 req_acc_flush(&mut (*acc));
-            } else if (min == 1) && (max == 1) {
-                pcre_collect_reqs(&(*ast), &(*sets), body, (depth + 1), &mut (*acc));
+            } else if (*min == 1) && (*max == 1) {
+                pcre_collect_reqs(&(*ast), &(*sets), *body, (depth + 1), &mut (*acc));
             } else {
                 let mut saved: EdgeMask = (*acc).prev;
-                if (max != 1) {
+                if (*max != 1) {
                     (*acc).prev = EDGE_UNKNOWN;
                 };
-                pcre_collect_reqs(&(*ast), &(*sets), body, (depth + 1), &mut (*acc));
+                pcre_collect_reqs(&(*ast), &(*sets), *body, (depth + 1), &mut (*acc));
                 (*acc).prev = saved;
                 let mut single_sym: bool = false;
-                if (min > 1) {
-                    if let Part::Sym { set: set } = (((*ast).nodes)[body]) {
+                if (*min > 1) {
+                    if let Part::Sym { set: set } = (((*ast).nodes)[*body]) {
                         let mut fs: FixedScalar = fixed_scalar(&((*sets)[set]));
                         if (fs.width != 0) {
                             single_sym = true;
@@ -315,7 +315,7 @@ pub fn pcre_collect_reqs(
                         };
                     };
                 };
-                if (((max > min) || (min > 16)) || ((min > 1) && !(single_sym))) {
+                if (((max > min) || (*min > 16)) || ((*min > 1) && !(single_sym))) {
                     req_acc_flush(&mut (*acc));
                 };
             };
@@ -332,7 +332,7 @@ pub fn pcre_collect_reqs(
                 let mut ahead = literal_prefix(
                     &((*ast).nodes),
                     &(*sets),
-                    body,
+                    *body,
                     (depth + 1),
                     LiteralUse::Probe,
                 );
@@ -354,7 +354,7 @@ pub fn pcre_collect_reqs(
                 } else {
                     EDGE_UNKNOWN
                 });
-                pcre_collect_reqs(&(*ast), &(*sets), body, (depth + 1), &mut (sub_acc));
+                pcre_collect_reqs(&(*ast), &(*sets), *body, (depth + 1), &mut (sub_acc));
                 req_acc_flush(&mut (sub_acc));
                 for i in 0..(sub_acc.runs).len() {
                     if (((*acc).runs).len() < PCRE_MAX_RUNS) {
@@ -405,7 +405,7 @@ pub fn pcre_min_span(
             behind: 0,
         };
     };
-    match ((*ast).nodes)[node_id].clone() {
+    match &((*ast).nodes)[node_id] {
         Part::Nothing
         | Part::AtStart
         | Part::AtEnd
@@ -426,7 +426,7 @@ pub fn pcre_min_span(
             body: body,
         } => {
             if let PcreLookKind::PosAhead = (kind) {
-                let mut b = pcre_min_span(&(*ast), &(*sets), body, visiting, (depth + 1));
+                let mut b = pcre_min_span(&(*ast), &(*sets), *body, visiting, (depth + 1));
                 PcreMinSpan {
                     needed: b.needed,
                     behind: b.behind,
@@ -438,7 +438,7 @@ pub fn pcre_min_span(
                     behind: (pcre_width(
                         &(*ast),
                         &(*sets),
-                        body,
+                        *body,
                         WidthUnit::Bytes,
                         visiting,
                         (depth + 1),
@@ -458,7 +458,7 @@ pub fn pcre_min_span(
             }
         }
         Part::Sym { set: set } => {
-            let mut b: ByteBounds = set_byte_bounds(&((*sets)[set]));
+            let mut b: ByteBounds = set_byte_bounds(&((*sets)[*set]));
             if b.dead {
                 return PcreMinSpan {
                     consumed: 0,
@@ -481,7 +481,7 @@ pub fn pcre_min_span(
             behind: 0,
         },
         Part::Capture { body: body, .. } | Part::Atomic { body: body } => {
-            pcre_min_span(&(*ast), &(*sets), body, visiting, (depth + 1))
+            pcre_min_span(&(*ast), &(*sets), *body, visiting, (depth + 1))
         }
         Part::Series { kids: kids } => {
             let mut span = PcreMinSpan {
@@ -540,9 +540,9 @@ pub fn pcre_min_span(
             max: max,
             ..
         } => {
-            let mut bs = pcre_min_span(&(*ast), &(*sets), body, visiting, (depth + 1));
-            let mut max_consumed = pat_saturating_mul(max, bs.max_consumed);
-            if (min == 0) {
+            let mut bs = pcre_min_span(&(*ast), &(*sets), *body, visiting, (depth + 1));
+            let mut max_consumed = pat_saturating_mul(*max, bs.max_consumed);
+            if (*min == 0) {
                 return PcreMinSpan {
                     max_consumed: max_consumed,
                     consumed: 0,
@@ -550,7 +550,7 @@ pub fn pcre_min_span(
                     behind: 0,
                 };
             };
-            let mut consumed = pat_saturating_mul(min, bs.consumed);
+            let mut consumed = pat_saturating_mul(*min, bs.consumed);
             let mut needed =
                 pat_saturating_add(pat_saturating_mul((min - 1), bs.consumed), bs.needed);
             PcreMinSpan {
@@ -652,7 +652,7 @@ pub fn pcre_extract_pos_masks_walk(
     if ((depth >= PCRE_MAX_AST_DEPTH) || ((*pm).len >= 4u8)) {
         return false;
     };
-    match ((*ast).nodes)[node_id].clone() {
+    match &((*ast).nodes)[node_id] {
         Part::Nothing
         | Part::AtStart
         | Part::AtEnd
@@ -664,7 +664,7 @@ pub fn pcre_extract_pos_masks_walk(
         | Part::WordBound { .. }
         | Part::ResetStart => true,
         Part::Capture { body: body, .. } | Part::Atomic { body: body } => {
-            pcre_extract_pos_masks_walk(&(*ast), &(*sets), body, (depth + 1), &mut (*pm))
+            pcre_extract_pos_masks_walk(&(*ast), &(*sets), *body, (depth + 1), &mut (*pm))
         }
         Part::Look {
             kind: kind,
@@ -675,7 +675,7 @@ pub fn pcre_extract_pos_masks_walk(
             {
                 let mut sub: PcrePosMasks = pcre_pos_masks_empty();
                 let _ =
-                    pcre_extract_pos_masks_walk(&(*ast), &(*sets), body, (depth + 1), &mut (sub));
+                    pcre_extract_pos_masks_walk(&(*ast), &(*sets), *body, (depth + 1), &mut (sub));
                 if (sub.len > 0u8) {
                     (*pm) = sub;
                     return false;
@@ -684,7 +684,7 @@ pub fn pcre_extract_pos_masks_walk(
             true
         }
         Part::Sym { set: set } => {
-            let mut m: ByteMask = set_to_mask(&((*sets)[set]));
+            let mut m: ByteMask = set_to_mask(&((*sets)[*set]));
             if (m.wide || mask_is_empty(m)) {
                 return false;
             };
@@ -699,15 +699,15 @@ pub fn pcre_extract_pos_masks_walk(
             max: max,
             ..
         } => {
-            if (min == 0) {
+            if (*min == 0) {
                 return false;
             };
-            if let Part::Sym { set: set } = (((*ast).nodes)[body]) {
+            if let Part::Sym { set: set } = (((*ast).nodes)[*body]) {
                 let mut m: ByteMask = set_to_mask(&((*sets)[set]));
                 if (m.wide || mask_is_empty(m)) {
                     return false;
                 };
-                let mut fill: usize = if (min > 4) { 4 } else { min };
+                let mut fill: usize = if (*min > 4) { 4 } else { *min };
                 for _i in 0..fill {
                     if ((*pm).len >= 4u8) {
                         break;
@@ -716,13 +716,13 @@ pub fn pcre_extract_pos_masks_walk(
                     pcre_pos_masks_set(&mut (*pm), idx, m);
                     (*pm).len += 1u8;
                 }
-                return ((min == max) && (min <= 4));
+                return ((min == max) && (*min <= 4));
             };
-            if (min == 1) && (max == 1) {
+            if (*min == 1) && (*max == 1) {
                 return pcre_extract_pos_masks_walk(
                     &(*ast),
                     &(*sets),
-                    body,
+                    *body,
                     (depth + 1),
                     &mut (*pm),
                 );
@@ -809,19 +809,19 @@ pub fn pcre_leading_word_bound(
     if (depth >= PCRE_MAX_AST_DEPTH) {
         return None;
     };
-    match ((*ast).nodes)[node_id].clone() {
+    match &((*ast).nodes)[node_id] {
         Part::WordBound {
             set: set,
             kind: kind,
         } => {
             if let WordBoundKind::Boundary = (kind) {
-                Some((set as u32))
+                Some((*set as u32))
             } else {
                 None
             }
         }
         Part::Capture { body: body, .. } | Part::Atomic { body: body } => {
-            pcre_leading_word_bound(&(*ast), body, (depth + 1))
+            pcre_leading_word_bound(&(*ast), *body, (depth + 1))
         }
         Part::Series { kids: kids } => {
             for i in 0..(kids).len() {
@@ -927,9 +927,9 @@ pub fn pcre_extract_alt_lits(
     if (depth >= PCRE_MAX_AST_DEPTH) {
         return None;
     };
-    match ((*ast).nodes)[node_id].clone() {
+    match &((*ast).nodes)[node_id] {
         Part::Capture { body: body, .. } | Part::Atomic { body: body } => {
-            pcre_extract_alt_lits(&(*ast), &(*sets), body, (depth + 1))
+            pcre_extract_alt_lits(&(*ast), &(*sets), *body, (depth + 1))
         }
         Part::Series { kids: kids } => {
             if ((kids).len() == 1) {
@@ -1084,7 +1084,7 @@ pub fn pcre_extract_plan(
         } else if !(matches!(start_skip, SkipKind::None)) {
             start_scan = PcreStartScan::Skip { kind: start_skip };
         } else if let Some(ws_id) = (pcre_leading_word_bound(&(*ast), root, 0)) {
-            let mut ws: PcreSet = (*pcre_sets)[(ws_id as usize)].clone();
+            let ws: &PcreSet = &(*pcre_sets)[(ws_id as usize)];
             if pcre_is_std_word_ascii(&(ws))
                 && start_edge.ne
                 && ((start_edge.mask.lo | start_edge.mask.hi) != 0)

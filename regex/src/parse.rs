@@ -217,7 +217,7 @@ pub fn parse_with_dialect(
         };
         let mut raw_bytes: bool = 'done: {
             for i in 0..(p.sets).len() {
-                let mut rs: Vec<Chars> = ((p.sets)[i]).ranges.clone();
+                let rs: &Vec<Chars> = &((p.sets)[i]).ranges;
                 if ((rs).len() > 0) && (((rs)[((rs).len() - 1)]).hi > PAT_SCALARS) {
                     break 'done true;
                 };

@@ -68,7 +68,7 @@ pub fn pat_partition_mode(
         class: 0,
     });
     for a in 0..(*sets).len() {
-        let mut s: Set = (*sets)[a].clone();
+        let s: &Set = &(*sets)[a];
         let mut word_idx: usize = (a >> 6);
         let mut bit: usize = (1usize << (a & 63));
         let mut n_classes: usize = ((*sig).len() / words);
@@ -570,7 +570,7 @@ pub fn pat_saturating_mul(mut a: usize, mut b: usize) -> usize {
 
 // pkg/regex/pattern.blood:443
 pub fn pat_least(mut parts: &Vec<Part>, mut i: usize) -> usize {
-    match (*parts)[i].clone() {
+    match &(*parts)[i] {
         Part::StartSearch
         | Part::EndTextOptNl { .. }
         | Part::Atomic { .. }
@@ -584,7 +584,7 @@ pub fn pat_least(mut parts: &Vec<Part>, mut i: usize) -> usize {
         Part::AtStart => 0,
         Part::LineStart { .. } => 0,
         Part::LineEnd { .. } => 0,
-        Part::Capture { body: body, .. } => pat_least(&(*parts), body),
+        Part::Capture { body: body, .. } => pat_least(&(*parts), *body),
         Part::Not { set: _, unicode: _ } => 0,
         Part::WordBound { set: _, kind: _ } => 0,
         Part::Series { kids: kids } => {
@@ -610,7 +610,7 @@ pub fn pat_least(mut parts: &Vec<Part>, mut i: usize) -> usize {
             max: _,
             possessive: _,
             lazy: _,
-        } => pat_saturating_mul(min, pat_least(&(*parts), body)),
+        } => pat_saturating_mul(*min, pat_least(&(*parts), *body)),
     }
 }
 
@@ -838,7 +838,7 @@ pub fn pat_start_half_unicode(mut parts: &Vec<Part>, mut sets: &Vec<Set>) -> boo
         } = ((*parts)[i])
         {
             if let WordBoundKind::StartHalf = (kind) {
-                let mut s: Set = (*sets)[set].clone();
+                let s: &Set = &(*sets)[set];
                 if wb_unicode(&(s)) {
                     return true;
                 };

@@ -76,7 +76,7 @@ pub fn run_sequence(
     mut at: &mut RunPrefix,
     mut saves: &mut Vec<RunSave>,
 ) -> bool {
-    match (*parts)[id].clone() {
+    match &(*parts)[id] {
         Part::Sym { .. } => (*at).required += 1,
         Part::Capture {
             idx: idx,
@@ -87,7 +87,7 @@ pub fn run_sequence(
                 slot: (2 * idx),
                 prefix: (*at),
             });
-            if !(run_sequence(&(*parts), body, &mut (*at), &mut (*saves))) {
+            if !(run_sequence(&(*parts), *body, &mut (*at), &mut (*saves))) {
                 return false;
             };
             (*saves).push(RunSave {
@@ -109,11 +109,11 @@ pub fn run_sequence(
             possessive: false,
             lazy: false,
         } => {
-            if let Part::Sym { .. } = ((*parts)[body]) {
+            if let Part::Sym { .. } = ((*parts)[*body]) {
                 (*at).required += min;
                 (*at).room = pat_saturating_add((*at).room, (max - min));
             } else {
-                if ((min == 0) || (min != max)) {
+                if ((*min == 0) || (min != max)) {
                     return false;
                 };
                 let mut start = (*saves).len();
@@ -121,7 +121,7 @@ pub fn run_sequence(
                     required: 0,
                     room: 0,
                 };
-                if !(run_sequence(&(*parts), body, &mut (unit), &mut (*saves))) {
+                if !(run_sequence(&(*parts), *body, &mut (unit), &mut (*saves))) {
                     return false;
                 };
                 let mut prefix = add_copies((*at), unit, (min - 1));
@@ -254,11 +254,11 @@ pub fn run_plan(mut p: &Parsed, mut masks: &Vec<usize>) -> Option<CountedRun> {
     let Some(atom) = (run_atom(&(*p), &(*masks), inner)) else {
         return None;
     };
-    let mut width: usize = match atom.clone() {
+    let mut width: usize = match &atom {
         RunAtom::Bytes { .. } | RunAtom::Scalars { .. } => 1,
         RunAtom::Literal { unit: unit } => (unit).len(),
     };
-    let mut single: u16 = if let RunAtom::Bytes { set: set } = (atom.clone()) {
+    let mut single: u16 = if let RunAtom::Bytes { set: set } = (&atom) {
         run_single_of(&(set))
     } else {
         256u16
@@ -615,7 +615,7 @@ pub fn run_find(
         };
         return hit;
     };
-    let mut hit: Option<Span> = match (*run).atom.clone() {
+    let mut hit: Option<Span> = match &(*run).atom {
         RunAtom::Bytes { set: set } => {
             if whole && (n > limit) {
                 return None;
@@ -628,7 +628,7 @@ pub fn run_find(
             starts: starts,
         } => run_scalars(
             &(ascii),
-            wide,
+            *wide,
             &(starts),
             &(*alpha),
             d,
@@ -674,9 +674,9 @@ pub fn run_slots(
     if (nslots == 2) {
         return ();
     };
-    match (*run).groups.clone() {
+    match &(*run).groups {
         RunGroups::Unit { outer: outer } => {
-            let mut last = match (*run).atom.clone() {
+            let mut last = match &(*run).atom {
                 RunAtom::Bytes { .. } => (sp.hi - 1),
                 RunAtom::Scalars { .. } => {
                     let mut p = align_utf8_floor(d, sp.lo, (sp.hi - 1));
@@ -689,7 +689,7 @@ pub fn run_slots(
                 RunAtom::Literal { unit: unit } => (sp.hi - (unit).len()),
             };
             for i in 1..(nslots / 2) {
-                ((*w).best_slots)[(i * 2)] = if (i <= outer) { sp.lo } else { last };
+                ((*w).best_slots)[(i * 2)] = if (i <= *outer) { sp.lo } else { last };
                 ((*w).best_slots)[((i * 2) + 1)] = sp.hi;
             }
         }

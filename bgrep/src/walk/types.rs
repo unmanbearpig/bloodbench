@@ -369,7 +369,7 @@ pub fn format_type_list_from(mut defs: &[TypeDef]) -> String {
         if (i > 0) {
             std_text_push_byte(&mut (out), 10u8);
         };
-        let mut nm: String = (names)[i].clone();
+        let nm: &String = &(names)[i];
         out.push_str(&(nm));
         out.push_str(": ");
         if let Some(idx) = (find_type_def(&(defs), &(nm))) {
@@ -425,7 +425,7 @@ pub fn matches_type_set_bytes(
         if (dot > 0) && (dot < name.len()) {
             let mut elen: usize = (name.len() - dot);
             for i in 0..exts.len() {
-                let mut e: String = (exts)[i].clone();
+                let e: &String = &(exts)[i];
                 if (e.len() == elen) {
                     let mut eq: bool = 'done: {
                         for k in 0..elen {

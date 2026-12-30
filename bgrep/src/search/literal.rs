@@ -855,7 +855,7 @@ pub fn om_regex_slice(
     ((*s).spans_buf).clear();
     let mut used_anchor: bool = false;
     if (slice.len() >= ANCHOR_MIN_LINE) {
-        if let Some(aw) = ((*anchor).clone())
+        if let Some(aw) = (&(*anchor))
             && anchor_usable(slice, &(aw))
         {
             used_anchor = true;
@@ -1643,7 +1643,7 @@ pub fn drive_literal_cached_with<S: MatchSink>(
     if flags.fold && !(flags.ascii_fold) && needs_uni_fold(needle) {
         if std_bytes_is_ascii(needle) {
             let (want_s, want_k) = needle_sk_flags(needle);
-            match (*pre).clone() {
+            match &(*pre) {
                 Some(fn_) => {
                     drive_literal_ascii_sk(
                         data,
@@ -1676,7 +1676,7 @@ pub fn drive_literal_cached_with<S: MatchSink>(
                 }
             };
         } else {
-            match (*pre).clone() {
+            match &(*pre) {
                 Some(fn_) => {
                     drive_literal_uni_fold(data, &(fn_), flags, limit, &mut (*sink));
                     return ();

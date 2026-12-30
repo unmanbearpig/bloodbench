@@ -44,14 +44,14 @@ pub fn pcre_anchor_window(
     if (k == 0) {
         return None;
     };
-    let mut x_set: PcreSet = ((*m).sets)[((*m).plan.anchor.x_set as usize)].clone();
+    let x_set: &PcreSet = &((*m).sets)[((*m).plan.anchor.x_set as usize)];
     let mut w_lo: usize = 0;
     let mut w_hi: usize = 0;
     if (pcre_set_prev_unit(&(x_set), hay, k) > 0) {
         w_lo = pcre_run_start(&(x_set), hay, k);
         w_hi = k;
     } else if (*m).plan.anchor.has_gap {
-        let mut y_set: PcreSet = ((*m).sets)[((*m).plan.anchor.gap_set as usize)].clone();
+        let y_set: &PcreSet = &((*m).sets)[((*m).plan.anchor.gap_set as usize)];
         if (pcre_set_prev_unit(&(y_set), hay, k) == 0) {
             return None;
         };
@@ -84,7 +84,7 @@ pub fn pcre_run_skip(
     if (pos < (*skip_checked)) {
         return None;
     };
-    let mut xs: PcreSet = ((*m).sets)[((*m).plan.anchor.x_set as usize)].clone();
+    let xs: &PcreSet = &((*m).sets)[((*m).plan.anchor.x_set as usize)];
     if (pcre_set_unit(&(xs), hay, pos) == 0) {
         return None;
     };
@@ -155,7 +155,7 @@ pub fn pcre_run_linear(
                     max: max,
                     ..
                 } => {
-                    let mut set: PcreSet = (sets)[(set_id as usize)].clone();
+                    let set: &PcreSet = &(sets)[(set_id as usize)];
                     let mut min_u: usize = (min as usize);
                     let mut max_u: usize = if (max == u32::MAX) {
                         usize::MAX
@@ -367,13 +367,13 @@ pub fn pcre_search_linear(mut m: &PcreMatcher, mut hay: &[u8], mut from: usize) 
     let mut skip_b: usize = (*m).lit_skip_bytes;
     {
         loop {
-            match (*m).plan.start_scan.clone() {
+            match &(*m).plan.start_scan {
                 PcreStartScan::Lit {
                     lit: lit,
                     behind_shift: behind_shift,
                 } => {
-                    if (pos < behind_shift) {
-                        pos = behind_shift;
+                    if (pos < *behind_shift) {
+                        pos = *behind_shift;
                     };
                     if (pos > hay.len()) {
                         return LinearSearch::Miss;
@@ -395,7 +395,7 @@ pub fn pcre_search_linear(mut m: &PcreMatcher, mut hay: &[u8], mut from: usize) 
                     pos = (hit + behind_shift);
                 }
                 PcreStartScan::Skip { kind: kind } => {
-                    let mut hit: usize = skip_next(kind, hay, pos);
+                    let mut hit: usize = skip_next(*kind, hay, pos);
                     if (hit >= hay.len()) {
                         return LinearSearch::Miss;
                     };
@@ -862,13 +862,13 @@ pub fn pcre_search_with_budget(
     let mut skip_checked: usize = 0;
     {
         loop {
-            match (*m).plan.start_scan.clone() {
+            match &(*m).plan.start_scan {
                 PcreStartScan::Lit {
                     lit: lit,
                     behind_shift: behind_shift,
                 } => {
-                    if (pos < behind_shift) {
-                        pos = behind_shift;
+                    if (pos < *behind_shift) {
+                        pos = *behind_shift;
                     };
                     if (pos > hay.len()) {
                         return false;
@@ -889,13 +889,13 @@ pub fn pcre_search_with_budget(
                             return false;
                         }
                     };
-                    if ((hit >= hay.len()) || (behind_shift > (hay.len() - hit))) {
+                    if ((hit >= hay.len()) || (*behind_shift > (hay.len() - hit))) {
                         return false;
                     };
                     pos = (hit + behind_shift);
                 }
                 PcreStartScan::Skip { kind: kind } => {
-                    let mut hit: usize = skip_next(kind, hay, pos);
+                    let mut hit: usize = skip_next(*kind, hay, pos);
                     if (hit >= hay.len()) {
                         return false;
                     };

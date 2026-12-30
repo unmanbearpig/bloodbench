@@ -563,7 +563,7 @@ pub fn expand_braces(mut pat: &str) -> Vec<String> {
         let mut may_have_more: bool = false;
         let mut n: usize = (cur).len();
         for idx in 0..n {
-            let mut item: String = (cur)[idx].clone();
+            let item: &String = &(cur)[idx];
             left_bytes = (left_bytes - item.len());
             if capped {
                 (next).push((item).to_owned());
@@ -604,7 +604,7 @@ pub fn expand_braces(mut pat: &str) -> Vec<String> {
                             may_have_more = true;
                         };
                         for a in 0..(alts).len() {
-                            let mut alt: String = (alts)[a].clone();
+                            let alt: &String = &(alts)[a];
                             if !(may_have_more) && has_byte_from((alt).as_bytes(), 0usize, 123u8) {
                                 may_have_more = true;
                             };

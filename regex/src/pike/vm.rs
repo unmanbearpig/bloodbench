@@ -1425,7 +1425,7 @@ pub fn pike_exec(
     mut start_only: bool,
     mut raw_from: bool,
 ) -> bool {
-    if let Some(run) = ((*prog).run.clone()) {
+    if let Some(run) = (&(*prog).run) {
         let mut q: RunQuery = if full {
             RunQuery::Whole
         } else if (nslots == 0) {

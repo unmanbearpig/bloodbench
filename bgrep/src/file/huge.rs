@@ -123,7 +123,7 @@ pub fn try_search_huge_mapped(
                 json_begin(&mut (*sink), &((jpath_1).as_slice()));
                 bp += ((*sink).len() - jb);
                 for i in 0..lines {
-                    let mut lm: LineMatch = (found.lines)[i].clone();
+                    let lm: &LineMatch = &(found.lines)[i];
                     let mut subs: &[Submatch] =
                         (&(((found.lines)[i]).matches)[0..(((found.lines)[i]).matches).len()]);
                     let mut jpath_2: Bytes = json_path(path, &(*opts));
@@ -1779,7 +1779,7 @@ pub fn huge_search_serial_from_core(
                 };
                 if (cut > 0) {
                     if (*acc).active {
-                        if let Some(c) = ((*opts).fragments.clone()) {
+                        if let Some(c) = (&(*opts).fragments) {
                             FragmentAccum_feed(
                                 &mut (*acc),
                                 &(c),
@@ -1897,7 +1897,7 @@ pub fn huge_search_serial_from_core(
                     };
                     if ((*carry).len() > 0) {
                         if (*acc).active {
-                            if let Some(c) = ((*opts).fragments.clone()) {
+                            if let Some(c) = (&(*opts).fragments) {
                                 FragmentAccum_feed(&mut (*acc), &(c), &((*carry).as_slice()));
                             };
                         };

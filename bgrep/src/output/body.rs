@@ -33,7 +33,7 @@ pub fn line_captures_for(mut body: &[u8], mut tpl: &str, mut e: &Engine) -> Vec<
     if rx_template_needs_captures(tpl) {
         if let Engine::Regex {
             matcher: matcher, ..
-        } = ((*e).clone())
+        } = (&*e)
         {
             return rx_pike_captures_all_bytes_raw(&(matcher), body);
         };
@@ -198,7 +198,7 @@ pub fn pcre_push_cap_ref(
             if (sm.end <= body.len()) {
                 (*out).extend_from_slice(&(&(body)[sm.start..sm.end]));
             };
-        } else if let Some(cv) = ((*caps_opt).clone()) {
+        } else if let Some(cv) = (&(*caps_opt)) {
             if (idx < (cv).len()) {
                 if let Some(sp) = ((cv)[idx]) {
                     if (sp.hi <= body.len()) && (sp.lo <= sp.hi) {
@@ -299,7 +299,7 @@ pub fn push_expanded_match_cur(
         rx_expand_template_into(tpl, body, &((*caps)[idx]), &mut (*out));
     } else if let Engine::Pcre {
         matcher: matcher, ..
-    } = ((*e).clone())
+    } = (&*e)
     {
         if rx_template_needs_captures(tpl) {
             push_expanded_pcre_match(&mut (*out), body, sm, &(matcher), tpl, &mut (*cur));
@@ -498,7 +498,7 @@ pub fn push_line_body(
     if !(fmt.trim) {
         return push_line_body_trimmed(&mut (*out), text, &(subs), kind, fmt, &(*replace), &(*e));
     };
-    if let Some(tpl) = ((*replace).clone())
+    if let Some(tpl) = (&(*replace))
         && (subs.len() > 0)
     {
         return push_replaced_line_trimmed(&mut (*out), text, &(subs), kind, fmt, &(tpl), &(*e));
@@ -644,7 +644,7 @@ pub fn push_line_body_trimmed(
     mut replace: &Option<String>,
     mut e: &Engine,
 ) -> () {
-    match (*replace).clone() {
+    match &(*replace) {
         Some(tpl) => {
             if (subs.len() == 0) {
                 if let Some(max_col) = (fmt.max_columns) {

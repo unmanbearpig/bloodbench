@@ -416,7 +416,7 @@ pub fn gitfile_paths(mut repo_dir: &[u8], mut ptr_text: &str) -> Option<(Bytes, 
 
 // pkg/walk/walk.blood:295
 pub fn gitfile_exclude_path(mut gitdir: &[u8], mut commondir_text: &Option<String>) -> Bytes {
-    let mut excl_root: Bytes = match (*commondir_text).clone() {
+    let mut excl_root: Bytes = match &(*commondir_text) {
         Some(cd_text) => {
             let mut cd: String = trim_ws(&(first_line(&(cd_text))));
             if (cd.len() > 0usize) {
@@ -1109,7 +1109,7 @@ pub fn fs_ensure_global_ignore(mut core: &mut WalkCore, mut global_ignore: &Opti
         return ();
     };
     (*core).global_loaded = true;
-    if let Some(p) = ((*global_ignore).clone())
+    if let Some(p) = (&(*global_ignore))
         && (p.len() > 0usize)
     {
         if let Some(raw) = (read_bytes_quiet(&(p))) {
@@ -1254,7 +1254,7 @@ pub fn fs_walk_push(mut w: &mut Walk, mut dir: Bytes, mut rel: Bytes, mut depth:
     let mut scan_ig: bool = !((*w).opts.no_ignore);
     let mut quiet_dir: bool = true;
     for i in 0..(list).len() {
-        let mut name: String = ((list)[i]).name.clone();
+        let name: &String = &((list)[i]).name;
         let mut kind: std_sys_FileKind = ((list)[i]).kind;
         let mut hidden: bool = ((list)[i]).hidden;
         if scan_ig && (name.len() > 0usize) && ((name).as_bytes()[0usize] == 46u8) {
@@ -1420,7 +1420,7 @@ pub fn Walk_next(mut w: &mut Walk) -> Option<Entry> {
                     if ((*w).root_at >= ((*w).opts.roots).len()) {
                         return None;
                     };
-                    let mut root: String = ((*w).opts.roots)[(*w).root_at].clone();
+                    let root: &String = &((*w).opts.roots)[(*w).root_at];
                     (*w).root_at = ((*w).root_at + 1usize);
                     let mut st: std_sys_Stat = match (|| -> Result<_, IoError> {
                         Ok({ (root_stat(&(root)))? })

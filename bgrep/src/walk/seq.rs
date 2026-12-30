@@ -50,7 +50,7 @@ pub fn stream_64k_in_dir(
 ) -> Result<FileHit, i32> {
     match (|| -> Result<_, Many> {
         Ok({
-            let mut fd: std_os_Fd = ((*dir).open_file_at_in((*names).clone(), off, len))?;
+            let mut fd: std_os_Fd = ((*dir).open_file_at_in(&(*names), off, len))?;
             defer!(std_os_close_quiet(fd.clone()));
             if ((*scratch).capacity() > READ_BLOCK) {
                 (*scratch) = Vec::<u8>::with_capacity(READ_BLOCK);
@@ -176,7 +176,7 @@ pub fn load_walked_in_dir(
 ) -> WalkLoaded {
     let mut learn: bool = false;
     let mut existing_pos: usize = 0;
-    if let Some(c) = ((*opts).fragments.clone()) {
+    if let Some(c) = (&(*opts).fragments) {
         match probe_fragments(&(c), frag_bytes, &(*dir), &(*names), off, len) {
             FragmentProbe::Skip => {
                 return WalkLoaded::Step {
@@ -193,7 +193,7 @@ pub fn load_walked_in_dir(
     let mut key: Option<FragmentKey> = None;
     let mut loaded: Load = if learn {
         let mut fd = match (|| -> Result<_, Errno> {
-            Ok({ ((*dir).open_file_at_in((*names).clone(), off, len))? })
+            Ok({ ((*dir).open_file_at_in(&(*names), off, len))? })
         })() {
             Ok(value) => value,
             Err(Errno { code: code }) => {
@@ -204,7 +204,7 @@ pub fn load_walked_in_dir(
         };
         let mut policy = read_policy(&(*opts));
         policy.expect_reg = fcfg.expect_reg;
-        if let Some(c) = ((*opts).fragments.clone()) {
+        if let Some(c) = (&(*opts).fragments) {
             if let Ok(st) = ((fd).fstat()) {
                 key = fragment_key(&(c), st);
             };
@@ -241,7 +241,7 @@ pub fn load_walked_in_dir(
                 && (line_begin(&((*scratch).as_slice()), at) == 0)
             {
                 if let Some(k) = (key) {
-                    if let Some(c) = ((*opts).fragments.clone()) {
+                    if let Some(c) = (&(*opts).fragments) {
                         learn_fragment_row(
                             &(c),
                             frag_bytes,
@@ -292,8 +292,7 @@ pub fn load_walked_in_dir(
                 } else {
                     match (|| -> Result<_, Many> {
                         Ok({
-                            let mut fd2: std_os_Fd =
-                                ((*dir).open_file_at_in((*names).clone(), off, len))?;
+                            let mut fd2: std_os_Fd = ((*dir).open_file_at_in(&(*names), off, len))?;
                             defer!(std_os_close_quiet(fd2.clone()));
                             Ok((search_binary_fd(
                                 shown,
@@ -337,8 +336,7 @@ pub fn load_walked_in_dir(
             } else if reports_walked_binary_prefix(&(*opts), at) {
                 match (|| -> Result<_, Many> {
                     Ok({
-                        let mut fd2: std_os_Fd =
-                            ((*dir).open_file_at_in((*names).clone(), off, len))?;
+                        let mut fd2: std_os_Fd = ((*dir).open_file_at_in(&(*names), off, len))?;
                         defer!(std_os_close_quiet(fd2.clone()));
                         Ok((search_walked_binary_prefix_fd(
                             shown,
@@ -369,7 +367,7 @@ pub fn load_walked_in_dir(
         }
         Load::Whole => {
             if let Some(k) = (key) {
-                if let Some(c) = ((*opts).fragments.clone()) {
+                if let Some(c) = (&(*opts).fragments) {
                     learn_fragment_row(
                         &(c),
                         frag_bytes,
@@ -451,7 +449,7 @@ pub fn finish_walked_huge(
     defer!(std_os_close_quiet(hfd.clone()));
     let mut paint: Paint = make_paint(shown, &(*opts), fcfg.color, fcfg.shape);
     let mut acc: FragmentAccum = if let Some(_) = (key) {
-        if let Some(c) = ((*opts).fragments.clone()) {
+        if let Some(c) = (&(*opts).fragments) {
             FragmentAccum_begin(&(c), frag_bytes, existing_pos)
         } else {
             FragmentAccum {
@@ -542,7 +540,7 @@ pub fn search_walked_in_dir(
         if zip_dir_file_is_compressed(&(*dir), &(*names), off, len, entry_name) {
             let mut r: Result<FileHit, i32> = match (|| -> Result<_, Many> {
                 Ok({
-                    let mut fd: std_os_Fd = ((*dir).open_file_at_in((*names).clone(), off, len))?;
+                    let mut fd: std_os_Fd = ((*dir).open_file_at_in(&(*names), off, len))?;
                     defer!(std_os_close_quiet(fd.clone()));
                     {
                         let _layers = layer("std.sys.ProcSys");
@@ -574,7 +572,7 @@ pub fn search_walked_in_dir(
     if (*opts).null_data {
         let mut r: Result<FileHit, i32> = match (|| -> Result<_, Many> {
             Ok({
-                let mut fd: std_os_Fd = ((*dir).open_file_at_in((*names).clone(), off, len))?;
+                let mut fd: std_os_Fd = ((*dir).open_file_at_in(&(*names), off, len))?;
                 defer!(std_os_close_quiet(fd.clone()));
                 let mut o: Options = copy_options(&(*opts));
                 o.crlf = false;
@@ -1499,7 +1497,7 @@ pub fn seq_search_dir_fd(
         if !(matches!(scfg.sink_mode, SinkMode::Buffer)) && ((*sink).len() > 0) {
             (flush(&mut (*sink)))?;
         };
-        if let Some(c) = ((*opts).fragments.clone()) {
+        if let Some(c) = (&(*opts).fragments) {
             save_fragments(&(c), frag_bytes, &(log));
         };
         ParDirOutcome {

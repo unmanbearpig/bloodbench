@@ -882,7 +882,7 @@ pub fn lean_read_in_dir(
     };
     let mut cap_now: usize = (*scratch).capacity();
     let mut opened: Result<std_os_Fd, i32> = match (|| -> Result<_, Errno> {
-        Ok({ Ok(((*dir).open_file_at_in((*names).clone(), off, len))?) })
+        Ok({ Ok(((*dir).open_file_at_in(&(*names), off, len))?) })
     })() {
         Ok(value) => value,
         Err(Errno { code: code }) => Err(code),
@@ -1071,8 +1071,7 @@ pub fn par_walked_step_in(
                     let mut shown: &[u8] = (*shown_buf).as_slice();
                     let mut res: Result<FileHit, i32> = match (|| -> Result<_, Many> {
                         Ok({
-                            let mut fd2: std_os_Fd =
-                                ((*dir).open_file_at_in((*names).clone(), off, len))?;
+                            let mut fd2: std_os_Fd = ((*dir).open_file_at_in(&(*names), off, len))?;
                             defer!(std_os_close_quiet(fd2.clone()));
                             Ok((search_walked_binary_prefix_fd(
                                 shown,
@@ -1105,8 +1104,7 @@ pub fn par_walked_step_in(
                     let mut shown: &[u8] = (*shown_buf).as_slice();
                     let mut res: Result<FileHit, i32> = match (|| -> Result<_, Many> {
                         Ok({
-                            let mut fd2: std_os_Fd =
-                                ((*dir).open_file_at_in((*names).clone(), off, len))?;
+                            let mut fd2: std_os_Fd = ((*dir).open_file_at_in(&(*names), off, len))?;
                             defer!(std_os_close_quiet(fd2.clone()));
                             Ok((search_binary_fd(
                                 shown,

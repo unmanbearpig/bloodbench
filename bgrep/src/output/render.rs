@@ -45,7 +45,7 @@ pub fn json_line_record_impl(
     } else {
         (&(text)[0..line_body_len(text)])
     };
-    let mut caps: Vec<rx_Captures> = match (*replace).clone() {
+    let mut caps: Vec<rx_Captures> = match &(*replace) {
         Some(tpl) => {
             if (subs.len() > 0) {
                 line_captures_for(body, &(tpl), &(*e))
@@ -68,7 +68,7 @@ pub fn json_line_record_impl(
         };
         (*out).extend_from_slice(("{\"match\":").as_bytes());
         json_data(&mut (*out), &(&(text)[sm.start..sm.end]));
-        if let Some(tpl) = ((*replace).clone()) {
+        if let Some(tpl) = (&(*replace)) {
             (rep).clear();
             push_expanded_match_cur(
                 &mut (rep),
@@ -299,7 +299,7 @@ pub fn push_only_matching(
         return ();
     };
     let mut body: &[u8] = (&(text)[0..line_body_len_opt(text, fmt)]);
-    let mut caps: Vec<rx_Captures> = match (*replace).clone() {
+    let mut caps: Vec<rx_Captures> = match &(*replace) {
         Some(tpl) => line_captures_for(body, &(tpl), &(*e)),
         None => Vec::<rx_Captures>::new(),
     };
@@ -314,7 +314,7 @@ pub fn push_only_matching(
     for k in 0..subs.len() {
         let mut sm: Submatch = (subs)[k];
         let mut mcol: bool = Format_has_match_color(fmt);
-        match (*replace).clone() {
+        match &(*replace) {
             Some(tpl) => {
                 if (sm.start > prev_end) {
                     rep_pos += (sm.start - prev_end);
@@ -647,7 +647,7 @@ pub fn push_vimgrep_line(
         push_line_body(&mut (*out), text, &(subs), kind, fmt, &(*replace), &(*e));
         return ();
     };
-    match (*replace).clone() {
+    match &(*replace) {
         Some(tpl) => {
             let mut body: &[u8] = (&(text)[0..line_body_len_opt(text, fmt)]);
             let mut suffix: &[u8] = (&(text)[body.len()..text.len()]);
@@ -765,7 +765,7 @@ pub fn push_vimgrep_line_live(
             };
             return Ok(emitted);
         };
-        match (*replace).clone() {
+        match &(*replace) {
             Some(tpl) => {
                 let mut body: &[u8] = (&(text)[0..line_body_len_opt(text, fmt)]);
                 let mut suffix: &[u8] = (&(text)[body.len()..text.len()]);
@@ -902,7 +902,7 @@ pub fn render_vimgrep(
     mut e: &Engine,
 ) -> () {
     for i in 0..((*scan).lines).len() {
-        let mut lm: LineMatch = ((*scan).lines)[i].clone();
+        let lm: &LineMatch = &((*scan).lines)[i];
         let mut subs: &[Submatch] =
             (&((((*scan).lines)[i]).matches)[0..((((*scan).lines)[i]).matches).len()]);
         push_vimgrep_line(
@@ -946,7 +946,7 @@ pub fn render_human(
     {
         let mut base_ln: usize = (first_line - 1);
         for i in 0..((*scan).lines).len() {
-            let mut lm: LineMatch = ((*scan).lines)[i].clone();
+            let lm: &LineMatch = &((*scan).lines)[i];
             emit_human_line(
                 &mut (*out),
                 path,
@@ -961,7 +961,7 @@ pub fn render_human(
         return ();
     };
     for i in 0..((*scan).lines).len() {
-        let mut lm: LineMatch = ((*scan).lines)[i].clone();
+        let lm: &LineMatch = &((*scan).lines)[i];
         let mut subs: &[Submatch] =
             (&((((*scan).lines)[i]).matches)[0..((((*scan).lines)[i]).matches).len()]);
         push_match_prefix(
@@ -999,7 +999,7 @@ pub fn render_only_at(
     mut e: &Engine,
 ) -> () {
     for i in 0..((*scan).lines).len() {
-        let mut lm: LineMatch = ((*scan).lines)[i].clone();
+        let lm: &LineMatch = &((*scan).lines)[i];
         let mut subs: &[Submatch] =
             (&((((*scan).lines)[i]).matches)[0..((((*scan).lines)[i]).matches).len()]);
         push_only_matching(
@@ -1031,7 +1031,7 @@ pub fn render_json_matches(
     mut e: &Engine,
 ) -> () {
     for i in 0..((*scan).lines).len() {
-        let mut lm: LineMatch = ((*scan).lines)[i].clone();
+        let lm: &LineMatch = &((*scan).lines)[i];
         json_line_record(
             &mut (*out),
             path,
@@ -1150,7 +1150,7 @@ pub fn render_scan_block_live(
         if (*opts).json {
             let mut emitted: usize = 0;
             for i in 0..((*scan).lines).len() {
-                let mut lm: LineMatch = ((*scan).lines)[i].clone();
+                let lm: &LineMatch = &((*scan).lines)[i];
                 let mut subs: &[Submatch] =
                     (&((((*scan).lines)[i]).matches)[0..((((*scan).lines)[i]).matches).len()]);
                 emitted += (stream_json_line_record(
@@ -1177,7 +1177,7 @@ pub fn render_scan_block_live(
             let mut fmt: Format = fmt_for(&(*opts), color);
             let mut emitted: usize = 0;
             for i in 0..((*scan).lines).len() {
-                let mut lm: LineMatch = ((*scan).lines)[i].clone();
+                let lm: &LineMatch = &((*scan).lines)[i];
                 let mut subs: &[Submatch] =
                     (&((((*scan).lines)[i]).matches)[0..((((*scan).lines)[i]).matches).len()]);
                 emitted += (push_vimgrep_line_live(

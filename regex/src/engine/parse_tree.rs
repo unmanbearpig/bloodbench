@@ -180,7 +180,7 @@ pub fn pat_alloc_capture(
                 let _ = ((*p).capture_name_set).insert((name).to_owned());
             } else if (((*p).capture_names).len() >= 16usize) {
                 for i in 0..((*p).capture_names).len() {
-                    let mut prev_n: String = ((*p).capture_names)[i].clone();
+                    let prev_n: &String = &((*p).capture_names)[i];
                     if (prev_n.len() > 0usize) {
                         let _ = ((*p).capture_name_set).insert((prev_n).to_owned());
                     };
@@ -914,7 +914,7 @@ pub fn pat_flags(mut p: &mut Parser, mut cur: Flags) -> Result<Flags, Refused> {
 
 // pkg/regex/engine/parse_tree.blood:597
 pub fn pat_has_capture(mut parts: &Vec<Part>, mut id: usize) -> bool {
-    match (*parts)[id].clone() {
+    match &(*parts)[id] {
         Part::Capture { .. } => true,
         Part::Series { kids: kids } | Part::Choice { kids: kids } => {
             for k in 0..(kids).len() {
@@ -924,7 +924,7 @@ pub fn pat_has_capture(mut parts: &Vec<Part>, mut id: usize) -> bool {
             }
             false
         }
-        Part::Repeat { body: body, .. } => pat_has_capture(&(*parts), body),
+        Part::Repeat { body: body, .. } => pat_has_capture(&(*parts), *body),
         _ => false,
     }
 }

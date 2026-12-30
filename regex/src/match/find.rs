@@ -264,7 +264,7 @@ pub fn matches_bytes(mut m: &Matcher, mut d: &[u8]) -> bool {
     if (d.len() < (*m).prog.min_bytes) {
         return false;
     };
-    if let Some(run) = ((*m).prog.run.clone()) {
+    if let Some(run) = (&(*m).prog.run) {
         return matches!(
             run_find(&(run), &((*m).alphabet), d, 0, RunQuery::Whole),
             Some(_)
@@ -491,7 +491,7 @@ pub fn Matcher_is_match_bytes_at(mut m: &Matcher, mut hay: &[u8], mut from: usiz
     if (*m).anchored && (from > 0) {
         return false;
     };
-    if let Some(run) = ((*m).prog.run.clone()) {
+    if let Some(run) = (&(*m).prog.run) {
         return matches!(
             run_find(&(run), &((*m).alphabet), hay, from, RunQuery::Any),
             Some(_)

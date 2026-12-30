@@ -1821,9 +1821,9 @@ pub fn find_all_dfa_into(
             max: max,
             lazy: false,
             ..
-        }) = ((*m).prog.run.clone())
-            && (min >= 1usize)
-            && (max == usize::MAX)
+        }) = (&(*m).prog.run)
+            && (*min >= 1usize)
+            && (*max == usize::MAX)
         {
             let mut ok_run: bool = false;
             let mut hi_bail: bool = false;
@@ -1863,7 +1863,7 @@ pub fn find_all_dfa_into(
                     lo_a,
                     lo_a,
                     true,
-                    min,
+                    *min,
                     usize::MAX,
                     hi_bail,
                     false,

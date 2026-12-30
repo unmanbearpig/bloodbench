@@ -783,7 +783,7 @@ pub fn run_unsorted_worker(
             };
             match item {
                 UnsortedWork::Files { value: fb } => {
-                    let mut rmeta: UnsortedRoot = (roots)[(fb.root_id as usize)].clone();
+                    let rmeta: &UnsortedRoot = &(roots)[(fb.root_id as usize)];
                     let mut flen: usize = if ((fb.dir_cstr).len() > 0) {
                         ((fb.dir_cstr).len() - 1)
                     } else {
@@ -846,7 +846,7 @@ pub fn run_unsorted_worker(
                     finish_unsorted_item(&(*pool));
                 }
                 UnsortedWork::Dir { value: job } => {
-                    let mut rmeta: UnsortedRoot = (roots)[(job.root_id as usize)].clone();
+                    let rmeta: &UnsortedRoot = &(roots)[(job.root_id as usize)];
                     let mut flen: usize = if ((job.path_cstr).len() > 0) {
                         ((job.path_cstr).len() - 1)
                     } else {
@@ -911,7 +911,7 @@ pub fn run_unsorted_worker(
                     (child_work).clear();
                     let mut snap_hit: bool = false;
                     if job.snap_ok && (job.depth > 0u32) {
-                        if let Some(c) = (wcfg.opts.fragments.clone()) {
+                        if let Some(c) = (&wcfg.opts.fragments) {
                             snap_hit = probe_dir_snap(
                                 &(c),
                                 &(wcfg.frag_bytes),
@@ -1093,7 +1093,7 @@ pub fn run_unsorted_worker(
                         };
                         if job.snap_ok && (job.depth > 0u32) {
                             if dir_is_clean {
-                                if let Some(c) = (wcfg.opts.fragments.clone()) {
+                                if let Some(c) = (&wcfg.opts.fragments) {
                                     record_dir_snap(
                                         &(c),
                                         &mut (ub.log),
@@ -1104,7 +1104,7 @@ pub fn run_unsorted_worker(
                                         &((kept_files).as_slice()),
                                     );
                                 };
-                            } else if let Some(c) = (wcfg.opts.fragments.clone()) {
+                            } else if let Some(c) = (&wcfg.opts.fragments) {
                                 let (ok_sub, next_sig) = mix_dir_local_ignores_sig(
                                     &(c),
                                     job.dig_sig,
@@ -1342,7 +1342,7 @@ pub fn seed_listed_root(
     for sp in (subs).iter().cloned() {
         let mut off: usize = (sp.off as usize);
         let mut len: usize = (sp.len as usize);
-        let mut root_sig: usize = match wcfg.opts.fragments.clone() {
+        let mut root_sig: usize = match &wcfg.opts.fragments {
             Some(c) => c.dir_filter_sig,
             None => 0usize,
         };
@@ -1521,7 +1521,7 @@ pub fn run_unsorted_pool(
         (*ctx).printed_any = uo.printed_any;
         let mut matched: bool = false;
         let mut had_error: bool = init_had_error;
-        if let Some(c) = (wcfg.opts.fragments.clone()) {
+        if let Some(c) = (&wcfg.opts.fragments) {
             let mut dirty = 'done: {
                 for r in (w_outs).iter().cloned() {
                     if r.log.dirty {
@@ -1665,7 +1665,7 @@ pub fn par_walk_unsorted(
         } else {
             vec![]
         };
-        let mut root_sig: usize = match wcfg.opts.fragments.clone() {
+        let mut root_sig: usize = match &wcfg.opts.fragments {
             Some(c) => c.dir_filter_sig,
             None => 0usize,
         };
@@ -1760,7 +1760,7 @@ pub fn par_search_dirs_unsorted(
         let mut spans: Vec<walk_RawDirItem> = vec![];
         let mut cwd: String = (current_cwd()).unwrap_or_else(|| "".to_owned());
         for ri in 0..root_paths.len() {
-            let mut root_path: Bytes = ((root_paths)[ri]).clone();
+            let root_path: &Bytes = &((root_paths)[ri]);
             let mut shown_prefix: Bytes =
                 make_shown_prefix_bytes(&((root_path).as_slice()), prefix_mode);
             let mut glob_prefix: Bytes = glob_prefix_bytes_with_cwd(

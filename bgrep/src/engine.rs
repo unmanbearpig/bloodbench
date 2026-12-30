@@ -599,7 +599,7 @@ pub fn pick_alt_req_plan(mut sets: &Vec<Vec<String>>, mut hints: &Vec<Vec<u8>>) 
     let mut best_f: usize = 0usize;
     let mut have: bool = false;
     for i in 0..(*sets).len() {
-        let mut set: Vec<String> = ((*sets)[i]).clone();
+        let set: &Vec<String> = &((*sets)[i]);
         let mut n: usize = (set).len();
         if ((n < 2usize) || (n > 8usize)) {
             continue;

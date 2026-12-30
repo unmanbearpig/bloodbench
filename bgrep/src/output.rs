@@ -105,7 +105,7 @@ pub const ANSI_MATCH: &'static str = "\x1b[0m\x1b[1m\x1b[31m";
 
 // apps/bgrep/output.blood:95
 pub fn push_context_sep(mut out: &mut Bytes, mut sep: &Option<String>, mut fmt: Format) -> () {
-    if let Some(s) = ((*sep).clone()) {
+    if let Some(s) = (&(*sep)) {
         (*out).extend_from_slice((s).as_bytes());
         push_line_term(&mut (*out), fmt);
     };
@@ -437,7 +437,7 @@ pub fn stream_json_line_record(
         (*sink).extend_from_slice((",\"submatches\":[").as_bytes());
         emitted += ((*sink).len() - b1);
         let mut body: &[u8] = (&(text)[0..line_body_len(text)]);
-        let mut caps: Vec<rx_Captures> = match (*replace).clone() {
+        let mut caps: Vec<rx_Captures> = match &(*replace) {
             Some(tpl) => {
                 if (subs.len() > 0) {
                     line_captures_for(body, &(tpl), &(*e))
@@ -462,7 +462,7 @@ pub fn stream_json_line_record(
             (*sink).extend_from_slice(("{\"match\":").as_bytes());
             emitted += ((*sink).len() - bk);
             emitted += (stream_json_data(&mut (*sink), &(&(text)[sm.start..sm.end])))?;
-            if let Some(tpl) = ((*replace).clone()) {
+            if let Some(tpl) = (&(*replace)) {
                 (rep).clear();
                 push_expanded_match_cur(
                     &mut (rep),

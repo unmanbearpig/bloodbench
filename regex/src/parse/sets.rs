@@ -418,7 +418,7 @@ pub fn pat_general(mut p: &mut Parser, mut name: &str, mut u: &Unicode) -> Resul
             if let None = ((*p).gc_table) {
                 (*p).gc_table = Some(decode_gc());
             };
-            let mut ranges: Vec<Chars> = match (*p).gc_table.clone() {
+            let mut ranges: Vec<Chars> = match &(*p).gc_table {
                 Some(tbl) => general_ranges_from(&(&(tbl)[0..(tbl).len()]), mask),
                 None => Vec::<Chars>::new(),
             };
@@ -435,7 +435,7 @@ pub fn pat_general(mut p: &mut Parser, mut name: &str, mut u: &Unicode) -> Resul
         if (want == 0) {
             return Ok(pat_none());
         };
-        match (*p).general.clone() {
+        match &(*p).general {
             Some(rows) => pat_general_table(&(rows), want),
             None => pat_none(),
         }
@@ -480,7 +480,7 @@ pub fn pat_property(mut p: &mut Parser, mut name: &str, mut u: &Unicode) -> Resu
         if let None = ((*p).properties) {
             (*p).properties = Some((pat_rows(&((*u).properties)))?);
         };
-        match (*p).properties.clone() {
+        match &(*p).properties {
             Some(rows) => pat_property_table(&(rows), &(name)),
             None => pat_none(),
         }
@@ -1182,7 +1182,7 @@ pub fn pat_fold_close(mut p: &mut Parser, mut s: &Set, mut u: &Unicode) -> Resul
             };
             (*p).folds = Some(pairs);
         };
-        match (*p).folds.clone() {
+        match &(*p).folds {
             Some(folds) => {
                 let mut first: Vec<Chars> = pat_fold_step(&(*s), &(folds));
                 if ((first).len() == 0) {

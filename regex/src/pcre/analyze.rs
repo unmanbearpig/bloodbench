@@ -30,7 +30,7 @@ pub fn pcre_width(
             bounded: false,
         };
     };
-    match ((*ast).nodes)[node_id].clone() {
+    match &((*ast).nodes)[node_id] {
         Part::Nothing
         | Part::AtStart
         | Part::AtEnd
@@ -54,7 +54,7 @@ pub fn pcre_width(
                     bounded: true,
                 }
             } else {
-                let mut b: ByteBounds = set_byte_bounds(&((*sets)[set]));
+                let mut b: ByteBounds = set_byte_bounds(&((*sets)[*set]));
                 if b.dead {
                     WidthBounds {
                         min: 0,
@@ -76,14 +76,14 @@ pub fn pcre_width(
             bounded: false,
         },
         Part::Capture { body: body, .. } | Part::Atomic { body: body } => {
-            pcre_width(&(*ast), &(*sets), body, unit, visiting, (depth + 1))
+            pcre_width(&(*ast), &(*sets), *body, unit, visiting, (depth + 1))
         }
         Part::Backref {
             idx: idx,
             icase: icase,
             unicode: unicode,
         } => {
-            let mut g: usize = (idx as usize);
+            let mut g: usize = (*idx as usize);
             if (((g == 0) || (g > ((*ast).group_bodies).len())) || (g > 64)) {
                 return WidthBounds {
                     min: 0,
@@ -107,8 +107,8 @@ pub fn pcre_width(
                 };
             };
             if let WidthUnit::Bytes = (unit)
-                && icase
-                && unicode
+                && *icase
+                && *unicode
             {
                 let mut sw: WidthBounds = pcre_width(
                     &(*ast),
@@ -204,9 +204,9 @@ pub fn pcre_width(
                 PCRE_MAX_LOOKBEHIND
             };
             let mut w: WidthBounds =
-                pcre_width(&(*ast), &(*sets), body, unit, visiting, (depth + 1));
-            let mut mn: usize = pat_saturating_mul(min, w.min);
-            if (max == usize::MAX) {
+                pcre_width(&(*ast), &(*sets), *body, unit, visiting, (depth + 1));
+            let mut mn: usize = pat_saturating_mul(*min, w.min);
+            if (*max == usize::MAX) {
                 if w.bounded && (w.max == 0) {
                     WidthBounds {
                         min: 0,
@@ -227,7 +227,7 @@ pub fn pcre_width(
                     bounded: false,
                 }
             } else {
-                let mut mx: usize = pat_saturating_mul(max, w.max);
+                let mut mx: usize = pat_saturating_mul(*max, w.max);
                 WidthBounds {
                     min: mn,
                     max: mx,
@@ -249,10 +249,10 @@ pub fn pcre_ast_raw_bytes(
     if (depth >= PCRE_MAX_AST_DEPTH) {
         return true;
     };
-    match ((*ast).nodes)[node_id].clone() {
-        Part::Sym { set: set } => pcre_set_has_raw_bytes(&((*sets)[set])),
+    match &((*ast).nodes)[node_id] {
+        Part::Sym { set: set } => pcre_set_has_raw_bytes(&((*sets)[*set])),
         Part::Capture { body: body, .. } | Part::Atomic { body: body } => {
-            pcre_ast_raw_bytes(&(*ast), &(*sets), body, visiting, (depth + 1))
+            pcre_ast_raw_bytes(&(*ast), &(*sets), *body, visiting, (depth + 1))
         }
         Part::Series { kids: kids } | Part::Choice { kids: kids } => {
             for i in 0..(kids).len() {
@@ -266,10 +266,10 @@ pub fn pcre_ast_raw_bytes(
             body: body,
             max: max,
             ..
-        } => ((max > 0) && pcre_ast_raw_bytes(&(*ast), &(*sets), body, visiting, (depth + 1))),
+        } => ((*max > 0) && pcre_ast_raw_bytes(&(*ast), &(*sets), *body, visiting, (depth + 1))),
         Part::Grapheme => pcre_is_raw_grapheme(&(*ast), node_id),
         Part::Backref { idx: idx, .. } => {
-            let mut g: usize = (idx as usize);
+            let mut g: usize = (*idx as usize);
             if (((g == 0) || (g > ((*ast).group_bodies).len())) || (g > 64)) {
                 return true;
             };
@@ -291,10 +291,10 @@ pub fn pcre_is_anchored_search(mut ast: &PcreAst, mut node_id: usize, mut depth:
     if (depth >= PCRE_MAX_AST_DEPTH) {
         return false;
     };
-    match ((*ast).nodes)[node_id].clone() {
+    match &((*ast).nodes)[node_id] {
         Part::StartSearch => true,
         Part::Capture { body: body, .. } | Part::Atomic { body: body } => {
-            pcre_is_anchored_search(&(*ast), body, (depth + 1))
+            pcre_is_anchored_search(&(*ast), *body, (depth + 1))
         }
         Part::Series { kids: kids } => {
             (((kids).len() > 0) && pcre_is_anchored_search(&(*ast), (kids)[0], (depth + 1)))
@@ -314,7 +314,7 @@ pub fn pcre_is_anchored_search(mut ast: &PcreAst, mut node_id: usize, mut depth:
             body: body,
             min: min,
             ..
-        } => ((min >= 1) && pcre_is_anchored_search(&(*ast), body, (depth + 1))),
+        } => ((*min >= 1) && pcre_is_anchored_search(&(*ast), *body, (depth + 1))),
         _ => false,
     }
 }
@@ -324,10 +324,10 @@ pub fn pcre_is_anchored(mut ast: &PcreAst, mut node_id: usize, mut depth: usize)
     if (depth >= PCRE_MAX_AST_DEPTH) {
         return false;
     };
-    match ((*ast).nodes)[node_id].clone() {
+    match &((*ast).nodes)[node_id] {
         Part::AtStart => true,
         Part::Capture { body: body, .. } | Part::Atomic { body: body } => {
-            pcre_is_anchored(&(*ast), body, (depth + 1))
+            pcre_is_anchored(&(*ast), *body, (depth + 1))
         }
         Part::Series { kids: kids } => {
             (((kids).len() > 0) && pcre_is_anchored(&(*ast), (kids)[0], (depth + 1)))
@@ -347,7 +347,7 @@ pub fn pcre_is_anchored(mut ast: &PcreAst, mut node_id: usize, mut depth: usize)
             body: body,
             min: min,
             ..
-        } => ((min >= 1) && pcre_is_anchored(&(*ast), body, (depth + 1))),
+        } => ((*min >= 1) && pcre_is_anchored(&(*ast), *body, (depth + 1))),
         _ => false,
     }
 }
@@ -358,7 +358,7 @@ pub fn pcre_node_cost(mut ast: &PcreAst, mut node_id: usize, mut depth: usize) -
         return (PCRE_MAX_OPS + 1);
     };
     let mut cap: usize = (PCRE_MAX_OPS + 1);
-    match ((*ast).nodes)[node_id].clone() {
+    match &((*ast).nodes)[node_id] {
         Part::Nothing
         | Part::AtStart
         | Part::AtEnd
@@ -375,7 +375,7 @@ pub fn pcre_node_cost(mut ast: &PcreAst, mut node_id: usize, mut depth: usize) -
         Part::Capture { body: body, .. }
         | Part::Atomic { body: body }
         | Part::Look { body: body, .. } => {
-            let mut bc: usize = pcre_node_cost(&(*ast), body, (depth + 1));
+            let mut bc: usize = pcre_node_cost(&(*ast), *body, (depth + 1));
             let mut tot: usize = pat_saturating_add(bc, 2);
             if (tot > cap) { cap } else { tot }
         }
@@ -415,31 +415,31 @@ pub fn pcre_node_cost(mut ast: &PcreAst, mut node_id: usize, mut depth: usize) -
             possessive: possessive,
             ..
         } => {
-            if (min == 0) && (max == 0) {
+            if (*min == 0) && (*max == 0) {
                 return 1;
             };
-            let mut poss_ops: usize = if possessive { 2 } else { 0 };
-            if (min <= PCRE_MAX_REPEAT)
-                && ((max == usize::MAX) || (max <= PCRE_MAX_REPEAT))
-                && pcre_ast_is_bare_sym(&(*ast), body, (depth + 1))
+            let mut poss_ops: usize = if *possessive { 2 } else { 0 };
+            if (*min <= PCRE_MAX_REPEAT)
+                && ((*max == usize::MAX) || (*max <= PCRE_MAX_REPEAT))
+                && pcre_ast_is_bare_sym(&(*ast), *body, (depth + 1))
             {
                 return (1 + poss_ops);
             };
-            let mut bc: usize = pcre_node_cost(&(*ast), body, (depth + 1));
+            let mut bc: usize = pcre_node_cost(&(*ast), *body, (depth + 1));
             if (bc > PCRE_MAX_OPS) {
                 return cap;
             };
             let mut step: usize = if (bc > 0) { bc } else { 1 };
-            let mut tot: usize = if (max == usize::MAX) {
-                let mut reps: usize = if (min <= 1) {
+            let mut tot: usize = if (*max == usize::MAX) {
+                let mut reps: usize = if (*min <= 1) {
                     1
                 } else {
-                    pat_saturating_add(min, 1)
+                    pat_saturating_add(*min, 1)
                 };
                 pat_saturating_add(pat_saturating_mul(reps, step), (4 + poss_ops))
             } else {
                 pat_saturating_add(
-                    pat_saturating_mul(max, step),
+                    pat_saturating_mul(*max, step),
                     pat_saturating_add((max - min), poss_ops),
                 )
             };
@@ -546,9 +546,9 @@ pub fn pcre_ast_is_bare_sym(mut ast: &PcreAst, mut node_id: usize, mut depth: us
     if (depth >= PCRE_MAX_AST_DEPTH) {
         return false;
     };
-    match ((*ast).nodes)[node_id].clone() {
+    match &((*ast).nodes)[node_id] {
         Part::Sym { .. } => true,
-        Part::Atomic { body: body } => pcre_ast_is_bare_sym(&(*ast), body, (depth + 1)),
+        Part::Atomic { body: body } => pcre_ast_is_bare_sym(&(*ast), *body, (depth + 1)),
         Part::Series { kids: kids } => {
             (((kids).len() == 1) && pcre_ast_is_bare_sym(&(*ast), (kids)[0], (depth + 1)))
         }
@@ -566,21 +566,21 @@ pub fn pcre_unwrap_sym(
     if (depth >= PCRE_MAX_AST_DEPTH) {
         return None;
     };
-    match ((*ast).nodes)[node_id].clone() {
-        Part::Sym { set: set } => Some((set as u32)),
+    match &((*ast).nodes)[node_id] {
+        Part::Sym { set: set } => Some((*set as u32)),
         Part::Capture {
             idx: idx,
             body: body,
             ..
         } => {
-            let mut g: usize = idx;
+            let mut g: usize = *idx;
             if (g < keep_cap.len()) && (keep_cap)[g] {
                 None
             } else {
-                pcre_unwrap_sym(&(*ast), &(keep_cap), body, (depth + 1))
+                pcre_unwrap_sym(&(*ast), &(keep_cap), *body, (depth + 1))
             }
         }
-        Part::Atomic { body: body } => pcre_unwrap_sym(&(*ast), &(keep_cap), body, (depth + 1)),
+        Part::Atomic { body: body } => pcre_unwrap_sym(&(*ast), &(keep_cap), *body, (depth + 1)),
         Part::Series { kids: kids } => {
             if ((kids).len() == 1) {
                 pcre_unwrap_sym(&(*ast), &(keep_cap), (kids)[0], (depth + 1))
@@ -693,34 +693,34 @@ pub fn pcre_follow_of(
     if (depth >= PCRE_MAX_AST_DEPTH) {
         return FollowInfo::Any;
     };
-    match ((*ast).nodes)[node_id].clone() {
+    match &((*ast).nodes)[node_id] {
         Part::Sym { set: set } => FollowInfo::MustSet {
-            set_id: (set as u32),
+            set_id: (*set as u32),
             icase: false,
             unicode: false,
         },
         Part::Capture { body: body, .. } | Part::Atomic { body: body } => {
-            pcre_follow_of(&(*ast), body, visiting, allow_lookahead, (depth + 1))
+            pcre_follow_of(&(*ast), *body, visiting, allow_lookahead, (depth + 1))
         }
         Part::Repeat {
             body: body,
             min: min,
             ..
         } => {
-            if (min >= 1) {
-                pcre_follow_of(&(*ast), body, visiting, allow_lookahead, (depth + 1))
+            if (*min >= 1) {
+                pcre_follow_of(&(*ast), *body, visiting, allow_lookahead, (depth + 1))
             } else {
                 FollowInfo::Any
             }
         }
         Part::AtEnd => FollowInfo::EndText,
-        Part::LineEnd { crlf: crlf } => FollowInfo::EndLine { crlf: crlf },
+        Part::LineEnd { crlf: crlf } => FollowInfo::EndLine { crlf: *crlf },
         Part::Look {
             kind: kind,
             body: body,
         } => {
             if allow_lookahead && (matches!(kind, PcreLookKind::PosAhead)) {
-                pcre_follow_of(&(*ast), body, visiting, true, (depth + 1))
+                pcre_follow_of(&(*ast), *body, visiting, true, (depth + 1))
             } else {
                 FollowInfo::Any
             }
@@ -730,7 +730,7 @@ pub fn pcre_follow_of(
             icase: icase,
             unicode: unicode,
         } => {
-            let mut g: usize = (idx as usize);
+            let mut g: usize = (*idx as usize);
             if (((g == 0) || (g > ((*ast).group_bodies).len())) || (g > 64)) {
                 return FollowInfo::Any;
             };
@@ -748,8 +748,8 @@ pub fn pcre_follow_of(
                     unicode: gu,
                 } => FollowInfo::MustSet {
                     set_id: set_id,
-                    icase: (icase || gi),
-                    unicode: (unicode || gu),
+                    icase: (*icase || gi),
+                    unicode: (*unicode || gu),
                 },
                 _ => FollowInfo::Any,
             }

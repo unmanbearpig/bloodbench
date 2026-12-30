@@ -950,7 +950,7 @@ pub fn pike_search(mut m: &Matcher, mut d: &[u8], mut from: usize) -> Option<Spa
 
 // pkg/regex/find/forward.blood:482
 pub fn search_at(mut m: &Matcher, mut d: &[u8], mut from: usize, mut raw: bool) -> Option<Span> {
-    if let Some(run) = ((*m).prog.run.clone()) {
+    if let Some(run) = (&(*m).prog.run) {
         return run_find(
             &(run),
             &((*m).alphabet),

@@ -458,7 +458,7 @@ pub fn refine_fold_leftmost(
     let mut best_end: usize = init_end;
     let mut best_idx: usize = init_idx;
     for k in 0..fns.len() {
-        let mut fn_: FoldNeedle = (fns)[k].clone();
+        let fn_: &FoldNeedle = &(fns)[k];
         let mut lim: usize = if (((best_start + fn_.anchor_max_off) + 1) < to) {
             ((best_start + fn_.anchor_max_off) + 1)
         } else {
@@ -509,7 +509,7 @@ pub fn check_fold_scalar_range(
     while (h < h_to) {
         let mut b: u8 = (data)[h];
         for k in 0..fns.len() {
-            let mut fn_: FoldNeedle = (fns)[k].clone();
+            let fn_: &FoldNeedle = &(fns)[k];
             if ((b == fn_.anchor_b0) || (b == fn_.anchor_b1)) {
                 if let Some(sm) = (verify_fold_at_hit(data, min_start, to, h, &(fn_), word)) {
                     if ((sm.start < best_start) || ((sm.start == best_start) && (k < best_idx))) {
@@ -553,7 +553,7 @@ pub fn find_uni_fold_small(
     let mut back_pad: usize = 0;
     let mut fwd_pad: usize = 0;
     for k in 0..fns.len() {
-        let mut f: FoldNeedle = (fns)[k].clone();
+        let f: &FoldNeedle = &(fns)[k];
         if (f.anchor_min_off < min_off) {
             min_off = f.anchor_min_off;
         };
@@ -591,8 +591,8 @@ pub fn find_uni_fold_small(
     let mut loop_hi: usize = if (to > fwd_pad) { (to - fwd_pad) } else { 0 };
     let mut at: usize = loop_lo;
     if (fns.len() == 2) && (loop_hi >= (loop_lo + 64)) {
-        let mut f0: FoldNeedle = (fns)[0].clone();
-        let mut f1: FoldNeedle = (fns)[1].clone();
+        let f0: &FoldNeedle = &(fns)[0];
+        let f1: &FoldNeedle = &(fns)[1];
         let mut a00: u8 = f0.anchor_b0;
         let mut a01: u8 = f0.anchor_b1;
         let mut a10: u8 = f1.anchor_b0;
@@ -794,9 +794,9 @@ pub fn find_uni_fold_small(
     } else if ((fns).len() >= 3) && ((to - at) >= 64) {
         let mut lim64: usize = (to - 64);
         let mut n_fn: usize = fns.len();
-        let mut f0: FoldNeedle = (fns)[0].clone();
-        let mut f1: FoldNeedle = (fns)[1].clone();
-        let mut f2: FoldNeedle = (fns)[2].clone();
+        let f0: &FoldNeedle = &(fns)[0];
+        let f1: &FoldNeedle = &(fns)[1];
+        let f2: &FoldNeedle = &(fns)[2];
         let mut f3: FoldNeedle = if (n_fn == 4) {
             (fns)[3].clone()
         } else {
@@ -824,7 +824,7 @@ pub fn find_uni_fold_small(
                     let mut h: usize = (at + ((m).trailing_zeros() as usize));
                     let mut b: u8 = (data)[h];
                     for k in 0..n_fn {
-                        let mut fk: FoldNeedle = (fns)[k].clone();
+                        let fk: &FoldNeedle = &(fns)[k];
                         if ((b == fk.anchor_b0) || (b == fk.anchor_b1)) {
                             if let Some(sm) = (verify_fold_at_hit(data, from, to, h, &(fk), word)) {
                                 if ((sm.start < best_start)

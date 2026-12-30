@@ -493,7 +493,7 @@ pub fn pcre_run_sub_scratch(
                     max: max,
                     possessive: possessive,
                 } => {
-                    let mut set: PcreSet = (sets)[(set_id as usize)].clone();
+                    let set: &PcreSet = &(sets)[(set_id as usize)];
                     let mut min_u: usize = (min as usize);
                     let mut max_u: usize = if (max == u32::MAX) {
                         usize::MAX
@@ -550,7 +550,7 @@ pub fn pcre_run_sub_scratch(
                     min: min,
                     max: max,
                 } => {
-                    let mut set: PcreSet = (sets)[(set_id as usize)].clone();
+                    let set: &PcreSet = &(sets)[(set_id as usize)];
                     let mut min_u: usize = (min as usize);
                     let mut in_bt: bool = pcre_in_bt(&(*sc), choice_base, depth);
                     let Some(cap_u) = (pcre_rep_cap(&(*sc), min_u, in_bt)) else {
@@ -957,9 +957,8 @@ pub fn pcre_run_sub_scratch(
                         Some(rem) => (rem > 0),
                     };
                     if has_more && (c.pos < hay.len()) {
-                        let mut lset: PcreSet =
-                            (sets)[((c.back_step & PCRE_BACK_ID) as usize)].clone();
-                        let mut nw: usize = pcre_set_unit(&(lset), hay, c.pos);
+                        let lset: &PcreSet = &(sets)[((c.back_step & PCRE_BACK_ID) as usize)];
+                        let mut nw: usize = pcre_set_unit(lset, hay, c.pos);
                         if (nw > 0) {
                             let mut next_rem: Option<usize> = match c.back_min {
                                 None => None,

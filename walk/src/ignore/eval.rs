@@ -174,7 +174,7 @@ pub fn eval_raw_rules_full(
     let mut k: usize = ((*ig).raw_rules).len();
     while (k > 0usize) {
         k -= 1usize;
-        let mut rr: RawRule = ((*ig).raw_rules)[k].clone();
+        let rr: &RawRule = &((*ig).raw_rules)[k];
         if (rr.score <= (*best)) {
             continue;
         };
@@ -246,7 +246,7 @@ pub fn eval_raw_rules_entry_in(
     let mut k: usize = ((*ig).raw_rules).len();
     while (k > 0usize) {
         k -= 1usize;
-        let mut rr: RawRule = ((*ig).raw_rules)[k].clone();
+        let rr: &RawRule = &((*ig).raw_rules)[k];
         if (rr.score <= (*best)) {
             continue;
         };
@@ -890,7 +890,7 @@ pub fn eval_rule_entry_in(
             let mut plen: usize = (m.p_len as usize);
             if (sub < parent_rel.len()) {
                 let mut pr_len: usize = (parent_rel.len() - sub);
-                let mut pat: String = (((*ig).rules)[idx]).pattern.clone();
+                let pat: &String = &(((*ig).rules)[idx]).pattern;
                 if (plen == ((pr_len + 1usize) + name.len()))
                     && ((pat).as_bytes()[pr_len] == b'/')
                     && path_bytes_eq_in(

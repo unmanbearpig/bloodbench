@@ -1231,7 +1231,7 @@ pub fn match_dfa(
         let mut has_ahead: bool = false;
         let mut any_mask: usize = 0usize;
         {
-            let mut start: Vec<usize> = (states)[s].clone();
+            let start: &Vec<usize> = &(states)[s];
             sgen = (sgen + 1u32);
             (work).clear();
             (take_pc).clear();
@@ -1342,7 +1342,7 @@ pub fn match_dfa(
     for st in 0..(states).len() {
         let mut bits: usize = 0;
         let mut ok_inv: bool = false;
-        let mut set: Vec<usize> = (states)[st].clone();
+        let set: &Vec<usize> = &(states)[st];
         for i in 0..(set).len() {
             let mut nid: usize = (set)[i];
             bits = (bits | (reach)[nid]);

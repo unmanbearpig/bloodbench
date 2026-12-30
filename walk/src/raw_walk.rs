@@ -1095,7 +1095,7 @@ pub fn raw_ensure_global_ignore(
         return ();
     };
     (*global_loaded) = true;
-    if let Some(p) = ((*global_ignore).clone())
+    if let Some(p) = (&(*global_ignore))
         && (p.len() > 0usize)
     {
         let mut raw_opt: Option<Bytes> = match (|| -> Result<_, Errno> {

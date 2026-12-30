@@ -990,7 +990,7 @@ pub fn extract_aho(mut parsed: &Parsed) -> Option<AhoCorasick> {
         return None;
     };
     let mut root: usize = pat_bare_root(&((*parsed).parts), (*parsed).root);
-    match ((*parsed).parts)[root].clone() {
+    match &((*parsed).parts)[root] {
         Part::Choice { kids: kids } => {
             if ((kids).len() <= TEDDY_MAX_LITERALS) {
                 return None;

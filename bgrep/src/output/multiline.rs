@@ -194,7 +194,7 @@ pub fn emit_multi_only_block(
         }
         return ();
     };
-    let mut caps: Vec<rx_Captures> = match (*opts).replace.clone() {
+    let mut caps: Vec<rx_Captures> = match &(*opts).replace {
         Some(tpl) => line_captures_for(chunk, &(tpl), &(*e)),
         None => Vec::<rx_Captures>::new(),
     };
@@ -217,7 +217,7 @@ pub fn emit_multi_only_block(
         let mut base_ln: usize = cur_ln;
         let mut first_col_val: usize = (sm.start + 1);
         let mut match_off: usize = ((*blk).start + sm.start);
-        let mut span_bytes: &[u8] = match (*opts).replace.clone() {
+        let mut span_bytes: &[u8] = match &(*opts).replace {
             Some(tpl) => {
                 (tmp).clear();
                 push_expanded_match_cur(
@@ -634,7 +634,7 @@ pub fn emit_multi_block_human(
         emit_multi_vimgrep_block(&mut (*out), path, data, &(*blk), &(*opts), fmt, &(*e));
         return false;
     };
-    if let Some(tpl) = ((*opts).replace.clone()) {
+    if let Some(tpl) = (&(*opts).replace) {
         return emit_multi_replace_block(
             &mut (*out),
             path,
@@ -784,7 +784,7 @@ pub fn emit_multi_context_range(
 pub fn build_positive_multiline_lines(mut data: &[u8], mut ms: &MultiScan, mut crlf: bool) -> Scan {
     let mut lines: Vec<LineMatch> = Vec::<LineMatch>::new();
     for bi in 0..((*ms).blocks).len() {
-        let mut blk: MultiBlock = ((*ms).blocks)[bi].clone();
+        let blk: &MultiBlock = &((*ms).blocks)[bi];
         let mut pos: usize = blk.start;
         let mut ln: usize = blk.first_line;
         while (pos < blk.full_end) {
@@ -1278,7 +1278,7 @@ pub fn search_multiline_slice_with(
             let mut ln: usize = 1;
             let mut open_line: bool = false;
             for bi in 0..(ms.blocks).len() {
-                let mut blk: MultiBlock = (ms.blocks)[bi].clone();
+                let blk: &MultiBlock = &(ms.blocks)[bi];
                 if (pos < blk.start) {
                     if !(started) {
                         if (*opts).json {
@@ -1459,7 +1459,7 @@ pub fn search_multiline_slice_with(
         let mut emitted_any_in_file: bool = false;
         let mut open_line: bool = false;
         for bi in 0..(ms.blocks).len() {
-            let mut blk: MultiBlock = (ms.blocks)[bi].clone();
+            let blk: &MultiBlock = &(ms.blocks)[bi];
             if has_ctx && ((*opts).before > 0) && (blk.start > emitted_end) {
                 let (b_start, b_cnt) = walk_back_lines(data, blk.start, (*opts).before);
                 let mut actual_start: usize = if (b_start < emitted_end) {

@@ -581,7 +581,7 @@ pub fn refill(mut s: &mut DecompressStream) -> Result<usize, Errno> {
             (*s).at = 0;
             return Ok(n);
         };
-        match (*s).fd.clone() {
+        match &(*s).fd {
             None => {
                 (*s).have = 0;
                 (*s).at = 0;
@@ -1066,7 +1066,7 @@ pub fn zip_dir_file_is_compressed(
         return true;
     };
     let mut opened: Option<std_os_Fd> = match (|| -> Result<_, Errno> {
-        Ok({ Some(((*dir).open_file_at_in((*names).clone(), off, len))?) })
+        Ok({ Some(((*dir).open_file_at_in(&(*names), off, len))?) })
     })() {
         Ok(value) => value,
         Err(Errno { .. }) => None,
