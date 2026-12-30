@@ -1,6 +1,6 @@
 # Local bgrep benchmark · 29 December 2026
 
-These measurements used the earlier partial port at `02c9516`. The current translation has not been timed here.
+These measurements used the earlier partial port at `02c9516`. The current translation is timed in [translation](translation/README.md).
 
 The local compute queue was paused for measurements. All 12 worker processes were stopped, then resumed with the same job ID, start count and attempt. Other machines were left running. Programs outside the queue remained active. The laptop was thermally busy, so these are **quiet-core measurements on a loaded host**.
 

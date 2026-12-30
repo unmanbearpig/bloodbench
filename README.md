@@ -23,7 +23,7 @@ make test
 make benchmark
 ```
 
-`make test` runs each package serially in both configurations. Bubblewrap gives filesystem tests a private temporary directory and a read-only host filesystem. Some tests create FIFOs, run child processes, redirect descriptors, or measure process-wide allocation counts. Use this runner for the complete suite. `make benchmark` verifies the 50 MB workload's output and match count. The timing data in [benchmarks](benchmarks) belongs to the older implementation at `02c9516`.
+`make test` runs each package serially in both configurations. Bubblewrap gives filesystem tests a private temporary directory and a read-only host filesystem. Some tests create FIFOs, run child processes, redirect descriptors, or measure process-wide allocation counts. Use this runner for the complete suite. `make benchmark` verifies the 50 MB workload's output and match count. Timings of this translation are in [benchmarks/translation](benchmarks/translation). The other data in [benchmarks](benchmarks) belongs to the older implementation at `02c9516`.
 
 With a checkout of the pinned Blood source, also run
 

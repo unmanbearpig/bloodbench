@@ -1,0 +1,294 @@
+--- a/regex/src/find/exact.rs	2026-12-29 20:59:15.113423117 -0300
++++ b/regex/src/find/exact.rs	2026-12-29 22:10:16.366223665 -0300
+@@ -1875,7 +1875,7 @@
+         };
+     };
+     if (*m).teddy_full {
+-        if let Some(td) = ((*m).teddy.clone()) {
++        if let Some(td) = ((*m).teddy.as_ref()) {
+             teddy_find_all_spans_into(&(td), d, true, &mut (*out));
+             return ();
+         };
+@@ -1888,7 +1888,7 @@
+         && (((*m).fwd.trans).len() > 0usize)
+         && (((*m).fwd.accepts).len() >= 2usize)
+     {
+-        if let Some(td) = ((*m).teddy.clone()) {
++        if let Some(td) = ((*m).teddy.as_ref()) {
+             resume_at = teddy_find_all_pf_into(&(*m), &(td), d, &mut (*out));
+             if (resume_at > d.len()) {
+                 return ();
+@@ -1986,7 +1986,7 @@
+                 && (((*m).word_start == 1usize)
+                     || (((*m).word_start == 2usize) && (((*m).fwd.accepts).len() >= 3usize)))
+                 && let None = ((*m).prog.run.clone())
+-                && let None = ((*m).teddy.clone())
++                && let None = ((*m).teddy.as_ref())
+                 && (((*m).fwd.trans).len() > 0usize)
+                 && (((*m).fwd.accepts).len() >= 2usize)
+                 && ((*m).prog.lead_lit.len() >= 2usize)
+--- a/regex/src/find/forward.rs	2026-12-29 20:59:15.113423117 -0300
++++ b/regex/src/find/forward.rs	2026-12-29 22:10:16.362890364 -0300
+@@ -987,12 +987,12 @@
+         return None;
+     };
+     if !((*m).anchored)
+-        && let Some(ac) = ((*m).wide.clone())
++        && let Some(ac) = ((*m).wide.as_ref())
+     {
+         return AhoCorasick_find_at_mode(&(ac), &(*m), d, start, (*m).longest);
+     };
+     if !((*m).anchored) && !((*m).use_pike) {
+-        if let Some(td) = ((*m).teddy.clone()) {
++        if let Some(td) = ((*m).teddy.as_ref()) {
+             if (*m).teddy_full {
+                 return match Teddy_find_longest_at(&(td), d, start) {
+                     Some(mm) => Some(Span {
+--- a/regex/src/match/find.rs	2026-12-29 20:59:15.116756419 -0300
++++ b/regex/src/match/find.rs	2026-12-29 22:10:16.366223665 -0300
+@@ -12,7 +12,7 @@
+ 
+ // pkg/regex/match/find.blood:20
+ pub fn prelocate_captures(mut m: &Matcher, mut d: &[u8]) -> bool {
+-    if let Some(_) = ((*m).wide.clone()) {
++    if let Some(_) = ((*m).wide.as_ref()) {
+         return true;
+     };
+     (if let None = ((*m).prog.run.clone())
+@@ -90,8 +90,8 @@
+     if prelocate_captures(&(*m), (hay).as_bytes()) {
+         let mut direct_win: bool = (if !((*m).anchored)
+             && !((*m).use_pike)
+-            && let None = ((*m).teddy.clone())
+-            && let None = ((*m).wide.clone())
++            && let None = ((*m).teddy.as_ref())
++            && let None = ((*m).wide.as_ref())
+             && let None = ((*m).prog.run.clone())
+             && (((*m).un.trans).len() > 0usize)
+             && (((*m).fwd.trans).len() > 0usize)
+@@ -122,8 +122,8 @@
+     if prelocate_captures(&(*m), (hay).as_bytes()) {
+         let mut direct_win: bool = (if !((*m).anchored)
+             && !((*m).use_pike)
+-            && let None = ((*m).teddy.clone())
+-            && let None = ((*m).wide.clone())
++            && let None = ((*m).teddy.as_ref())
++            && let None = ((*m).wide.as_ref())
+             && let None = ((*m).prog.run.clone())
+             && (((*m).un.trans).len() > 0usize)
+             && (((*m).fwd.trans).len() > 0usize)
+@@ -274,7 +274,7 @@
+         return matches_bytes_pike(&(*m), d);
+     };
+     if (*m).teddy_full {
+-        if let Some(td) = ((*m).teddy.clone()) {
++        if let Some(td) = ((*m).teddy.as_ref()) {
+             return Teddy_matches_whole(&(td), d);
+         };
+     };
+@@ -508,7 +508,7 @@
+     if ((hay.len() - start) < (*m).prog.min_bytes) {
+         return false;
+     };
+-    if let Some(td) = ((*m).teddy.clone()) {
++    if let Some(td) = ((*m).teddy.as_ref()) {
+         if (*m).teddy_full {
+             return if (start == 0) {
+                 Teddy_is_match(&(td), hay)
+@@ -669,7 +669,7 @@
+     mut out: &mut Vec<Span>,
+ ) -> () {
+     if !((*m).anchored)
+-        && let Some(ac) = ((*m).wide.clone())
++        && let Some(ac) = ((*m).wide.as_ref())
+     {
+         find_all_wide_into(&(*m), &(ac), hay, false, &mut (*out));
+         return ();
+@@ -731,7 +731,7 @@
+     mut out: &mut Vec<Span>,
+ ) -> () {
+     if !((*m).anchored)
+-        && let Some(ac) = ((*m).wide.clone())
++        && let Some(ac) = ((*m).wide.as_ref())
+     {
+         find_all_wide_into(&(*m), &(ac), d, byte_step, &mut (*out));
+         return ();
+--- a/regex/src/match/scan/loops.rs	2026-12-29 20:59:15.116756419 -0300
++++ b/regex/src/match/scan/loops.rs	2026-12-29 22:10:16.362890364 -0300
+@@ -233,7 +233,7 @@
+ 
+ // pkg/regex/match/scan/loops.blood:124
+ pub fn match_run_unanchored(mut m: &Matcher, mut d: &[u8], mut from: usize) -> bool {
+-    if let Some(td) = ((*m).teddy.clone()) {
++    if let Some(td) = ((*m).teddy.as_ref()) {
+         return matches!(
+             match_un_teddy(&(*m), &(td), d, from, true),
+             FwdStep::Match { value: _ }
+--- a/regex/src/match/scan.rs	2026-12-29 20:59:15.116756419 -0300
++++ b/regex/src/match/scan.rs	2026-12-29 22:10:16.362890364 -0300
+@@ -501,7 +501,7 @@
+     if (from > d.len()) {
+         return FwdStep::NoMatch;
+     };
+-    if let Some(td) = ((*m).teddy.clone()) {
++    if let Some(td) = ((*m).teddy.as_ref()) {
+         return match_un_teddy(&(*m), &(td), d, from, false);
+     };
+     if inner_ready((*m).inner, d, from) {
+@@ -686,10 +686,10 @@
+     mut has_hit: &mut bool,
+     mut next_hit: &mut usize,
+ ) -> usize {
+-    if let Some(td) = ((*m).teddy.clone()) {
++    if let Some(td) = ((*m).teddy.as_ref()) {
+         return Teddy_find_candidate_at(&(td), d, at);
+     };
+-    if let Some(td) = ((*m).prog.teddy.clone()) {
++    if let Some(td) = ((*m).prog.teddy.as_ref()) {
+         return Teddy_find_candidate_at(&(td), d, at);
+     };
+     if use_inner {
+@@ -949,15 +949,15 @@
+     if (from >= to) {
+         return to;
+     };
+-    if let Some(ac) = ((*m).wide.clone()) {
++    if let Some(ac) = ((*m).wide.as_ref()) {
+         let mut hit: usize = AhoCorasick_find_candidate_at(&(ac), &(*m), data, from);
+         return if (hit < to) { hit } else { to };
+     };
+-    if let Some(td) = ((*m).teddy.clone()) {
++    if let Some(td) = ((*m).teddy.as_ref()) {
+         let mut hit: usize = Teddy_find_candidate_at(&(td), data, from);
+         return if (hit < to) { hit } else { to };
+     };
+-    if let Some(td) = ((*m).prog.teddy.clone()) {
++    if let Some(td) = ((*m).prog.teddy.as_ref()) {
+         let mut hit: usize = Teddy_find_candidate_at(&(td), data, from);
+         return if (hit < to) { hit } else { to };
+     };
+--- a/regex/src/pike/search.rs	2026-12-29 20:59:15.123423023 -0300
++++ b/regex/src/pike/search.rs	2026-12-29 22:10:16.366223665 -0300
+@@ -7,7 +7,7 @@
+     mut d: &[u8],
+ ) -> bool {
+     if (*prog).teddy_full {
+-        if let Some(td) = ((*prog).teddy.clone()) {
++        if let Some(td) = ((*prog).teddy.as_ref()) {
+             return Teddy_matches_whole(&(td), d);
+         };
+     };
+@@ -26,7 +26,7 @@
+         return false;
+     };
+     if (*prog).teddy_full && !((*prog).anchored) {
+-        if let Some(td) = ((*prog).teddy.clone()) {
++        if let Some(td) = ((*prog).teddy.as_ref()) {
+             let mut start: usize = if (*prog).byte_mode {
+                 from
+             } else {
+@@ -87,7 +87,7 @@
+         return None;
+     };
+     if (*prog).teddy_full && !((*prog).anchored) {
+-        if let Some(td) = ((*prog).teddy.clone()) {
++        if let Some(td) = ((*prog).teddy.as_ref()) {
+             let mut start: usize = if ((raw && !((*alpha).raw_ill)) || (*prog).byte_mode) {
+                 from
+             } else {
+@@ -201,7 +201,7 @@
+     };
+     let mut bs = (byte_step || (*prog).byte_mode);
+     if (*prog).teddy_full && !((*prog).anchored) {
+-        if let Some(td) = ((*prog).teddy.clone()) {
++        if let Some(td) = ((*prog).teddy.as_ref()) {
+             teddy_find_all_spans_into_pure(&(td), d, (*prog).longest, &mut (*out));
+             return ();
+         };
+--- a/regex/src/pike/vm.rs	2026-12-29 20:59:15.123423023 -0300
++++ b/regex/src/pike/vm.rs	2026-12-29 22:10:16.362890364 -0300
+@@ -654,7 +654,7 @@
+         loop {
+             if !(anchored) && !(matched) && (((*w).raw_cur_pc).len() == 0) && (at < d.len()) {
+                 let mut jump: usize = at;
+-                if let Some(td) = ((*prog).teddy.clone()) {
++                if let Some(td) = ((*prog).teddy.as_ref()) {
+                     jump = Teddy_find_candidate_at(&(td), d, at);
+                     if (jump >= d.len()) {
+                         break;
+@@ -1513,7 +1513,7 @@
+         loop {
+             if !(anchored) && !(matched) && (((*w).raw_cur_pc).len() == 0) && (at < d.len()) {
+                 let mut jump: usize = at;
+-                if let Some(td) = ((*prog).teddy.clone()) {
++                if let Some(td) = ((*prog).teddy.as_ref()) {
+                     jump = Teddy_find_candidate_at(&(td), d, at);
+                     if (jump >= d.len()) {
+                         break;
+--- a/bgrep/src/alt/scan.rs	2026-12-29 20:59:15.076756797 -0300
++++ b/bgrep/src/alt/scan.rs	2026-12-29 22:10:16.366223665 -0300
+@@ -136,7 +136,7 @@
+ ) -> Option<Submatch> {
+     let mut slot: &[u8] = ((*plan).slot).as_slice();
+     let mut at: usize = from;
+-    if let Some(ac) = ((*plan).wide.clone()) {
++    if let Some(ac) = ((*plan).wide.as_ref()) {
+         while (at < data.len()) {
+             match rx_AhoCorasick_find_bytes_at(&(ac), data, at) {
+                 None => return None,
+@@ -1150,7 +1150,7 @@
+         return None;
+     };
+     if !(sq.rare_c0)
+-        && let Some(td) = (*plan).teddy.clone()
++        && let Some(td) = (*plan).teddy.as_ref()
+     {
+         return alt_next_teddy(data, from, &(td), &(*plan), word);
+     };
+@@ -1214,7 +1214,7 @@
+         {
+             return ();
+         };
+-        if let Some(td) = ((*plan).teddy.clone()) {
++        if let Some(td) = ((*plan).teddy.as_ref()) {
+             let mut p: usize = 0usize;
+             while (p < (data).len()) {
+                 match alt_next_teddy(data, p, &(td), &(*plan), flags.word) {
+--- a/bgrep/src/alt.rs	2026-12-29 20:59:15.073423496 -0300
++++ b/bgrep/src/alt.rs	2026-12-29 22:10:16.362890364 -0300
+@@ -346,7 +346,7 @@
+     mut mode: &mut u8,
+     mut fp_streak: &mut usize,
+ ) -> Option<Submatch> {
+-    if let Some(_) = ((*plan).wide.clone()) {
++    if let Some(_) = ((*plan).wide.as_ref()) {
+         return alt_next_wide(data, p, &(*plan), word);
+     };
+     if ((*mode) != 3u8)
+@@ -360,7 +360,7 @@
+     if let Some(sq) = ((*plan).small_quad) {
+         return alt_next_quad_exact(data, p, sq, &(*plan), word);
+     };
+-    if let Some(td) = ((*plan).teddy.clone()) {
++    if let Some(td) = ((*plan).teddy.as_ref()) {
+         return alt_next_teddy(data, p, &(td), &(*plan), word);
+     };
+     if ((*mode) == 0u8) {
+@@ -489,7 +489,7 @@
+         return ();
+     };
+     if !((*plan).each) && (matches!((*plan).small_pair, None)) {
+-        if let Some(_ac) = ((*plan).wide.clone()) {
++        if let Some(_ac) = ((*plan).wide.as_ref()) {
+             let mut p: usize = 0;
+             while (p < data.len()) {
+                 match alt_next_wide(data, p, &(*plan), flags.word) {
+@@ -508,7 +508,7 @@
+             }
+             return ();
+         };
+-        if let Some(td) = ((*plan).teddy.clone()) {
++        if let Some(td) = ((*plan).teddy.as_ref()) {
+             let mut p: usize = 0;
+             if !(flags.word) {
+                 while (p < data.len()) {
