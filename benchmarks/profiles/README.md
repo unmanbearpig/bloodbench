@@ -27,6 +27,8 @@ A pass starts at the first instruction in the excerpt. These are estimated user 
 
 [Buffer swap experiment](swap/) tests what happens when the 32-byte load moves ahead of the 16-byte store in Rust. It includes the full command, an isolated assembly loop and the raw counter data.
 
+[Follow-up experiments](followup/) trace the LLVM load order, the bounds check and the Pike layout, and isolate the effect of borrowing the regex.
+
 ## Method
 
 1. Count user cycles with `perf stat -e cpu_core/cycles/u`. After one warmup, alternate the two programs for 11 rounds. The earlier Rust binary ran separately for five rounds.

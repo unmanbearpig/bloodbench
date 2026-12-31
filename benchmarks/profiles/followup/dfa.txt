@@ -1,0 +1,30 @@
+  24:	mov    r11,QWORD PTR [rdi+0x1538]
+  2b:	mov    rcx,QWORD PTR [rdi+0x1540]
+  32:	mov    rdx,rcx
+  35:	sub    rdx,0x1
+  39:	mov    QWORD PTR [rbp-0x78],rdx
+  44:	mov    QWORD PTR [rbp-0xb0],r11
+  6f:	mov    QWORD PTR [rbp-0x80],rcx
+  73:	popcnt rcx,rcx
+  78:	xor    rcx,0x1
+  86:	or     rdx,rcx
+  89:	sete   cl
+  8c:	test   cl,al
+  8e:	je     3c8 <blood$regex_regex.match_un_teddy$9ea9c9bfa2cb4cb15341b354adceebe6+0x3c8>
+ 286:	movsx  rax,BYTE PTR [r10+r12*1]
+ 28b:	test   rax,rax
+ 28e:	js     345 <blood$regex_regex.match_un_teddy$9ea9c9bfa2cb4cb15341b354adceebe6+0x345>
+ 294:	mov    ecx,r14d
+ 297:	movzx  esi,BYTE PTR [rdi+rax*1+0x13b0]
+ 29f:	add    rsi,rcx
+ 2a2:	and    rsi,QWORD PTR [rbp-0x78]
+ 2a6:	cmp    QWORD PTR [rbp-0x80],0x0
+ 2ab:	je     495 <blood$regex_regex.match_un_teddy$9ea9c9bfa2cb4cb15341b354adceebe6+0x495>
+ 2b1:	mov    rax,QWORD PTR [rbp-0xb0]
+ 2b8:	mov    eax,DWORD PTR [rax+rsi*4]
+ 2bb:	test   eax,eax
+ 2bd:	je     428 <blood$regex_regex.match_un_teddy$9ea9c9bfa2cb4cb15341b354adceebe6+0x428>
+ 495:	lea    rdi,[rip+0x0]        # 49c <blood$regex_regex.match_un_teddy$9ea9c9bfa2cb4cb15341b354adceebe6+0x49c>
+ 49c:	xor    edx,edx
+ 49e:	call   4a3 <.L.qstr_f8b8269d23142ec5dad19539c673755ec9ab0d7179f73b2e326e0f296b3d8204+0x28e>
+			49f: R_X86_64_PLT32	__blood_trap_bounds-0x4

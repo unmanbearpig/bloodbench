@@ -1,0 +1,321 @@
+### Blood scan, optimized IR
+bb_18.i9:                                         ; preds = %bb_18.i9.preheader, %bb_23.i
+  %lsr.iv = phi i64 [ %11, %bb_18.i9.preheader ], [ %lsr.iv.next, %bb_23.i ]
+  %slot_10.i.3315 = phi i64 [ %r_62.i, %bb_23.i ], [ %slot_10.i.0320, %bb_18.i9.preheader ]
+  tail call void @llvm.experimental.noalias.scope.decl(metadata !205)
+  tail call void @llvm.experimental.noalias.scope.decl(metadata !208)
+  %ls_b_2.i27 = icmp ult i64 %lsr.iv, 32
+  br i1 %ls_b_2.i27, label %ls_trap_2.i119, label %"blood$bgrep_bgrep.alt_pair_mask32$3cc048357d1b879b9c91b473902fa80b.exit120", !prof !30
+
+ls_trap_2.i119:                                   ; preds = %bb_18.i9
+  tail call void @__blood_trap_bounds_check(ptr nonnull @.site_.fn_3cc048357d1b879b9c91b473902fa80b_1) #22, !noalias !210
+  unreachable
+
+"blood$bgrep_bgrep.alt_pair_mask32$3cc048357d1b879b9c91b473902fa80b.exit120": ; preds = %bb_18.i9
+  %scevgep417 = getelementptr i8, ptr %scevgep, i64 %slot_10.i.3315
+  %scevgep418 = getelementptr i8, ptr %scevgep417, i64 -32
+  %lld_v_1.i31 = load <32 x i8>, ptr %scevgep418, align 1, !alias.scope !205, !noalias !216
+  %scevgep421 = getelementptr i8, ptr %scevgep420, i64 %slot_10.i.3315
+  %scevgep422 = getelementptr i8, ptr %scevgep421, i64 -32
+  %lld_v_4.i36 = load <32 x i8>, ptr %scevgep422, align 1, !alias.scope !208, !noalias !217
+  tail call void @llvm.experimental.noalias.scope.decl(metadata !218)
+  tail call void @llvm.experimental.noalias.scope.decl(metadata !221)
+  %12 = add i64 %lsr.iv, -32
+  %ls_b_2.i = icmp ult i64 %12, 32
+  br i1 %ls_b_2.i, label %ls_trap_2.i, label %"blood$bgrep_bgrep.alt_pair_mask32$3cc048357d1b879b9c91b473902fa80b.exit", !prof !30
+
+ls_trap_2.i:                                      ; preds = %"blood$bgrep_bgrep.alt_pair_mask32$3cc048357d1b879b9c91b473902fa80b.exit120"
+  tail call void @__blood_trap_bounds_check(ptr nonnull @.site_.fn_3cc048357d1b879b9c91b473902fa80b_1) #22, !noalias !223
+  unreachable
+
+"blood$bgrep_bgrep.alt_pair_mask32$3cc048357d1b879b9c91b473902fa80b.exit": ; preds = %"blood$bgrep_bgrep.alt_pair_mask32$3cc048357d1b879b9c91b473902fa80b.exit120"
+  %lnb_c_22.i54 = icmp eq <32 x i8> %lld_v_1.i31, %lns_v_19.i53
+  %lnb_c_27.i59 = icmp eq <32 x i8> %lld_v_4.i36, %lns_v_24.i58
+  %lnb_c_3013.i60 = and <32 x i1> %lnb_c_22.i54, %lnb_c_27.i59
+  %lnb_c_35.i65 = icmp eq <32 x i8> %lld_v_1.i31, %lns_v_32.i64
+  %lnb_c_40.i70 = icmp eq <32 x i8> %lld_v_4.i36, %lns_v_37.i69
+  %lnb_c_4314.i71 = and <32 x i1> %lnb_c_35.i65, %lnb_c_40.i70
+  %lnb_c_4615.i72 = or <32 x i1> %lnb_c_3013.i60, %lnb_c_4314.i71
+  %scevgep419 = getelementptr i8, ptr %scevgep, i64 %slot_10.i.3315
+  %lld_v_1.i = load <32 x i8>, ptr %scevgep419, align 1, !alias.scope !218, !noalias !226
+  %scevgep423 = getelementptr i8, ptr %scevgep420, i64 %slot_10.i.3315
+  %lld_v_4.i = load <32 x i8>, ptr %scevgep423, align 1, !alias.scope !221, !noalias !227
+  %lnb_c_22.i = icmp eq <32 x i8> %lld_v_1.i, %lns_v_19.i53
+  %lnb_c_27.i = icmp eq <32 x i8> %lld_v_4.i, %lns_v_24.i58
+  %lnb_c_3013.i = and <32 x i1> %lnb_c_22.i, %lnb_c_27.i
+  %lnb_c_35.i = icmp eq <32 x i8> %lld_v_1.i, %lns_v_32.i64
+  %lnb_c_40.i = icmp eq <32 x i8> %lld_v_4.i, %lns_v_37.i69
+  %lnb_c_4314.i = and <32 x i1> %lnb_c_35.i, %lnb_c_40.i
+  %lnb_c_4615.i = or <32 x i1> %lnb_c_3013.i, %lnb_c_4314.i
+  %lnb_c_4.i = or <32 x i1> %lnb_c_4615.i72, %lnb_c_4615.i
+  %r_44.i = bitcast <32 x i1> %lnb_c_4.i to i32
+  %r_46.not.i = icmp eq i32 %r_44.i, 0
+  br i1 %r_46.not.i, label %bb_23.i, label %"blood$bgrep_bgrep.alt_next_pair_hit$b4f0fbf17c16f17e8cf164f94abb9e97.exit"
+
+bb_23.i:                                          ; preds = %"blood$bgrep_bgrep.alt_pair_mask32$3cc048357d1b879b9c91b473902fa80b.exit"
+  %r_62.i = add i64 %slot_10.i.3315, 64
+
+### Rust scan, optimized IR
+93:                                               ; preds = %87, %165
+  %94 = phi i64 [ %102, %165 ], [ %83, %87 ]
+  %95 = add i64 %94, 32
+  %96 = icmp ugt i64 %94, -33
+  %97 = icmp ugt i64 %95, %30
+  %98 = or i1 %96, %97
+  br i1 %98, label %99, label %101, !prof !1782
+
+99:                                               ; preds = %93
+  %100 = add i64 %94, 32
+  tail call void @_RNvNtNtCsevLNFiNqfJP_4core5slice5index16slice_index_fail(i64 noundef %94, i64 noundef %100, i64 noundef range(i64 0, -9223372036854775808) %30, ptr noalias nofree noundef readonly align 8 captures(address, read_provenance) dereferenceable(24) @anon.7f9d2e568ac1d02eb1c2a20a400cbc7f.1847) #45, !noalias !31279
+  unreachable
+
+101:                                              ; preds = %93
+  %102 = add i64 %94, 64
+  %103 = icmp ugt i64 %95, -33
+  %104 = icmp ugt i64 %102, %30
+  %105 = or i1 %103, %104
+  br i1 %105, label %106, label %109, !prof !1782
+
+106:                                              ; preds = %101
+  %107 = add i64 %94, 64
+  %108 = add i64 %94, 32
+  tail call void @_RNvNtNtCsevLNFiNqfJP_4core5slice5index16slice_index_fail(i64 noundef %108, i64 noundef %107, i64 noundef range(i64 0, -9223372036854775808) %30, ptr noalias nofree noundef readonly align 8 captures(address, read_provenance) dereferenceable(24) @anon.7f9d2e568ac1d02eb1c2a20a400cbc7f.1847) #45, !noalias !31291
+  unreachable
+
+109:                                              ; preds = %101
+  %110 = getelementptr i8, ptr %78, i64 %94
+  %111 = getelementptr i8, ptr %110, i64 -32
+  %112 = load <32 x i8>, ptr %111, align 1, !noalias !31299
+  %113 = icmp eq <32 x i8> %112, %69
+  %114 = getelementptr i8, ptr %81, i64 %94
+  %115 = getelementptr i8, ptr %114, i64 -32
+  %116 = load <32 x i8>, ptr %115, align 1, !noalias !31300
+  %117 = icmp eq <32 x i8> %116, %73
+  %118 = and <32 x i1> %113, %117
+  %119 = icmp eq <32 x i8> %112, %61
+  %120 = icmp eq <32 x i8> %116, %65
+  %121 = and <32 x i1> %119, %120
+  %122 = or <32 x i1> %118, %121
+  %123 = getelementptr i8, ptr %78, i64 %94
+  %124 = load <32 x i8>, ptr %123, align 1, !noalias !31303
+  %125 = getelementptr i8, ptr %81, i64 %94
+  %126 = load <32 x i8>, ptr %125, align 1, !noalias !31304
+  %127 = icmp eq <32 x i8> %124, %61
+  %128 = icmp eq <32 x i8> %126, %65
+  %129 = and <32 x i1> %127, %128
+  %130 = icmp eq <32 x i8> %124, %69
+  %131 = icmp eq <32 x i8> %126, %73
+  %132 = and <32 x i1> %130, %131
+  %133 = or <32 x i1> %132, %129
+  %134 = or <32 x i1> %122, %133
+  %135 = bitcast <32 x i1> %134 to i32
+  %136 = icmp eq i32 %135, 0
+
+### Blood scan, after instruction selection
+bb.11.blood$bgrep_bgrep.alt_pair_mask32$3cc048357d1b879b9c91b473902fa80b.exit120:
+; predecessors: %bb.9
+  successors: %bb.12(0x000346c7), %bb.13(0x7ffcb939); %bb.12(0.01%), %bb.13(99.99%)
+
+  %28:vr256 = VMOVUPSYrm %22:gr64, 1, %27:gr64_nosp, -32, $noreg :: (load (s256) from %ir.scevgep418, align 1, !alias.scope !205, !noalias !216)
+  %29:vr256 = VMOVUPSYrm %23:gr64, 1, %27:gr64_nosp, -32, $noreg :: (load (s256) from %ir.scevgep422, align 1, !alias.scope !208, !noalias !217)
+  %96:gr64 = ADD64ri32 %26:gr64(tied-def 0), -32, implicit-def dead $eflags
+  %97:gr64 = SUB64ri32 %96:gr64(tied-def 0), 31, implicit-def $eflags
+  JCC_1 %bb.13, 7, implicit $eflags
+  JMP_1 %bb.12
+
+bb.12.ls_trap_2.i:
+; predecessors: %bb.11
+
+  ADJCALLSTACKDOWN64 0, 0, 0, implicit-def dead $rsp, implicit-def dead $eflags, implicit-def dead $ssp, implicit $rsp, implicit $ssp
+  %122:gr64 = LEA64r $rip, 1, $noreg, @.site_.fn_3cc048357d1b879b9c91b473902fa80b_1, $noreg
+  $rdi = COPY %122:gr64
+  CALL64pcrel32 @__blood_trap_bounds_check, <regmask $bh $bl $bp $bph $bpl $bx $ebp $ebx $hbp $hbx $rbp $rbx $r12 $r13 $r14 $r15 $r12b $r13b $r14b $r15b $r12bh $r13bh $r14bh $r15bh $r12d $r13d $r14d $r15d $r12w $r13w $r14w $r15w $r12wh and 3 more...>, implicit $rsp, implicit $ssp, implicit $rdi, implicit-def $rsp, implicit-def $ssp
+  ADJCALLSTACKUP64 0, 0, implicit-def dead $rsp, implicit-def dead $eflags, implicit-def dead $ssp, implicit $rsp, implicit $ssp
+
+bb.13.blood$bgrep_bgrep.alt_pair_mask32$3cc048357d1b879b9c91b473902fa80b.exit:
+; predecessors: %bb.11
+  successors: %bb.14(0x7c000000), %bb.22(0x04000000); %bb.14(96.88%), %bb.22(3.12%)
+
+  %98:vr256 = VPCMPEQBYrr %28:vr256, %17:vr256
+  %99:vr256 = VPCMPEQBYrr %29:vr256, %18:vr256
+  %100:vr256 = VPANDYrr killed %98:vr256, killed %99:vr256
+  %101:vr256 = VPCMPEQBYrr %28:vr256, %19:vr256
+  %102:vr256 = VPCMPEQBYrr %29:vr256, %20:vr256
+  %103:vr256 = VPANDYrr killed %101:vr256, killed %102:vr256
+  %30:vr256 = VPORYrr killed %100:vr256, killed %103:vr256
+  %104:vr256 = VMOVUPSYrm %22:gr64, 1, %27:gr64_nosp, 0, $noreg :: (load (s256) from %ir.scevgep419, align 1, !alias.scope !218, !noalias !226)
+  %105:vr256 = VMOVUPSYrm %23:gr64, 1, %27:gr64_nosp, 0, $noreg :: (load (s256) from %ir.scevgep423, align 1, !alias.scope !221, !noalias !227)
+  %106:vr256 = VPCMPEQBYrr %104:vr256, %17:vr256
+  %107:vr256 = VPCMPEQBYrr %105:vr256, %18:vr256
+  %108:vr256 = VPANDYrr killed %106:vr256, killed %107:vr256
+  %109:vr256 = VPCMPEQBYrr %104:vr256, %19:vr256
+  %110:vr256 = VPCMPEQBYrr %105:vr256, %20:vr256
+  %111:vr256 = VPANDYrr killed %109:vr256, killed %110:vr256
+  %31:vr256 = VPORYrr killed %108:vr256, killed %111:vr256
+  %112:vr256 = VPORYrr %30:vr256, %31:vr256
+  %113:gr32 = VPMOVMSKBYrr killed %112:vr256
+
+### Rust scan, after instruction selection
+  %97:vr256 = VMOVUPSYrm %22:gr64, 1, %27:gr64_nosp, -32, $noreg :: (load (s256) from %ir.111, align 1, !noalias !31299)
+  %98:vr256 = VMOVUPSYrm %22:gr64, 1, %27:gr64_nosp, 0, $noreg :: (load (s256) from %ir.123, align 1, !noalias !31303)
+  %99:vr256 = VPCMPEQBYrr %97:vr256, %20:vr256
+  %100:vr256 = VMOVUPSYrm %23:gr64, 1, %27:gr64_nosp, -32, $noreg :: (load (s256) from %ir.115, align 1, !noalias !31300)
+  %101:vr256 = VMOVUPSYrm %23:gr64, 1, %27:gr64_nosp, 0, $noreg :: (load (s256) from %ir.125, align 1, !noalias !31304)
+  %102:vr256 = VPCMPEQBYrr %100:vr256, %21:vr256
+  %103:vr256 = VPANDYrr killed %99:vr256, killed %102:vr256
+  %104:vr256 = VPCMPEQBYrr %97:vr256, %18:vr256
+  %105:vr256 = VPCMPEQBYrr %100:vr256, %19:vr256
+  %106:vr256 = VPANDYrr killed %104:vr256, killed %105:vr256
+  %30:vr256 = VPORYrr killed %103:vr256, killed %106:vr256
+  %107:vr256 = VPCMPEQBYrr %98:vr256, %18:vr256
+  %108:vr256 = VPCMPEQBYrr %101:vr256, %19:vr256
+  %109:vr256 = VPANDYrr killed %107:vr256, killed %108:vr256
+  %110:vr256 = VPCMPEQBYrr %98:vr256, %20:vr256
+  %111:vr256 = VPCMPEQBYrr %101:vr256, %21:vr256
+  %112:vr256 = VPANDYrr killed %110:vr256, killed %111:vr256
+  %31:vr256 = VPORYrr killed %112:vr256, killed %109:vr256
+  %113:vr256 = VPORYrr %30:vr256, %31:vr256
+  %114:gr32 = VPMOVMSKBYrr killed %113:vr256
+
+### Blood transition
+bb_3.i:                                           ; preds = %bb_1.i
+  %21 = icmp eq i64 %r_2, 0
+  %r_11.i = zext i32 %slot_12.1 to i64
+  %sunkaddr134 = getelementptr inbounds i8, ptr %arg_0, i64 %r_13.i
+  %sunkaddr135 = getelementptr inbounds i8, ptr %sunkaddr134, i64 5040
+  %r_14.i = load i8, ptr %sunkaddr135, align 1, !alias.scope !226, !noalias !239
+  %r_15.i = zext i8 %r_14.i to i64
+  %r_16.i = add nuw nsw i64 %r_15.i, %r_11.i
+  %r_18.i = and i64 %r_16.i, %math128
+  br i1 %21, label %idx_trap_4.i, label %idx_ok_4.i, !prof !8
+
+idx_trap_4.i:                                     ; preds = %bb_3.i
+  call void @__blood_trap_bounds(ptr nonnull @.site_.fn_5fd2219710ecd563d149bdddc2b15056_14, i64 %r_18.i, i64 0) #17, !noalias !240
+  unreachable
+
+idx_ok_4.i:                                       ; preds = %bb_3.i
+  %gep_s_5.i = getelementptr inbounds nuw i32, ptr %bsl8_h, i64 %r_18.i
+  %r_19.i = load i32, ptr %gep_s_5.i, align 4, !alias.scope !231, !noalias !241
+  %r_22.i = icmp eq i32 %r_19.i, 0
+
+### Rust transition
+134:                                              ; preds = %109
+  %135 = zext i32 %107 to i64
+  %136 = getelementptr inbounds i8, ptr %0, i64 %112
+  %137 = getelementptr inbounds i8, ptr %136, i64 2584
+  %138 = load i8, ptr %137, align 1, !alias.scope !7262, !noalias !7277, !noundef !2197
+  %139 = zext i8 %138 to i64
+  %140 = add nuw nsw i64 %139, %135
+  %141 = and i64 %140, %16
+  %142 = getelementptr inbounds nuw [4 x i8], ptr %11, i64 %141
+  %143 = load i32, ptr %142, align 4, !alias.scope !7267, !noalias !7278, !noundef !2197
+  %144 = icmp eq i32 %143, 0
+  br i1 %144, label %96, label %145
+
+### Blood PikeOp
+%E_c82dd7bbdd50ca87e192737a85c938ed = type { i8, [2 x i64] }
+
+### Blood dispatch
+idx_ok_41:                                        ; preds = %bs_wr_40
+  %gep_s_42 = getelementptr inbounds nuw %E_c82dd7bbdd50ca87e192737a85c938ed, ptr %arg_2_ptr, i64 %r_39
+  %r_378 = load i8, ptr %gep_s_42, align 8, !range !487, !noundef !9
+  %6 = zext i8 %r_378 to i32
+  switch i32 %6, label %bb_205thread-pre-split [
+
+### Rust dispatch
+123:                                              ; preds = %120
+  %124 = getelementptr inbounds nuw [16 x i8], ptr %2, i64 %66
+  %125 = load i8, ptr %124, align 8, !range !6541, !noundef !2197
+  %126 = zext i8 %125 to i32
+  switch i32 %126, label %128 [
+
+### Blood swap
+bb_545:                                           ; preds = %bb_544, %"blood$regex_regex.pike_bump_gen$5d2769eeb6de7687cf775aedcd7a40d7.exit1037"
+  call void @llvm.memcpy.p0.p0.i64(ptr noundef nonnull align 8 dereferenceable(24) %slot_90, ptr noundef nonnull align 8 dereferenceable(24) %arg_2, i64 24, i1 false)
+  call void @llvm.memcpy.p0.p0.i64(ptr noundef nonnull align 8 dereferenceable(24) %arg_2, ptr noundef nonnull align 8 dereferenceable(24) %gep_f_241, i64 24, i1 false)
+  call void @llvm.memcpy.p0.p0.i64(ptr noundef nonnull align 8 dereferenceable(24) %gep_f_241, ptr noundef nonnull align 8 dereferenceable(24) %slot_90, i64 24, i1 false)
+  call void @llvm.memcpy.p0.p0.i64(ptr noundef nonnull align 8 dereferenceable(24) %slot_91, ptr noundef nonnull align 8 dereferenceable(24) %gep_f_25, i64 24, i1 false)
+  call void @llvm.memcpy.p0.p0.i64(ptr noundef nonnull align 8 dereferenceable(24) %gep_f_25, ptr noundef nonnull align 8 dereferenceable(24) %gep_f_243, i64 24, i1 false)
+  call void @llvm.memcpy.p0.p0.i64(ptr noundef nonnull align 8 dereferenceable(24) %gep_f_243, ptr noundef nonnull align 8 dereferenceable(24) %slot_91, i64 24, i1 false)
+  %sunkaddr2040 = getelementptr inbounds i8, ptr %arg_2, i64 8
+  %r_1031 = load i64, ptr %sunkaddr2040, align 8, !range !3
+  %r_1033 = icmp eq i64 %r_1031, 0
+  %or.cond366 = and i1 %or.cond54, %r_1033
+  br i1 %or.cond366, label %bb_558.loopexit1275, label %bb_557
+
+### Rust swap
+861:                                              ; preds = %939, %848
+  %862 = getelementptr inbounds i8, ptr %2, i64 48
+  %863 = load <4 x i64>, ptr %862, align 8, !noalias !2197
+  %864 = getelementptr inbounds i8, ptr %2, i64 64
+  %865 = load i64, ptr %864, align 8, !alias.scope !22973, !noalias !22976
+  %866 = getelementptr inbounds i8, ptr %2, i64 16
+  %867 = load <2 x i64>, ptr %866, align 8, !noalias !2197
+  store <2 x i64> %867, ptr %864, align 8, !noalias !2197
+  %868 = load <12 x i64>, ptr %2, align 8, !noalias !2197
+  store <4 x i64> %863, ptr %2, align 8, !noalias !2197
+  %869 = shufflevector <12 x i64> %868, <12 x i64> poison, <4 x i32> <i32 10, i32 11, i32 0, i32 1>
+  %870 = getelementptr inbounds i8, ptr %2, i64 32
+  %871 = load <2 x i64>, ptr %870, align 8, !alias.scope !22978, !noalias !2197
+  store <4 x i64> %869, ptr %870, align 8, !noalias !2197
+  %872 = getelementptr inbounds i8, ptr %2, i64 80
+  store <2 x i64> %871, ptr %872, align 8, !alias.scope !22982, !noalias !2197
+  %873 = icmp eq i64 %865, 0
+  %874 = and i1 %825, %873
+  br i1 %874, label %46, label %882
+
+### llc 22.1.8, blood-opt.ll
+ 173:	add    rcx,0x20
+ 177:	jb     45a <blood$bgrep_bgrep.alt_next_pair2_exact$63297892db30295155332296f0b5357b+0x45a>
+ 17d:	cmp    rax,0x1f
+ 181:	jbe    45a <blood$bgrep_bgrep.alt_next_pair2_exact$63297892db30295155332296f0b5357b+0x45a>
+ 187:	vmovdqu ymm0,YMMWORD PTR [r8+r15*1-0x20]
+ 18e:	vmovdqu ymm1,YMMWORD PTR [rdi+r15*1-0x20]
+ 195:	vpcmpeqb ymm2,ymm0,ymm5
+ 199:	vpcmpeqb ymm3,ymm1,ymm6
+ 19d:	vpand  ymm2,ymm2,ymm3
+ 1a1:	vpcmpeqb ymm0,ymm0,ymm7
+ 1a5:	vpcmpeqb ymm1,ymm8,ymm1
+ 1a9:	vpand  ymm0,ymm0,ymm1
+ 1ad:	vpor   ymm0,ymm2,ymm0
+ 1b1:	vmovdqu ymm1,YMMWORD PTR [r8+r15*1]
+ 1b7:	vmovdqu ymm2,YMMWORD PTR [rdi+r15*1]
+ 1bd:	vpcmpeqb ymm3,ymm1,ymm5
+ 1c1:	vpcmpeqb ymm4,ymm2,ymm6
+ 1c5:	vpand  ymm3,ymm3,ymm4
+ 1c9:	vpcmpeqb ymm1,ymm1,ymm7
+ 1cd:	vpcmpeqb ymm2,ymm8,ymm2
+ 1d1:	vpand  ymm1,ymm1,ymm2
+ 1d5:	vpor   ymm1,ymm3,ymm1
+ 1d9:	vpor   ymm2,ymm0,ymm1
+ 1dd:	vpmovmskb ecx,ymm2
+ 1e1:	test   ecx,ecx
+ 1e3:	jne    27a <blood$bgrep_bgrep.alt_next_pair2_exact$63297892db30295155332296f0b5357b+0x27a>
+
+### llc 22.1.8, grouped.ll
+ 173:	add    rcx,0x20
+ 177:	jb     45a <blood$bgrep_bgrep.alt_next_pair2_exact$63297892db30295155332296f0b5357b+0x45a>
+ 17d:	cmp    rax,0x1f
+ 181:	jbe    45a <blood$bgrep_bgrep.alt_next_pair2_exact$63297892db30295155332296f0b5357b+0x45a>
+ 187:	vmovdqu ymm0,YMMWORD PTR [r8+r15*1-0x20]
+ 18e:	vmovdqu ymm1,YMMWORD PTR [r8+r15*1]
+ 194:	vpcmpeqb ymm2,ymm0,ymm6
+ 198:	vmovdqu ymm3,YMMWORD PTR [rdi+r15*1-0x20]
+ 19f:	vmovdqu ymm4,YMMWORD PTR [rdi+r15*1]
+ 1a5:	vpcmpeqb ymm5,ymm3,ymm7
+ 1a9:	vpand  ymm2,ymm2,ymm5
+ 1ad:	vpcmpeqb ymm0,ymm8,ymm0
+ 1b1:	vpcmpeqb ymm3,ymm9,ymm3
+ 1b5:	vpand  ymm0,ymm0,ymm3
+ 1b9:	vpor   ymm0,ymm2,ymm0
+ 1bd:	vpcmpeqb ymm2,ymm1,ymm6
+ 1c1:	vpcmpeqb ymm3,ymm4,ymm7
+ 1c5:	vpand  ymm2,ymm2,ymm3
+ 1c9:	vpcmpeqb ymm1,ymm8,ymm1
+ 1cd:	vpcmpeqb ymm3,ymm9,ymm4
+ 1d1:	vpand  ymm1,ymm1,ymm3
+ 1d5:	vpor   ymm1,ymm2,ymm1
+ 1d9:	vpor   ymm2,ymm0,ymm1
+ 1dd:	vpmovmskb ecx,ymm2
+ 1e1:	test   ecx,ecx
+ 1e3:	jne    27a <blood$bgrep_bgrep.alt_next_pair2_exact$63297892db30295155332296f0b5357b+0x27a>

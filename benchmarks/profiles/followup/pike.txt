@@ -1,0 +1,30 @@
+ 297:	jbe    fa8
+ 29d:	lea    rdi,[r12+r12*2]
+ 2a1:	movzx  r10d,BYTE PTR [rdx+rdi*8]
+ 2a6:	cmp    r10,0xf
+ 2aa:	ja     276
+ 2ac:	lea    rdi,[rdx+rdi*8]
+ 2b0:	lea    r11,[rip+0x0]        # 2b7
+			2b3: R_X86_64_PC32	.rodata.blood$regex_regex.pike_add_thread$e6007fbd954a5ae3007400e10a249f10-0x4
+ 2b7:	movsxd r10,DWORD PTR [r11+r10*4]
+ 2bb:	add    r10,r11
+ 2be:	jmp    r10
+ 2c1:	cmp    QWORD PTR [rbp+0x30],0x40
+ 2c6:	jae    276
+ 2c8:	test   QWORD PTR [rdi+0x8],r9
+ 2cc:	je     276
+ 2ce:	mov    rdi,QWORD PTR [rsi+0x60]
+ 490:	mov    r12d,r8d
+ 493:	mov    r8,QWORD PTR [rbp-0x78]
+ 497:	cmp    QWORD PTR [rbp+0x30],r8
+ 49b:	jbe    784
+ 4a1:	movzx  r10d,BYTE PTR [rdi+0x10]
+ 4a6:	jmp    791
+ 784:	mov    r8,QWORD PTR [rbp-0xa0]
+ 78b:	shrx   r10,QWORD PTR [rdi+0x8],r8
+ 791:	test   r10b,0x1
+ 795:	mov    r8d,r12d
+ 798:	je     276
+ 79e:	mov    r14d,DWORD PTR [rdi+0x14]
+ 7a2:	mov    rdi,QWORD PTR [rsi+0xc0]
+ 7a9:	mov    r13,QWORD PTR [rsi+0xc8]
