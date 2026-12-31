@@ -25,6 +25,8 @@ A pass starts at the first instruction in the excerpt. These are estimated user 
 
 [Profiles](cycles.json) contains the commands, revisions, executable and output hashes, individual counter runs, sample histograms and block totals. [Search plans](search-plans.json) compares the adaptive search with a control build in which `pick_alt_req_plan` returns no alternative.
 
+[Buffer swap experiment](swap/) tests what happens when the 32-byte load moves ahead of the 16-byte store in Rust. It includes the full command, an isolated assembly loop and the raw counter data.
+
 ## Method
 
 1. Count user cycles with `perf stat -e cpu_core/cycles/u`. After one warmup, alternate the two programs for 11 rounds. The earlier Rust binary ran separately for five rounds.
