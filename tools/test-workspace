@@ -3,8 +3,7 @@
 # subprocesses, permission changes and global allocation counters.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mkdir -p "${HOME}/codex-tmp"
-scratch=$(mktemp -d "${HOME}/codex-tmp/bloodbench-tests.XXXXXXXX")
+scratch=$(mktemp -d "${TMPDIR:-$HOME}/bloodbench-tests.XXXXXXXX")
 trap 'rm -rf -- "$scratch"' EXIT
 export TMPDIR="$scratch"
 export RUST_MIN_STACK=16777216

@@ -2,10 +2,10 @@
 # Independently check both releases against the original benchmark bytes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mkdir -p "$HOME/codex-tmp"
-work=$(mktemp -d "$HOME/codex-tmp/bloodbench-check.XXXXXXXX")
+
+work=$(mktemp -d "${TMPDIR:-$HOME}/bloodbench-check.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
-"${PY:-$HOME/.local/share/agent-python/bin/python}" tools/log.py "$work/log"
+"${PY:-python3}" tools/log.py "$work/log"
 pattern='svc-(0[0-9]|1[0-5]).*ms=[89][0-9]{2}'
 for build in safe unsafe; do
     bin=target/release/bgrep-$build

@@ -1,6 +1,13 @@
 # bloodbench
 
-Rust translation of [Blood v0.0.19](https://github.com/anomalyco/blood/tree/2d107f137191b2c89b36998034017627a48fbf34), pinned at `2d107f137191b2c89b36998034017627a48fbf34`. The command reports upstream bgrep version 0.1.9.
+Rust translation of the bgrep search tool from [Blood v0.0.19](https://github.com/anomalyco/blood/tree/2d107f137191b2c89b36998034017627a48fbf34), pinned at `2d107f137191b2c89b36998034017627a48fbf34`. The command reports upstream bgrep version 0.1.9.
+
+On a 50 MB log search, Blood used 48.31 ms of CPU time, the Rust AVX2 port used 48.19 ms and ripgrep 16 used 95.41 ms. All three printed the same 28,166 lines. Across [24 searches](benchmarks/translation/README.md), the AVX2 port used 1.03× as much CPU time as Blood, the safe build 2.56× and ripgrep 1.32×.
+
+- [Run the benchmarks](benchmarks/translation/README.md#reproduce-the-comparison) or inspect the [summary](benchmarks/translation/summary.csv) and [individual runs](benchmarks/translation/full.json).
+- [Inspect the cycle profiles](benchmarks/profiles/README.md) for the log search and capture replacement.
+
+GPT-6.3 Astra in Codex translated the three packages and their tests. Claude Opus 5.6 then optimized the Rust code, including the AVX2 operations and the handling of borrowed data.
 
 | Upstream | Rust | Translated tests |
 | --- | --- | ---: |

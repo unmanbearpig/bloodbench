@@ -27,7 +27,7 @@ def verify(cwd, args, expected):
             raise ValueError('Output diverged from the Blood reference')
 
 
-with tempfile.TemporaryDirectory(dir=Path.home() / 'codex-tmp') as tmp:
+with tempfile.TemporaryDirectory() as tmp:
     work = Path(tmp)
     (work / 'src').symlink_to(source, target_is_directory=True)
     verify(work, ['-j1', '-n', 'pub fn', 'src/compiler'],

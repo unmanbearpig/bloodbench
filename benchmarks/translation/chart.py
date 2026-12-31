@@ -1,7 +1,8 @@
-import json,html
+import json,sys
 from pathlib import Path
-S=Path(__file__).resolve().parent; rows=json.load(open(S/'rows3.json'))
-t='''<!doctype html><html><head><meta charset="utf-8"><style>
+src=Path(sys.argv[1]).resolve(); S=src.parent; rows=json.load(open(src))
+t='''<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bgrep CPU time</title><style>
+:root{--font-sans:system-ui,sans-serif;--foreground:#20242a;--background:#fff;--muted-foreground:#525c6b;--border:#d6dce4;--popover:#fff;--popover-foreground:#20242a;--chart-2:#005eb8;--chart-3:#ac4314;--radius:4px;--secondary:#e6eef8;--secondary-foreground:#103d70}
 body{margin:0;font:13px/1.45 var(--font-sans);color:var(--foreground)}
 .bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 10px}
 .bar button{font:inherit;padding:4px 10px;border:1px solid var(--border);background:transparent;color:var(--foreground);border-radius:var(--radius);cursor:pointer}
@@ -31,4 +32,4 @@ const c=document.getElementById('c'),tip=document.getElementById('tip'),leg=docu
 document.getElementById('t').innerHTML='<tr><th>CPU ms, median</th><th>Blood</th><th>Rust AVX2</th><th>Rust safe</th><th>ripgrep</th></tr>'+D.map(r=>`<tr><td>${r.name.replace(/&/g,'&amp;')}</td>`+['blood','new-avx2','new-safe','ripgrep'].map(k=>`<td>${r[k].cpu>=1000?Math.round(r[k].cpu).toLocaleString('en'):r[k].cpu.toFixed(1)}</td>`).join('')+'</tr>').join('');
 for(const [i,m] of [['a','avx2'],['s','safe']])document.getElementById(i).onclick=()=>{mode=m;a.setAttribute('aria-pressed',m=='avx2');s.setAttribute('aria-pressed',m=='safe');draw()};
 const a=document.getElementById('a'),s=document.getElementById('s');draw();onresize=draw;</script></body></html>'''
-(S/'chart3.html').write_text(t.replace('__D__',json.dumps(rows)))
+(S/'results-rerun.html').write_text(t.replace('__D__',json.dumps(rows)))
